@@ -60,7 +60,7 @@ export function validateFindings(obj: unknown): string[] {
   const errs: string[] = [];
   const o = obj as Record<string, unknown>;
   if (!o || typeof o !== 'object') return ['not an object'];
-  if (o.schemaVersion !== '1.0.0') errs.push('schemaVersion must be "1.0.0"');
+  if (o.schemaVersion !== '1.0.0' && o.schemaVersion !== '1.1.0') errs.push('schemaVersion must be "1.0.0" or "1.1.0"');
   if (!Array.isArray(o.findings)) return [...errs, 'findings must be an array'];
   const sev = new Set(['critical', 'high', 'medium', 'low', 'info']);
   const conf = new Set(['high', 'medium', 'low']);

@@ -1,6 +1,6 @@
 # Audit rule catalog
 
-<!-- summary: All 21 audit rules: what each detects, severity, confidence, false-positive notes and how to fix. -->
+<!-- summary: All 30 audit rules: what each detects, severity, confidence, false-positive notes and how to fix. -->
 
 Severity and confidence are the defaults emitted by the rule. IDs are stable; the `#NNN` suffix counts findings within one rule. Each evidence location also carries a `fingerprint` that survives line moves.
 
@@ -14,6 +14,15 @@ Severity and confidence are the defaults emitted by the rule. IDs are stable; th
 | AS-SEC-006 | TLS certificate verification disabled | high | high | security |
 | AS-SEC-007 | Unsafe deserialization (Python) | high | medium | security |
 | AS-SEC-008 | Weak hash algorithm (MD5 or SHA-1) | medium | low | security |
+| AS-SEC-009 | Non-cryptographic randomness for a secret value | medium | medium | security |
+| AS-SEC-010 | HTML built from a variable | medium | low | security |
+| AS-SEC-011 | Any origin allowed with credentials | high | medium | security |
+| AS-SEC-012 | Token signature check disabled | high | high | security |
+| AS-SEC-013 | File path taken from the request | high | medium | security |
+| AS-SEC-014 | Outbound URL taken from the request | high | medium | security |
+| AS-SEC-015 | XML external entities resolved | high | medium | security |
+| AS-SEC-016 | OS command built from input | high | medium | security |
+| AS-SEC-017 | Weak cipher mode | medium | medium | security |
 | AS-IAC-001 | Over-permissive infrastructure configuration | medium | medium | infrastructure |
 | AS-ARC-001 | Circular dependency between modules | medium | high | architecture |
 | AS-ARC-002 | Lower layer depends on a higher layer | medium | medium | architecture |
@@ -31,11 +40,13 @@ Severity and confidence are the defaults emitted by the rule. IDs are stable; th
 ## Details
 
 ### AS-SEC-001 Possible hard-coded credential
-- **Detects:** provider formats (AWS, GitHub, GitLab, Stripe, SendGrid, npm, Slack tokens and webhooks, Google, Twilio, Hugging Face, `sk-` keys, Azure storage keys, JWTs), database connection strings with a password, and quoted `password|secret|api_key|token|access_key` assignments of 8+ characters.
+- **Detects:** more than 60 provider formats (cloud, source hosting, payments, messaging, package registries, AI and SaaS tokens, JWTs), database connection strings with a password, filled-in `.npmrc`, `.pypirc`, `.netrc` and `.git-credentials` files, and quoted `password|secret|api_key|token|access_key` assignments of 8+ characters. With `--history`, provider formats and connection strings in every line ever added to local git. The full list is in `src/secret-patterns.ts`.
 - **Where:** provider formats and connection strings are reported in code, comments, tests and docs. The generic assignment guess skips tests and docs. Vendored or minified files are skipped. A value that is itself a placeholder (contains example, changeme, your_, repeated characters) is ignored; the rest of the line does not matter.
 - **Output:** kind and a redacted excerpt. The value is never printed.
 - **Fix:** revoke and rotate first; then move to a secret manager or environment; purge history only after rotation.
 - **Limits:** misses unusual formats; may flag test-like values outside test paths.
+
+- **Confidence** drops to `low` when every hit is in a test, a document or a comment.
 
 ### AS-SEC-002 Private key material committed
 - **Detects:** a `BEGIN ... PRIVATE KEY` header followed by base64 key material (next line, or on the same line). Regex literals and docs that merely mention the header do not trigger.
@@ -63,6 +74,42 @@ Severity and confidence are the defaults emitted by the rule. IDs are stable; th
 ### AS-SEC-008 Weak hash
 - **Detects:** `hashlib.md5`/`sha1` (not when `usedforsecurity=False`) and Node `createHash('md5'|'sha1')`. CWE-327.
 - **False positives:** checksums and cache keys.
+
+### AS-SEC-009 Non-cryptographic randomness for a secret value
+- **Detects:** `Math.random()` or Python `random` on a line naming a token, secret, password, OTP, nonce, session, API key or salt. CWE-338.
+- **False positives:** a jitter value on such a line.
+
+### AS-SEC-010 HTML built from a variable
+- **Detects:** `innerHTML` / `outerHTML` assigned from a non-literal, `dangerouslySetInnerHTML`, `document.write` of a variable. Lines that mention sanitise or escape are skipped. CWE-79.
+- **False positives:** content that is already safe.
+
+### AS-SEC-011 Any origin allowed with credentials
+- **Detects:** Wildcard or reflected CORS origin with credentials enabled within five lines. CWE-942.
+- **False positives:** settings for two different routes that sit close together.
+
+### AS-SEC-012 Token signature check disabled
+- **Detects:** JWT algorithm `none`, or `jwt.decode` with verification off. CWE-347.
+- **False positives:** text that only mentions the setting.
+
+### AS-SEC-013 File path taken from the request
+- **Detects:** A file read or send call whose argument uses request parameters, on one line. CWE-22.
+- **False positives:** validated input.
+
+### AS-SEC-014 Outbound URL taken from the request
+- **Detects:** `fetch`, `axios`, `requests`, `urlopen` or `http.get` called with request parameters. CWE-918.
+- **False positives:** allowlisted input.
+
+### AS-SEC-015 XML external entities resolved
+- **Detects:** Parser options that enable external entities. CWE-611.
+- **False positives:** trusted documents.
+
+### AS-SEC-016 OS command built from input
+- **Detects:** PHP command functions with superglobals, Java `exec` with concatenation, Go shell `-c` with a variable, Ruby interpolated request values. CWE-78.
+- **False positives:** validated input.
+
+### AS-SEC-017 Weak cipher mode
+- **Detects:** AES ECB, Java default `AES`, Node `createCipher`. CWE-327.
+- **False positives:** single-block use.
 
 ### AS-SEC-006 TLS verification disabled
 - **Detects:** `rejectUnauthorized: false`, `verify=False`, `InsecureSkipVerify: true`, `NODE_TLS_REJECT_UNAUTHORIZED=0` in code files (lines mentioning jwt, decode or signature are excluded: they disable signature checks, not TLS).

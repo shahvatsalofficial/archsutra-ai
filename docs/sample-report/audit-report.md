@@ -11,18 +11,18 @@
 
 ## Scorecard
 
-| Category | Rating | Basis |
-|---|---|---|
-| Security | weak | 4 finding(s): 0 critical, 3 high, 1 medium, 0 low. Rule coverage only; absence of findings is not proof of quality. |
-| Maintainability | adequate | 3 finding(s): 0 critical, 0 high, 3 medium, 0 low. Rule coverage only; absence of findings is not proof of quality. |
-| Operability | adequate | 1 finding(s): 0 critical, 0 high, 1 medium, 0 low. Rule coverage only; absence of findings is not proof of quality. |
-| Supply chain | adequate | 3 finding(s): 0 critical, 0 high, 2 medium, 1 low. Rule coverage only; absence of findings is not proof of quality. |
-| Developer experience | no findings | 1 finding(s): 0 critical, 0 high, 0 medium, 1 low. Rule coverage only; absence of findings is not proof of quality. |
-| Reliability | not assessed | Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill with the maintainer. |
-| Performance | not assessed | Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill with the maintainer. |
-| Scalability | not assessed | Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill with the maintainer. |
-| Data integrity | not assessed | Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill with the maintainer. |
-| Cost | not assessed | Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill with the maintainer. |
+| Category | Rating | Confidence | Basis |
+|---|---|---|---|
+| Security | weak | low | 4 finding(s): 0 critical, 3 high, 1 medium, 0 low. 19 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality. |
+| Maintainability | adequate | low | 3 finding(s): 0 critical, 0 high, 3 medium, 0 low. 5 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality. |
+| Operability | adequate | low | 1 finding(s): 0 critical, 0 high, 1 medium, 0 low. 2 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality. |
+| Supply chain | adequate | low | 3 finding(s): 0 critical, 0 high, 2 medium, 1 low. 3 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality. |
+| Developer experience | no findings | low | 1 finding(s): 0 critical, 0 high, 0 medium, 1 low. 2 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality. |
+| Reliability | not assessed | none | Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill; see the roadmap in docs/handbook/09-compatibility-and-roadmap.md. |
+| Performance | not assessed | none | Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill; see the roadmap in docs/handbook/09-compatibility-and-roadmap.md. |
+| Scalability | not assessed | none | Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill; see the roadmap in docs/handbook/09-compatibility-and-roadmap.md. |
+| Data integrity | not assessed | none | Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill; see the roadmap in docs/handbook/09-compatibility-and-roadmap.md. |
+| Cost | not assessed | none | Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill; see the roadmap in docs/handbook/09-compatibility-and-roadmap.md. |
 
 ## Findings
 
@@ -31,6 +31,8 @@
 | Severity | Confidence | Category | Effort | Owner |
 |---|---|---|---|---|
 | high | medium | security | M | application developer |
+
+**Classification:** CWE-95, OWASP A03:2021
 
 **Evidence**
 - [observed] `src/services/user.ts:3` - `const score = eval(expr);`
@@ -55,6 +57,8 @@
 |---|---|---|---|---|
 | high | medium | security | M | application developer |
 
+**Classification:** CWE-89, OWASP A03:2021
+
 **Evidence**
 - [observed] `src/services/user.ts:2` - `const rows = await db.query('SELECT * FROM users WHERE id = ${id}');`
 
@@ -77,6 +81,8 @@
 | Severity | Confidence | Category | Effort | Owner |
 |---|---|---|---|---|
 | high | high | security | S | application developer |
+
+**Classification:** CWE-295, OWASP A02:2021
 
 **Evidence**
 - [observed] `src/services/http.ts:2` - `export const agent = new https.Agent({ rejectUnauthorized: false });`
@@ -190,6 +196,8 @@
 |---|---|---|---|---|
 | medium | high | security | S | DevOps |
 
+**Classification:** CWE-250, OWASP A05:2021
+
 **Evidence**
 - [observed] `Dockerfile:1-4` - `no USER instruction`
 
@@ -213,6 +221,8 @@
 |---|---|---|---|---|
 | medium | high | supply-chain | S | application developer |
 
+**Classification:** CWE-1357, OWASP A06:2021
+
 **Evidence**
 - [observed] `package.json` - `no lockfile next to or above this package.json`
 
@@ -233,6 +243,8 @@
 | Severity | Confidence | Category | Effort | Owner |
 |---|---|---|---|---|
 | medium | high | supply-chain | S | application developer |
+
+**Classification:** CWE-1357, OWASP A06:2021
 
 **Evidence**
 - [observed] `package.json` - `express: latest`
@@ -276,6 +288,8 @@
 |---|---|---|---|---|
 | low | medium | supply-chain | S | DevOps |
 
+**Classification:** CWE-1357, OWASP A06:2021
+
 **Evidence**
 - [observed] `Dockerfile` - `base image not pinned to a version or digest`
 
@@ -297,4 +311,4 @@
 - Runtime behaviour, deployed topology, and data volumes are not observable from source alone.
 - Dependency edges are module-level. JS/TS uses relative imports. Python uses the top package name. Go, Java, Kotlin, C#, and Rust match an import suffix to a module path. Dynamic imports, path aliases, and DI wiring may be missed. PHP, Ruby, Swift, and Dart are detected and not graphed.
 
-Skipped: {"ignoredDirs":0,"tooLarge":0,"binary":0,"symlinks":0,"overBudget":0}
+Skipped: {"ignoredDirs":0,"tooLarge":0,"binary":0,"symlinks":0,"overBudget":0,"excluded":0}

@@ -36,7 +36,9 @@ const DATASTORE_HINTS: Record<string, string> = {
 const NON_CODE_IMPORT = new Set(['.json', '.css', '.scss', '.sass', '.less', '.svg', '.png', '.jpg', '.html', '.md', '.yml', '.yaml', '.txt', '.node', '.wasm']);
 const GROUP_DIRS = new Set(['packages', 'apps', 'services', 'libs', 'modules', 'internal', 'cmd']);
 
-export function moduleOf(rel: string): string {
+export function moduleOf(rel: string, workspaces: string[] = []): string {
+  const ws = workspaces.find((w) => rel.startsWith(`${w}/`));
+  if (ws) return ws;
   const parts = rel.split('/');
   if (parts.length === 1) return '(root)';
   if (GROUP_DIRS.has(parts[0]) && parts.length > 2) return `${parts[0]}/${parts[1]}`;
@@ -52,6 +54,21 @@ const PY_IMPORT_RE = /^\s*(?:from\s+([A-Za-z_][\w.]*)\s+import|import\s+([A-Za-z
 export function resolveRelative(fromRel: string, spec: string): string {
   const dir = path.posix.dirname(fromRel);
   return path.posix.normalize(path.posix.join(dir, spec));
+}
+
+const MANIFEST_NAME = /^(package\.json|go\.mod|Cargo\.toml|pom\.xml|build\.gradle(\.kts)?|.+\.(cs|fs)proj)$/;
+
+/** When the root declares a workspace, every folder with its own manifest is a module, deepest first. */
+export async function workspaceDirs(corpus: Corpus): Promise<string[]> {
+  const text = async (name: string): Promise<string> => {
+    const f = corpus.files.find((x) => x.rel === name);
+    return f ? ((await readLines(f)) ?? []).join('\n') : '';
+  };
+  const declared = /"workspaces"\s*:/.test(await text('package.json')) || Boolean(await text('pnpm-workspace.yaml')) || Boolean(await text('go.work'))
+    || /^\[workspace\]/m.test(await text('Cargo.toml')) || /<modules>/.test(await text('pom.xml')) || corpus.files.some((f) => /^[^/]+\.sln$/.test(f.rel));
+  if (!declared) return [];
+  const dirs = corpus.files.filter((f) => f.rel.includes('/') && MANIFEST_NAME.test(path.posix.basename(f.rel))).map((f) => path.posix.dirname(f.rel));
+  return [...new Set(dirs)].sort((a, b) => b.length - a.length);
 }
 
 export async function readJson(abs: string): Promise<Record<string, unknown> | null> {
@@ -109,7 +126,9 @@ export async function buildMap(root: string, corpus?: Corpus): Promise<ArchMap> 
   const entrypoints: string[] = [];
   const edgeMap = new Map<string, { from: string; to: string; count: number; example: ArchMap['edges'][number]['example'] }>();
   const blind = new Set<string>();
-  const moduleNames = new Set(c.files.map((f) => moduleOf(f.rel)));
+  const workspaces = await workspaceDirs(c);
+  const modOf = (rel: string): string => moduleOf(rel, workspaces);
+  const moduleNames = new Set(c.files.map((f) => modOf(f.rel)));
 
   for (const f of c.files) {
     const base = path.posix.basename(f.rel);
@@ -153,7 +172,7 @@ export async function buildMap(root: string, corpus?: Corpus): Promise<ArchMap> 
   for (const f of c.files) {
     const eco = ECOSYSTEM_BY_EXT[f.ext];
     if (!eco) continue;
-    const mod = moduleOf(f.rel);
+    const mod = modOf(f.rel);
     const lines = await readLines(f);
     if (!lines) continue;
     const m = modules.get(mod) ?? { name: mod, files: 0, lines: 0, ecosystems: [] };
@@ -180,7 +199,7 @@ export async function buildMap(root: string, corpus?: Corpus): Promise<ArchMap> 
       lines.forEach((text, i) => {
         if (cmask[i]) return;
         const mt = IMPORT_RE.exec(text);
-        if (mt && !NON_CODE_IMPORT.has(path.posix.extname(mt[2]).toLowerCase())) addEdge(moduleOf(resolveRelative(f.rel, mt[2])), i + 1, text);
+        if (mt && !NON_CODE_IMPORT.has(path.posix.extname(mt[2]).toLowerCase())) addEdge(modOf(resolveRelative(f.rel, mt[2])), i + 1, text);
       });
     } else if (f.ext === '.py') {
       lines.forEach((text, i) => {
@@ -212,6 +231,7 @@ export async function buildMap(root: string, corpus?: Corpus): Promise<ArchMap> 
 
   if (c.truncated) blind.add('Scan hit the file-count or time budget; results are partial.');
   if (c.skipped.tooLarge) blind.add(`${c.skipped.tooLarge} file(s) over the size limit were not read.`);
+  if (c.skipped.excluded) blind.add(`${c.skipped.excluded} path(s) were excluded by --include, --exclude, .archsutraignore or git ignore rules.`);
   if (c.skipped.symlinks) blind.add(`${c.skipped.symlinks} symlink(s) were not followed.`);
   blind.add('Runtime behaviour, deployed topology, and data volumes are not observable from source alone.');
   blind.add('Dependency edges are module-level. JS/TS uses relative imports. Python uses the top package name. Go, Java, Kotlin, C#, and Rust match an import suffix to a module path. Dynamic imports, path aliases, and DI wiring may be missed. PHP, Ruby, Swift, and Dart are detected and not graphed.');
@@ -229,7 +249,7 @@ export async function buildMap(root: string, corpus?: Corpus): Promise<ArchMap> 
     edges: [...edgeMap.values()].sort((a, b) => b.count - a.count),
     cycles,
     blindSpots: [...blind],
-    coverage: { filesScanned: c.files.length, skipped: c.skipped, truncated: c.truncated },
+    coverage: { filesScanned: c.files.length, skipped: c.skipped, truncated: c.truncated, skippedPaths: c.skippedPaths, folders: c.folders },
   };
 }
 

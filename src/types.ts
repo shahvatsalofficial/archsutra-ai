@@ -31,6 +31,8 @@ export interface Finding {
   ownerType: string;
   caveats: string;
   references: string[];
+  cwe?: string;
+  owasp?: string;
 }
 
 export interface SourceFile {
@@ -43,7 +45,11 @@ export interface SourceFile {
 export interface Corpus {
   root: string;
   files: SourceFile[];
-  skipped: { ignoredDirs: number; tooLarge: number; binary: number; symlinks: number; overBudget: number };
+  skipped: { ignoredDirs: number; tooLarge: number; binary: number; symlinks: number; overBudget: number; excluded: number };
+  /** First skipped paths with the reason; counts in `skipped` are complete, this list is capped. */
+  skippedPaths: { path: string; reason: string }[];
+  /** Files scanned against files found, per top-level folder. */
+  folders: { name: string; scanned: number; total: number }[];
   limits: { maxFiles: number; maxFileBytes: number; timeBudgetMs: number; maxTotalBytes: number };
   truncated: boolean;
 }
@@ -67,13 +73,21 @@ export interface ArchMap {
   edges: { from: string; to: string; count: number; example: Evidence }[];
   cycles: string[][];
   blindSpots: string[];
-  coverage: { filesScanned: number; skipped: Corpus['skipped']; truncated: boolean };
+  coverage: { filesScanned: number; skipped: Corpus['skipped']; truncated: boolean; skippedPaths: Corpus['skippedPaths']; folders: Corpus['folders'] };
 }
 
 export interface ScoreEntry {
   category: string;
   rating: 'no findings' | 'adequate' | 'weak' | 'critical' | 'not assessed';
   basis: string;
+  /** Rules of this category that ran. Zero means the rating says nothing. */
+  rules: number;
+  /** How much weight the rating can bear, from scan coverage and rule count. */
+  confidence: 'low' | 'medium' | 'high' | 'none';
+}
+
+export interface SuppressedFinding extends Finding {
+  reason: string;
 }
 
 export interface AuditResult {
@@ -81,4 +95,5 @@ export interface AuditResult {
   findings: Finding[];
   scorecard: ScoreEntry[];
   failedChecks: string[];
+  suppressed: SuppressedFinding[];
 }

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "tool": "archsutra",
   "findings": [
     {
@@ -29,6 +29,8 @@
       "references": [
         "https://owasp.org/Top10/"
       ],
+      "cwe": "CWE-95",
+      "owasp": "A03:2021",
       "id": "AS-SEC-004#001",
       "status": "open"
     },
@@ -60,6 +62,8 @@
         "https://owasp.org/Top10/",
         "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
       ],
+      "cwe": "CWE-89",
+      "owasp": "A03:2021",
       "id": "AS-SEC-005#001",
       "status": "open"
     },
@@ -90,6 +94,8 @@
       "references": [
         "https://owasp.org/Top10/A02_2021-Cryptographic_Failures/"
       ],
+      "cwe": "CWE-295",
+      "owasp": "A02:2021",
       "id": "AS-SEC-006#001",
       "status": "open"
     },
@@ -240,6 +246,8 @@
       "references": [
         "https://docs.docker.com/build/building/best-practices/#user"
       ],
+      "cwe": "CWE-250",
+      "owasp": "A05:2021",
       "id": "AS-OPS-003#001",
       "status": "open"
     },
@@ -266,6 +274,8 @@
       "ownerType": "application developer",
       "caveats": "Workspaces may keep a single lockfile at the repo root (checked).",
       "references": [],
+      "cwe": "CWE-1357",
+      "owasp": "A06:2021",
       "id": "AS-SUP-001#001",
       "status": "open"
     },
@@ -292,6 +302,8 @@
       "ownerType": "application developer",
       "caveats": "None known.",
       "references": [],
+      "cwe": "CWE-1357",
+      "owasp": "A06:2021",
       "id": "AS-SUP-002#001",
       "status": "open"
     },
@@ -344,6 +356,8 @@
       "ownerType": "DevOps",
       "caveats": "Multi-stage references to earlier stages are not images.",
       "references": [],
+      "cwe": "CWE-1357",
+      "owasp": "A06:2021",
       "id": "AS-SUP-003#001",
       "status": "open"
     }
@@ -352,52 +366,72 @@
     {
       "category": "Security",
       "rating": "weak",
-      "basis": "4 finding(s): 0 critical, 3 high, 1 medium, 0 low. Rule coverage only; absence of findings is not proof of quality."
+      "rules": 19,
+      "confidence": "low",
+      "basis": "4 finding(s): 0 critical, 3 high, 1 medium, 0 low. 19 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality."
     },
     {
       "category": "Maintainability",
       "rating": "adequate",
-      "basis": "3 finding(s): 0 critical, 0 high, 3 medium, 0 low. Rule coverage only; absence of findings is not proof of quality."
+      "rules": 5,
+      "confidence": "low",
+      "basis": "3 finding(s): 0 critical, 0 high, 3 medium, 0 low. 5 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality."
     },
     {
       "category": "Operability",
       "rating": "adequate",
-      "basis": "1 finding(s): 0 critical, 0 high, 1 medium, 0 low. Rule coverage only; absence of findings is not proof of quality."
+      "rules": 2,
+      "confidence": "low",
+      "basis": "1 finding(s): 0 critical, 0 high, 1 medium, 0 low. 2 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality."
     },
     {
       "category": "Supply chain",
       "rating": "adequate",
-      "basis": "3 finding(s): 0 critical, 0 high, 2 medium, 1 low. Rule coverage only; absence of findings is not proof of quality."
+      "rules": 3,
+      "confidence": "low",
+      "basis": "3 finding(s): 0 critical, 0 high, 2 medium, 1 low. 3 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality."
     },
     {
       "category": "Developer experience",
       "rating": "no findings",
-      "basis": "1 finding(s): 0 critical, 0 high, 0 medium, 1 low. Rule coverage only; absence of findings is not proof of quality."
+      "rules": 2,
+      "confidence": "low",
+      "basis": "1 finding(s): 0 critical, 0 high, 0 medium, 1 low. 2 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality."
     },
     {
       "category": "Reliability",
       "rating": "not assessed",
-      "basis": "Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill with the maintainer."
+      "rules": 0,
+      "confidence": "none",
+      "basis": "Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill; see the roadmap in docs/handbook/09-compatibility-and-roadmap.md."
     },
     {
       "category": "Performance",
       "rating": "not assessed",
-      "basis": "Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill with the maintainer."
+      "rules": 0,
+      "confidence": "none",
+      "basis": "Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill; see the roadmap in docs/handbook/09-compatibility-and-roadmap.md."
     },
     {
       "category": "Scalability",
       "rating": "not assessed",
-      "basis": "Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill with the maintainer."
+      "rules": 0,
+      "confidence": "none",
+      "basis": "Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill; see the roadmap in docs/handbook/09-compatibility-and-roadmap.md."
     },
     {
       "category": "Data integrity",
       "rating": "not assessed",
-      "basis": "Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill with the maintainer."
+      "rules": 0,
+      "confidence": "none",
+      "basis": "Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill; see the roadmap in docs/handbook/09-compatibility-and-roadmap.md."
     },
     {
       "category": "Cost",
       "rating": "not assessed",
-      "basis": "Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill with the maintainer."
+      "rules": 0,
+      "confidence": "none",
+      "basis": "Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill; see the roadmap in docs/handbook/09-compatibility-and-roadmap.md."
     }
   ],
   "coverage": {
@@ -407,13 +441,38 @@
       "tooLarge": 0,
       "binary": 0,
       "symlinks": 0,
-      "overBudget": 0
+      "overBudget": 0,
+      "excluded": 0
     },
-    "truncated": false
+    "truncated": false,
+    "skippedPaths": [],
+    "folders": [
+      {
+        "name": "(root)",
+        "scanned": 3,
+        "total": 3
+      },
+      {
+        "name": "src/api",
+        "scanned": 1,
+        "total": 1
+      },
+      {
+        "name": "src/db",
+        "scanned": 1,
+        "total": 1
+      },
+      {
+        "name": "src/services",
+        "scanned": 2,
+        "total": 2
+      }
+    ]
   },
   "blindSpots": [
     "Runtime behaviour, deployed topology, and data volumes are not observable from source alone.",
     "Dependency edges are module-level. JS/TS uses relative imports. Python uses the top package name. Go, Java, Kotlin, C#, and Rust match an import suffix to a module path. Dynamic imports, path aliases, and DI wiring may be missed. PHP, Ruby, Swift, and Dart are detected and not graphed."
   ],
-  "failedChecks": []
+  "failedChecks": [],
+  "suppressed": []
 }

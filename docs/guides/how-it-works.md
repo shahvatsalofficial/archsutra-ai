@@ -21,7 +21,7 @@ Neither needs an ArchSutra account or key.
 flowchart TB
   subgraph L1["Layer 1: Evidence (deterministic)"]
     direction LR
-    w["Walk files<br/>bounded, no symlinks"] --> m["Map modules<br/>and imports"] --> r["Apply 19 rules<br/>with redaction"]
+    w["Walk files<br/>bounded, no symlinks"] --> m["Map modules<br/>and imports"] --> r["Apply 30 rules<br/>with redaction"]
   end
   subgraph L2["Layer 2: Reasoning (your IDE model)"]
     direction LR
@@ -72,7 +72,7 @@ sequenceDiagram
   F-->>C: Files (symlinks skipped, truncation flagged)
   C->>M: Build module graph from imports
   M-->>C: Modules, edges, cycles
-  C->>R: Run 19 rules (comments, tests, vendored code masked)
+  C->>R: Run 30 rules (comments, tests, vendored code masked)
   R-->>C: Findings with redacted excerpts
   C->>C: Apply .archsutra/suppress.json (needs a reason)
   C->>O: Write HTML, Markdown, JSON, SARIF
@@ -100,7 +100,7 @@ flowchart TD
   c3 -- No --> strong["no findings<br/>(from the rules we have)"]
 ```
 
-Reliability, performance, scalability, data integrity and cost are **always** `not assessed` from a static scan: they need traffic, incidents, data volumes or billing. A `no findings` rating means "no findings from these 19 rules", which is not the same as "no problems".
+Reliability, performance, scalability, data integrity and cost are **always** `not assessed` from a static scan: they need traffic, incidents, data volumes or billing. A `no findings` rating means "no findings from these 30 rules", which is not the same as "no problems".
 
 ## 6. Install lifecycle: safe, reversible, never destructive
 

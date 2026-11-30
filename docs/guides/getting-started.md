@@ -145,7 +145,7 @@ The step passes when there are no high or critical findings and fails (exit code
 
 | What you see | Why | Fix |
 |---|---|---|
-| `archsutra is not recognized` on Windows | Older version of the package | Use `npx archsutra-ai ...` with version 0.1.3 or newer |
+| "archsutra is not recognized" on Windows | Older version of the package | Use `npx archsutra-ai ...` with version 0.1.3 or newer |
 | `--output must stay inside the project directory` | Safety rule | Use a relative folder such as `arch-report` |
 | `Blocked: N conflicting file(s)` on install | A file already exists and was not installed by ArchSutra | Run with `--dry-run`, then `--force` (originals are backed up) |
 | Skill not found in your IDE | Layout or version mismatch | `archsutra doctor .`, then open a smoke-test report |

@@ -6,6 +6,7 @@ import { runAudit } from './audit.js';
 import { exists, walk, type WalkOptions } from './fsutil.js';
 import { pathToFileURL } from 'node:url';
 import { UsageError, mark, writeReports, type ReportFile } from './write.js';
+import { isExpired, readSuppressions } from './suppress.js';
 import { buildMap } from './map.js';
 import { markdownTitle, renderAuditHtml, renderCurrentStateHtml, renderMarkdownHtml, renderOverviewHtml } from './html.js';
 import { findingsJson, registerJson, renderAuditReport, renderCurrentState, renderOverview, renderSarif } from './report.js';
@@ -33,6 +34,8 @@ Deterministic commands (no AI, no network, read-only unless noted):
   cost [path]        states that cost is not assessed
   drift              diff two findings.json files, or a project against --baseline
   compare            same diff as drift, for two ArchSutra snapshots
+  baseline <create|update> [path]  record today's findings in .archsutra/baseline.json
+  suppressions [path] list suppressions and show which have expired
   verify [path]      validate skills, agents, links, diagrams, findings.json
   export [path]      write every report as Markdown and HTML (use --output)
   html <file.md>     write a readable HTML page next to a Markdown report
@@ -49,12 +52,19 @@ Options:
   --format <md|html> stdout format for audit and map when not writing files (default md)
   --dry-run          show what would change; write nothing
   --output <dir>     directory for audit, map, export, and the starter commands
-  --baseline <file>  findings.json to diff against (drift, compare)
+  --baseline <file>  findings.json to diff against (drift, compare, audit --fail-on-new, baseline)
   --host <id>        claude | cursor | codex | copilot | gemini
   --target <dir>     project to install into (default .)
   --force            overwrite modified or foreign files (backups kept)
   --fail-on <sev>    audit, review, and drift exit 1 at or above this severity
   --strict           audit and review exit 6 when nothing was scanned or the scan was cut short
+  --fail-on-new      audit: exit 1 only for locations that are not in the baseline (at --fail-on or above)
+  --no-score         leave the scorecard out
+  --history          also look for secrets in local git history
+  --history-limit <n> commits read by --history (default 1000)
+  --include <globs>  scan only matching paths (comma separated)
+  --exclude <globs>  skip matching paths; .archsutraignore works too
+  --respect-gitignore skip what git ignores
   --max-files <n>    scan limit (default 5000)
   --max-bytes <n>    total bytes limit (default 125829120)
   --time-budget <s>  walk time limit in seconds (default 15)
@@ -75,8 +85,8 @@ interface Args {
 function parse(argv: string[]): Args {
   const flags: Args['flags'] = {};
   const pos: string[] = [];
-  const withValue = ['output', 'host', 'target', 'fail-on', 'format', 'baseline', 'root', 'max-files', 'max-bytes', 'time-budget'];
-  const switches = ['json', 'dry-run', 'force', 'verbose', 'version', 'help', 'strict'];
+  const withValue = ['output', 'host', 'target', 'fail-on', 'format', 'baseline', 'root', 'max-files', 'max-bytes', 'time-budget', 'include', 'exclude', 'history-limit'];
+  const switches = ['json', 'dry-run', 'force', 'verbose', 'version', 'help', 'strict', 'fail-on-new', 'no-score', 'history', 'respect-gitignore'];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '-h') flags.help = true;
@@ -116,7 +126,8 @@ function limitsFrom(flags: Args['flags']): WalkOptions {
     if (!Number.isFinite(n) || n <= 0) throw new UsageError(`--${key} must be a positive number.`);
     return n * scale;
   };
-  return { maxFiles: num('max-files'), maxTotalBytes: num('max-bytes'), timeBudgetMs: num('time-budget', 1000) };
+  const list = (key: string): string[] | undefined => (flags[key] === undefined ? undefined : String(flags[key]).split(',').map((g) => g.trim()).filter(Boolean));
+  return { maxFiles: num('max-files'), maxTotalBytes: num('max-bytes'), timeBudgetMs: num('time-budget', 1000), include: list('include'), exclude: list('exclude'), respectGitignore: Boolean(flags['respect-gitignore']) };
 }
 
 async function requireDir(dir: string): Promise<void> {
@@ -199,8 +210,12 @@ async function main(): Promise<number> {
   const limits = limitsFrom(args.flags);
   const th = args.flags['fail-on'] as string | undefined;
   if (th && !['critical', 'high', 'medium', 'low', 'info'].includes(th)) throw new UsageError(`Invalid --fail-on "${th}" (critical, high, medium, low, info).`);
-  if (['init', 'doctor', 'map', 'audit', 'verify', 'export', 'review', 'design', 'threat-model', 'modernize', 'cost'].includes(args.cmd) || (['drift', 'compare'].includes(args.cmd) && args.flags.baseline)) await requireDir(target);
-  const scan = async (dir: string) => runAudit(dir, await walk(dir, limits));
+  if (['init', 'doctor', 'map', 'audit', 'verify', 'export', 'review', 'design', 'threat-model', 'modernize', 'cost', 'suppressions'].includes(args.cmd) || (['drift', 'compare'].includes(args.cmd) && args.flags.baseline)) await requireDir(target);
+  const historyLimit = args.flags['history-limit'] === undefined ? undefined : Number(args.flags['history-limit']);
+  if (historyLimit !== undefined && !(Number.isInteger(historyLimit) && historyLimit > 0)) throw new UsageError('--history-limit must be a positive whole number.');
+  if (args.flags['fail-on-new'] && args.cmd !== 'audit') throw new UsageError('--fail-on-new works with audit. For two snapshots use drift --fail-on.');
+  const scan = async (dir: string) => runAudit(dir, await walk(dir, limits), { history: Boolean(args.flags.history), historyLimit, noScore: Boolean(args.flags['no-score']) });
+  const baselineOf = (dir: string) => path.resolve(String(args.flags.baseline ?? path.join(dir, '.archsutra', 'baseline.json')));
   const save = (root: string, outDir: string, files: ReportFile[]) =>
     writeReports(outDir, files, { dry, force, backupDir: path.join(root, '.archsutra', 'backup', new Date().toISOString().replace(/[:.]/g, '-')) });
 
@@ -256,17 +271,51 @@ async function main(): Promise<number> {
         process.stderr.write(`Invalid --format "${fmt}" (use md or html)\n`);
         return EXIT.usage;
       }
+      let gate = severityExit(res.findings, th);
+      let fresh: number | undefined;
+      if (args.flags['fail-on-new']) {
+        const file = baselineOf(target);
+        if (!(await exists(file))) throw new UsageError(`No baseline at ${file}. Create one with: archsutra baseline create`);
+        const diff = diffFindings(await readFindings(file), res.findings);
+        const rows = [...diff.added, ...diff.changed].map((x) => ({ severity: (x.after ?? 'info') as Severity }));
+        fresh = rows.length;
+        gate = severityExit(rows, th ?? 'info');
+      }
+      const strict = strictExit(args.flags, res);
+      const code = gate === EXIT.findings ? gate : strict ?? EXIT.ok;
+      const exitReason = code === EXIT.findings ? (args.flags['fail-on-new'] ? 'new-findings' : 'findings') : code === EXIT.incomplete ? 'incomplete' : 'ok';
       if ('output' in args.flags) {
         const outDir = insideProject(target, String(args.flags.output), force);
         const files = reportBundle(res);
         await save(target, outDir, files);
-        out(json, { dryRun: dry, outDir, files: files.map((f) => f.path) }, wroteLine(dry, outDir, files, 'Open index.html in a browser. Each report also has a Markdown file beside it.'));
+        out(json, { dryRun: dry, outDir, files: files.map((f) => f.path), exitReason }, wroteLine(dry, outDir, files, 'Open index.html in a browser. Each report also has a Markdown file beside it.'));
       } else {
-        out(json, findingsJson(res), fmt === 'html' ? renderAuditHtml(res) : renderAuditReport(res));
+        out(json, { ...findingsJson(res), exitReason, ...(fresh === undefined ? {} : { newLocations: fresh }) }, fmt === 'html' ? renderAuditHtml(res) : renderAuditReport(res));
       }
-      const gate = severityExit(res.findings, th);
-      if (gate === EXIT.findings) return gate;
+      if (fresh !== undefined && !json) process.stderr.write(`${fresh} location(s) not in the baseline.\n`);
+      return code;
+    }
+    case 'baseline': {
+      const action = args.pos[0];
+      if (action !== 'create' && action !== 'update') throw new UsageError('Use: archsutra baseline create [path]  or  archsutra baseline update [path]');
+      const dir = path.resolve(args.pos[1] ?? '.');
+      await requireDir(dir);
+      const file = baselineOf(dir);
+      if (action === 'create' && !force && (await exists(file))) throw new UsageError(`A baseline already exists at ${file}. Use baseline update.`);
+      if (action === 'update' && !(await exists(file))) throw new UsageError(`No baseline at ${file}. Use baseline create.`);
+      const res = await scan(dir);
+      const count = res.findings.reduce((n, f) => n + f.evidence.length, 0);
+      if (!dry) {
+        await fs.mkdir(path.dirname(file), { recursive: true });
+        await fs.writeFile(file, `${JSON.stringify(findingsJson(res), null, 2)}\n`, 'utf8');
+      }
+      out(json, { dryRun: dry, file, locations: count }, `${dry ? 'Would write' : 'Wrote'} ${file} (${count} location(s)). Commit it, then gate with: archsutra audit . --fail-on-new`);
       return strictExit(args.flags, res) ?? EXIT.ok;
+    }
+    case 'suppressions': {
+      const rows = (await readSuppressions(target)).map((s) => ({ ...s, expired: isExpired(s) }));
+      out(json, rows, rows.length ? rows.map((s) => `${s.expired ? 'EXPIRED' : 'active '} ${s.rule ?? '(any rule)'} ${s.fingerprint ?? s.path ?? '(all locations)'}${s.owner ? ` owner=${s.owner}` : ''}${s.expires ? ` expires=${s.expires}` : ''} - ${s.reason}`).join('\n') : 'No suppressions.');
+      return EXIT.ok;
     }
     case 'html': {
       const srcArg = args.pos[0];

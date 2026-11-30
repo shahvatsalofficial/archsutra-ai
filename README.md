@@ -109,7 +109,7 @@ Then ask your assistant:
 |---|---|---|
 | Architecture audit: severity, confidence, `file:line` evidence | `archsutra audit` + `architecture-audit` skill | CLI no; skill yes (your IDE) |
 | Reverse-engineer modules, dependencies, import cycles | `archsutra map` | No |
-| Secrets, injection, TLS, container, IaC, supply-chain checks (redacted) | `archsutra audit` (19 rules) | No |
+| Secrets, injection, TLS, container, IaC, supply-chain checks (redacted) | `archsutra audit` (30 rules) | No |
 | C4-style context and module diagrams (Mermaid) | `archsutra export` | No |
 | SARIF 2.1.0 for GitHub code scanning | `archsutra export` | No |
 | Greenfield design, options, ADRs, roadmap | `architecture-design` skill | Yes (your IDE) |
@@ -175,7 +175,7 @@ Scorecard: Security weak, Maintainability adequate; Reliability, Performance,
 Scalability, Data integrity, Cost: not assessed (needs runtime evidence)
 ```
 
-Every report comes in **HTML and Markdown**: open [`index.html`](examples/brownfield-monolith/sample-output/index.html) (readable web pages: [audit](examples/brownfield-monolith/sample-output/audit-report.html), [current state](examples/brownfield-monolith/sample-output/current-state.html)) or use the Markdown files in pull requests. Also generated: [`findings.json`](examples/brownfield-monolith/sample-output/findings.json) (schema v1.0.0) and [`findings.sarif`](examples/brownfield-monolith/sample-output/findings.sarif). Terminal only, no files: `archsutra audit . --format html`.
+Every report comes in **HTML and Markdown**: open [`index.html`](examples/brownfield-monolith/sample-output/index.html) (readable web pages: [audit](examples/brownfield-monolith/sample-output/audit-report.html), [current state](examples/brownfield-monolith/sample-output/current-state.html)) or use the Markdown files in pull requests. Also generated: [`findings.json`](examples/brownfield-monolith/sample-output/findings.json) (schema v1.1.0) and [`findings.sarif`](examples/brownfield-monolith/sample-output/findings.sarif). Terminal only, no files: `archsutra audit . --format html`.
 
 Every finding carries: stable ID, severity, confidence, evidence (`observed` / `inferred` / `unknown`), impact, why it matters, fix, verification, acceptance criteria, owner type, effort, caveats and references. Schema: [`schemas/findings.schema.json`](schemas/findings.schema.json).
 
@@ -245,6 +245,24 @@ Tools: `archsutra_audit`, `archsutra_map`, `archsutra_drift`. All read-only. The
 - A missing path or a mistyped option exits 2. Add `--strict` in CI so an empty or cut-short scan exits 6.
 - The overview file is now `overview.md` (it was `README.md`).
 
+## Gate only new problems (next release)
+
+```bash
+archsutra baseline create                       # once, commit the file
+archsutra audit . --fail-on-new --fail-on high --strict
+```
+
+Also new: `--history` (secrets in git history), `--include`, `--exclude`, `.archsutraignore`, `--no-score`, `suppressions`. See the [CLI reference](docs/handbook/06-cli-reference.md) and the [MCP guide](docs/guides/mcp-server.md).
+
+| Exit code | Meaning |
+|---|---|
+| 0 | ok |
+| 1 | findings at or above `--fail-on`, or install and doctor problems |
+| 2 | usage error, path not found, or refusing to overwrite your file |
+| 4 | verify failed |
+| 5 | internal error |
+| 6 | incomplete scan with `--strict` |
+
 ## Use it in CI
 
 ```yaml
@@ -289,7 +307,7 @@ When you use the skills, **your AI IDE's model provider** processes your prompts
 ## Limitations
 
 - Static, heuristic rules: expect false positives and false negatives; every finding lists caveats, and about half of valid findings are not worth acting on.
-- Import graph covers JS/TS and Python. Other languages are detected but not graphed.
+- Import graph covers JS/TS and Python, and matches import suffixes for Go, Java, Kotlin, C# and Rust. PHP, Ruby, Swift and Dart are detected and not graphed.
 - Reliability, performance, scalability, data integrity and cost are `not assessed` without runtime evidence.
 - Adapters are not yet verified in live hosts.
 - npm package `archsutra-ai` is published (latest `0.1.5`). The name `archsutra` (no `-ai`) is a different matter; always use `archsutra-ai`.

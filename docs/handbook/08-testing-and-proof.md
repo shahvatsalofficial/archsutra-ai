@@ -10,7 +10,7 @@ Trust should be earned with evidence you can re-run. Everything below is reprodu
 git clone https://github.com/shahvatsalofficial/archsutra-ai
 cd archsutra-ai
 npm ci
-npm test                       # builds, then runs 36 tests
+npm test                       # builds, then runs 52 tests
 npm run coverage               # line, branch, function coverage
 node scripts/eval.mjs          # labeled-fixture precision / recall (regression suite)
 node dist/cli.js verify .      # validates skills, agents, links, diagrams
@@ -21,7 +21,7 @@ node scripts/contrast.mjs      # WCAG contrast of the docs site tokens
 
 ## 2. Automated test results
 
-Captured output (Node 24, Windows 11; stored at [`docs/proof/test-results.txt`](../proof/test-results.txt)): **36 tests, 36 passed, 0 failed.**
+Captured output (Node 24, Windows 11; stored at [`docs/proof/test-results.txt`](../proof/test-results.txt)): **52 tests, 52 passed, 0 failed.**
 
 Groups:
 
@@ -58,7 +58,7 @@ Generated from the `brownfield-monolith` fixture:
 |---|---|
 | Audit report | [`examples/brownfield-monolith/sample-output/audit-report.md`](../../examples/brownfield-monolith/sample-output/audit-report.md) |
 | Current state with Mermaid diagrams | [`current-state.md`](../../examples/brownfield-monolith/sample-output/current-state.md) |
-| Findings JSON (schema 1.0.0) | [`findings.json`](../../examples/brownfield-monolith/sample-output/findings.json) |
+| Findings JSON (schema 1.1.0) | [`findings.json`](../../examples/brownfield-monolith/sample-output/findings.json) |
 | SARIF 2.1.0 | [`findings.sarif`](../../examples/brownfield-monolith/sample-output/findings.sarif) |
 
 Summary of that run: 12 findings (0 critical, 3 high, 7 medium, 2 low); Security `weak`; Reliability, Performance, Scalability, Data integrity and Cost `not assessed`.
@@ -86,7 +86,7 @@ The tool audits its own repository in CI with `--fail-on high`; on the current c
 | F-05, F-06 map, cycles | `map detects modules, cycles and stack`, `module cycles ignore tests, data-file imports and the root pseudo-module` |
 | F-10, F-11 rules, evidence | `audit finds seeded problems with evidence and redacted excerpts` |
 | F-12 redaction | `redact masks secrets ...`, `audit finds seeded problems ...` (asserts no secret in JSON) |
-| F-10 false positives | `audit on a clean small project ...`, `audit does not flag secrets inside test files ...`, precision regression tests |
+| F-10 false positives | `audit on a clean small project ...`, `audit flags a provider key in a test file ...`, precision regression tests |
 | F-14 fail-on | `cli: audit --json ... --fail-on` |
 | F-20 to F-24 export | `cli: export writes files, honours --dry-run, blocks escaping --output` |
 | F-30 to F-34 verify | `repository itself verifies`, `mermaid checker flags bad diagrams` |

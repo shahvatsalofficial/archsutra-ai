@@ -13,7 +13,7 @@ const REPO = 'https://github.com/shahvatsalofficial/archsutra-ai';
 const MERMAID = 'https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.esm.min.mjs';
 
 const GROUPS = [
-  { title: 'Start here', pages: ['guides/getting-started.md', 'guides/real-world-scenarios.md', 'guides/how-it-works.md', 'guides/reading-a-report.md', 'guides/ci-recipes.md', 'guides/cheat-sheet.md', 'guides/evidence-at-a-glance.md'] },
+  { title: 'Start here', pages: ['guides/getting-started.md', 'guides/real-world-scenarios.md', 'guides/how-it-works.md', 'guides/reading-a-report.md', 'guides/ci-recipes.md', 'guides/mcp-server.md', 'guides/cheat-sheet.md', 'guides/evidence-at-a-glance.md'] },
   { title: 'Handbook', pages: ['handbook/README.md', 'handbook/01-executive-summary.md', 'handbook/02-functional-specification.md', 'handbook/03-technical-specification.md', 'handbook/04-architecture.md', 'handbook/05-user-guide.md', 'handbook/06-cli-reference.md', 'handbook/07-security-privacy-legal.md', 'handbook/08-testing-and-proof.md', 'handbook/09-compatibility-and-roadmap.md', 'handbook/10-contributor-guide.md', 'handbook/11-glossary-and-faq.md', 'handbook/12-rule-catalog.md', 'handbook/13-trust-and-assurance.md', 'handbook/14-real-world-evaluation.md', 'handbook/15-supply-chain-and-release.md', 'handbook/16-performance-and-quality-metrics.md'] },
   { title: 'Reference', pages: ['architecture/overview.md', 'architecture/threat-model.md', 'compatibility/matrix.md', 'rfc/0001-archsutra-v0.1.md', 'decisions/ADR-0001-deterministic-cli-plus-ide-skills.md', 'compatibility/smoke-tests/README.md', 'community/good-first-issues.md', 'legal/trademark-and-name-clearance.md', 'legal/legal-review-brief.md', 'proof/accessibility.md'] },
 ];
@@ -317,7 +317,7 @@ writeFileSync(path.join(DOCS, 'search-index.json'), JSON.stringify(searchIndex))
 const stats = [
   ['52', 'real repositories evaluated'],
   ['98', 'findings hand-labeled'],
-  ['19', 'audit rules'],
+  ['30', 'audit rules'],
   ['12', 'specialist agents'],
   ['0', 'runtime dependencies'],
   ['0', 'API keys required'],
@@ -387,7 +387,7 @@ Security <span class="bad">weak</span> &middot; Reliability <span class="m">not 
   <p class="section-lede">Two parts, two jobs. The offline CLI is a measuring tool that always gives the same answer. The skills tell your IDE's own model how to reason from that evidence without guessing.</p>
   <figure class="figure">${pair('pipeline', 'ArchSutra pipeline: repository, CLI, evidence, skills and your IDE model, report')}</figure>
   <div class="steps">
-    <article><span class="stepno">1</span><h3>Measure</h3><p>Walks your files read-only, maps modules and imports, applies 19 rules and redacts secrets. Same input, same output.</p></article>
+    <article><span class="stepno">1</span><h3>Measure</h3><p>Walks your files read-only, maps modules and imports, applies 30 rules and redacts secrets. Same input, same output.</p></article>
     <article><span class="stepno">2</span><h3>Reason</h3><p>In your IDE, Prime and eleven specialists open each cited line, drop what they cannot reproduce, and judge impact and trade-offs.</p></article>
     <article><span class="stepno">3</span><h3>Deliver</h3><p>One report as HTML for people, Markdown for pull requests, JSON and SARIF for tools, every claim labeled.</p></article>
   </div>

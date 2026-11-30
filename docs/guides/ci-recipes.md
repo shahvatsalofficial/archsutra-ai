@@ -20,6 +20,24 @@ flowchart TD
 | A. Simple gate | the repository has any finding at or above the level | new or clean projects |
 | B. Baseline | a pull request **adds** a finding at or above the level | legacy codebases you are improving |
 
+## Make your gate fail safely
+
+> Needs the release after `0.1.5`, or a build from `main`.
+
+```bash
+archsutra audit . --fail-on high --strict      # exit 6 if nothing, or only part, was scanned
+archsutra baseline create                      # once; commit .archsutra/baseline.json
+archsutra audit . --fail-on-new --fail-on high # then fail only on new locations
+```
+
+| What went wrong | Exit |
+|---|---|
+| Findings at or above the level, or new ones | 1 |
+| Wrong path, mistyped option, missing baseline | 2 |
+| Zero files scanned or a limit was hit (`--strict`) | 6 |
+
+With `--json` the output carries `exitReason`: `ok`, `findings`, `new-findings` or `incomplete`.
+
 ## GitHub Actions: simple gate
 
 ```yaml
