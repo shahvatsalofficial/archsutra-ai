@@ -22,7 +22,7 @@ flowchart TD
 
 ## Make your gate fail safely
 
-> Needs the release after `0.1.5`, or a build from `main`.
+> Needs `0.2.0` or newer.
 
 ```bash
 archsutra audit . --fail-on high --strict      # exit 6 if nothing, or only part, was scanned
@@ -52,7 +52,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npx --yes archsutra-ai@0.1.5 audit . --fail-on high
+      - run: npx --yes archsutra-ai@0.2.0 audit . --fail-on high
 ```
 
 > **Tip.** Pin the version (`@0.1.5`) so a new release cannot change your build overnight, and pin the actions to commit SHAs in production pipelines.
@@ -74,11 +74,11 @@ jobs:
         with: { node-version: 22 }
 
       # Strategy B: fail only on NEW high or critical findings
-      - run: npx --yes archsutra-ai@0.1.5 drift . --baseline baseline/findings.json --fail-on high
+      - run: npx --yes archsutra-ai@0.2.0 drift . --baseline baseline/findings.json --fail-on high
 
       # Always produce the readable report, even when the gate fails
       - if: always()
-        run: npx --yes archsutra-ai@0.1.5 audit . --output arch-report
+        run: npx --yes archsutra-ai@0.2.0 audit . --output arch-report
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: architecture-report, path: arch-report }
@@ -126,8 +126,8 @@ architecture:
   image: node:22
   stage: test
   script:
-    - npx --yes archsutra-ai@0.1.5 drift . --baseline baseline/findings.json --fail-on high
-    - npx --yes archsutra-ai@0.1.5 audit . --output arch-report
+    - npx --yes archsutra-ai@0.2.0 drift . --baseline baseline/findings.json --fail-on high
+    - npx --yes archsutra-ai@0.2.0 audit . --output arch-report
   artifacts:
     when: always
     paths: [arch-report/]
@@ -138,7 +138,7 @@ architecture:
 ```bash
 #!/usr/bin/env sh
 # .git/hooks/pre-commit  (chmod +x)
-npx --yes archsutra-ai@0.1.5 audit . --fail-on critical >/dev/null || {
+npx --yes archsutra-ai@0.2.0 audit . --fail-on critical >/dev/null || {
   echo "ArchSutra: critical finding. Run: npx archsutra-ai audit ." >&2
   exit 1
 }
@@ -152,7 +152,7 @@ The contract is three lines: have Node 20 or newer, run the command, treat a non
 
 ```bash
 node --version
-npx --yes archsutra-ai@0.1.5 audit . --fail-on high
+npx --yes archsutra-ai@0.2.0 audit . --fail-on high
 ```
 
 | Exit code | Meaning |

@@ -4,7 +4,7 @@
 
 Your AI assistant can run ArchSutra itself: ask for an audit and it receives findings with `file:line` evidence.
 
-> **Release status.** These steps need the release after `0.1.5`, or a build from `main`. The `mcp` command in `0.1.5` does not answer standard MCP clients.
+> **Version.** These steps need `0.2.0` or newer. The `mcp` command in `0.1.5` does not answer standard MCP clients.
 
 > **Tested how far.** An automated test drives the server like a client does (initialize, ping, list, call, keep stdin open). The configurations below follow each tool's documented format but have **not** been run inside those tools or MCP Inspector.
 
@@ -36,7 +36,7 @@ All three are read-only. Paths are relative to `--root`.
 
 ## Configure your assistant
 
-From a build of `main`, replace `npx --yes archsutra-ai@latest` with `node /path/to/archsutra-ai/dist/cli.js`.
+To run from a source checkout instead, replace `npx --yes archsutra-ai@latest` with `node /path/to/archsutra-ai/dist/cli.js`.
 
 **Claude Code** (`.mcp.json` in the project) and **Cursor** (`.cursor/mcp.json`):
 
@@ -74,7 +74,7 @@ args = ["--yes", "archsutra-ai@latest", "mcp", "--root", "/path/to/project"]
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| No tools appear, or the client times out | Version `0.1.5` or older | Use a build of `main` or the next release |
+| No tools appear, or the client times out | Version `0.1.5` or older | Use `0.2.0` or newer |
 | `Path escapes root` | The assistant asked outside `--root` | Pass a path inside the project, or widen `--root` deliberately |
 | `Path not found` at start | `--root` is not a folder | Use an absolute path |
 | Result says `TRUNCATED` | The project is large | Ask it to audit a sub-folder |

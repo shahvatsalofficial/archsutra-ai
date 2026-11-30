@@ -51,7 +51,7 @@ None of them calls a model or the network.
 | `--force` | Overwrite modified files (backups kept) |
 | `--verbose` | Extra detail |
 
-## New in the next release
+## New in 0.2.0
 
 | Command or flag | Use |
 |---|---|
@@ -73,7 +73,7 @@ None of them calls a model or the network.
 | 2 | Usage error |
 | 4 | `verify` failed |
 | 5 | Internal error |
-| 6 | Incomplete scan with `--strict` (next release) |
+| 6 | Incomplete scan with `--strict` |
 
 ## Files you get from `--output`
 
