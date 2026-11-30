@@ -139,7 +139,7 @@ permissions:
   security-events: write
 steps:
   - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-  - run: npx --yes archsutra-ai@0.1.5 audit . --output arch-report
+  - run: npx --yes archsutra-ai@0.2.0 audit . --output arch-report
   - uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
     with:
       sarif_file: arch-report/findings.sarif

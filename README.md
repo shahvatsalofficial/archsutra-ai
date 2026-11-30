@@ -82,18 +82,18 @@ Requires Node.js 20+.
 
 ```bash
 # Windows and npm: this version installs a command named archsutra-ai.
-npx --yes archsutra-ai@0.1.5 audit . --output docs/architecture
+npx --yes archsutra-ai@0.2.0 audit . --output docs/architecture
 # open docs/architecture/index.html
 
 # or from git (default branch has the same bin; the v0.1.2 tag does not):
 npx github:shahvatsalofficial/archsutra-ai audit . --output docs/architecture
 
 # install the skills into your project for your AI IDE (preview first)
-npx --yes archsutra-ai@0.1.5 install --host claude --target . --dry-run
-npx --yes archsutra-ai@0.1.5 install --host claude --target .
+npx --yes archsutra-ai@0.2.0 install --host claude --target . --dry-run
+npx --yes archsutra-ai@0.2.0 install --host claude --target .
 ```
 
-For anything beyond a first try, **pin a version** so the code cannot change under you. On npm, including Windows: `npx --yes archsutra-ai@0.1.5 audit . --output docs/architecture`. A full commit SHA is the tightest pin: `npx github:shahvatsalofficial/archsutra-ai#<40-char sha> audit .`.
+For anything beyond a first try, **pin a version** so the code cannot change under you. On npm, including Windows: `npx --yes archsutra-ai@0.2.0 audit . --output docs/architecture`. A full commit SHA is the tightest pin: `npx github:shahvatsalofficial/archsutra-ai#<40-char sha> audit .`.
 
 Without `--output`, `audit` and `map` print one format to the terminal (`--format md` or `--format html`) and write nothing. With `--output`, every report is written as both a Markdown file and an HTML page.
 
@@ -231,7 +231,7 @@ Exit codes: `0` ok, `1` findings at or above `--fail-on` / install conflict / fa
 
 ## Use it as an MCP server
 
-> Needs the next release (or a build from `main`). The `mcp` command in `0.1.5` does not answer standard MCP clients.
+> Needs `0.2.0` or newer. The `mcp` command in `0.1.5` does not answer standard MCP clients.
 
 ```json
 { "mcpServers": { "archsutra": { "command": "npx", "args": ["--yes", "archsutra-ai@latest", "mcp", "--root", "."] } } }
@@ -239,13 +239,13 @@ Exit codes: `0` ok, `1` findings at or above `--fail-on` / install conflict / fa
 
 Tools: `archsutra_audit`, `archsutra_map`, `archsutra_drift`. All read-only. The server refuses any path outside `--root`, including through symlinks.
 
-## Safe by default (next release)
+## Safe by default
 
 - Report commands never overwrite a file ArchSutra did not create. They stop with exit code 2; `--force` backs the original up to `.archsutra/backup/` first.
 - A missing path or a mistyped option exits 2. Add `--strict` in CI so an empty or cut-short scan exits 6.
 - The overview file is now `overview.md` (it was `README.md`).
 
-## Gate only new problems (next release)
+## Gate only new problems
 
 ```bash
 archsutra baseline create                       # once, commit the file
@@ -266,7 +266,7 @@ Also new: `--history` (secrets in git history), `--include`, `--exclude`, `.arch
 ## Use it in CI
 
 ```yaml
-- run: npx --yes archsutra-ai@0.1.5 audit . --fail-on high
+- run: npx --yes archsutra-ai@0.2.0 audit . --fail-on high
 ```
 
 Upload SARIF to GitHub code scanning: see the [user guide](docs/handbook/05-user-guide.md). Start with `--fail-on critical` on an existing codebase and tighten later; roughly half of valid findings need no action.
@@ -310,7 +310,7 @@ When you use the skills, **your AI IDE's model provider** processes your prompts
 - Import graph covers JS/TS and Python, and matches import suffixes for Go, Java, Kotlin, C# and Rust. PHP, Ruby, Swift and Dart are detected and not graphed.
 - Reliability, performance, scalability, data integrity and cost are `not assessed` without runtime evidence.
 - Adapters are not yet verified in live hosts.
-- npm package `archsutra-ai` is published (latest `0.1.5`). The name `archsutra` (no `-ai`) is a different matter; always use `archsutra-ai`.
+- npm package `archsutra-ai` is published (latest `0.2.0`). The name `archsutra` (no `-ai`) is a different matter; always use `archsutra-ai`.
 
 ## FAQ
 
@@ -339,7 +339,7 @@ More: [glossary and FAQ](docs/handbook/11-glossary-and-faq.md).
 - [ ] Suppression/baseline file for accepted findings
 - [ ] Independent security review; trademark clearance; legal review
 - [ ] Optional local-model and bring-your-own-key server mode, strictly opt-in
-- [x] npm package `archsutra-ai` published (latest `0.1.5`)
+- [x] npm package `archsutra-ai` published (latest `0.2.0`)
 - [ ] npm publish from GitHub Actions with provenance, one digest shared with the GitHub release (`v0.1.5`; `0.1.3` and `0.1.4` cannot be replaced)
 
 Full plan with acceptance tests: [roadmap](docs/handbook/09-compatibility-and-roadmap.md). Starter tasks: [good first issues](docs/community/good-first-issues.md).
