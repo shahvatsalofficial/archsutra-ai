@@ -1,5 +1,4 @@
 import { spawn } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { createInterface } from 'node:readline';
 import { detectSecrets, excerpt } from './redact.js';
 import type { Evidence } from './types.js';
@@ -27,7 +26,7 @@ export async function scanHistory(root: string, limit = DEFAULT_HISTORY_LIMIT): 
       const text = line.slice(1);
       for (const hit of detectSecrets(text)) {
         if (hit.kind === 'credential-assignment') continue;
-        const key = createHash('sha256').update(`${file}\n${hit.kind}\n${text.trim()}`).digest('hex');
+        const key = `${file}\n${hit.kind}\n${text.trim()}`; // in memory only, never written
         if (seen.has(key)) continue;
         seen.add(key);
         found.push({ path: file, kind: 'observed', excerpt: `${hit.kind} (git history ${commit}): ${excerpt(text, 80)}` });

@@ -57,7 +57,7 @@ export function safeJoin(root: string, rel: string): string {
  */
 export function globToRegExp(glob: string): RegExp {
   const g = glob.replace(/\\/g, '/').replace(/^\.?\//, '').replace(/\/$/, '');
-  const body = g.split(/(\*\*\/|\*\*|\*|\?)/).map((t) => (t === '**/' ? '(?:.*/)?' : t === '**' ? '.*' : t === '*' ? '[^/]*' : t === '?' ? '[^/]' : t.replace(/[.+^${}()|[\]]/g, '\\$&'))).join('');
+  const body = g.split(/(\*\*\/|\*\*|\*|\?)/).map((t) => (t === '**/' ? '(?:.*/)?' : t === '**' ? '.*' : t === '*' ? '[^/]*' : t === '?' ? '[^/]' : t.replace(/[.+^${}()|[\]\\]/g, '\\$&'))).join('');
   return new RegExp(`${g.includes('/') ? '^' : '(?:^|/)'}${body}(?:/|$)`);
 }
 

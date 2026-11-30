@@ -58,7 +58,8 @@ jobs:
         run: |
           node dist/cli.js audit fixtures/brownfield-monolith --output _sarif
           curl -sSfL https://json.schemastore.org/sarif-2.1.0.json -o "$RUNNER_TEMP/sarif.json"
-          npx --yes -p ajv-cli@5.0.0 -p ajv-formats@2.1.1 ajv validate --spec=draft7 --strict=false -c ajv-formats -s "$RUNNER_TEMP/sarif.json" -d fixtures/brownfield-monolith/_sarif/findings.sarif
+          cp fixtures/brownfield-monolith/_sarif/findings.sarif "$RUNNER_TEMP/findings.json"
+          npx --yes -p ajv-cli@5.0.0 -p ajv-formats@2.1.1 ajv validate --spec=draft7 --strict=false -c ajv-formats -s "$RUNNER_TEMP/sarif.json" -d "$RUNNER_TEMP/findings.json"
       - name: Self-audit SARIF
         run: node dist/cli.js audit . --output _sarif
       # Forks get a read-only token, so upload only for this repository.
