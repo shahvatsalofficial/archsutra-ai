@@ -3,7 +3,9 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { HOSTS, detectHosts, doctor, install, packageRoot, planInstall, uninstall } from './adapters.js';
 import { runAudit } from './audit.js';
-import { exists } from './fsutil.js';
+import { exists, walk, type WalkOptions } from './fsutil.js';
+import { pathToFileURL } from 'node:url';
+import { UsageError, mark, writeReports, type ReportFile } from './write.js';
 import { buildMap } from './map.js';
 import { markdownTitle, renderAuditHtml, renderCurrentStateHtml, renderMarkdownHtml, renderOverviewHtml } from './html.js';
 import { findingsJson, registerJson, renderAuditReport, renderCurrentState, renderOverview, renderSarif } from './report.js';
@@ -13,7 +15,7 @@ import { renderCost, renderDesign, renderModernize, renderReview, renderThreatMo
 import type { Finding, Severity } from './types.js';
 import { verifyProject } from './verify.js';
 
-const EXIT = { ok: 0, findings: 1, usage: 2, needsModel: 3, verifyFailed: 4, error: 5 } as const;
+const EXIT = { ok: 0, findings: 1, usage: 2, needsModel: 3, verifyFailed: 4, error: 5, incomplete: 6 } as const;
 
 const HELP = `ArchSutra AI - Design. Audit. Evolve.
 
@@ -34,7 +36,7 @@ Deterministic commands (no AI, no network, read-only unless noted):
   verify [path]      validate skills, agents, links, diagrams, findings.json
   export [path]      write every report as Markdown and HTML (use --output)
   html <file.md>     write a readable HTML page next to a Markdown report
-  mcp                MCP server on stdio (tools: audit, map, drift)
+  mcp                MCP server on stdio (tools: audit, map, drift); limited to --root
   install            install skills/agents into a project (--host, --target)
   uninstall          remove files ArchSutra installed (--host, --target)
   hosts              list adapters and their support level
@@ -50,10 +52,18 @@ Options:
   --baseline <file>  findings.json to diff against (drift, compare)
   --host <id>        claude | cursor | codex | copilot | gemini
   --target <dir>     project to install into (default .)
-  --force            overwrite modified files (backups kept)
+  --force            overwrite modified or foreign files (backups kept)
   --fail-on <sev>    audit, review, and drift exit 1 at or above this severity
+  --strict           audit and review exit 6 when nothing was scanned or the scan was cut short
+  --max-files <n>    scan limit (default 5000)
+  --max-bytes <n>    total bytes limit (default 125829120)
+  --time-budget <s>  walk time limit in seconds (default 15)
+  --root <dir>       mcp: only paths inside this directory (default: current directory)
   --verbose          extra detail
   --version, --help
+
+Exit codes: 0 ok, 1 findings at or above --fail-on (also doctor/install problems),
+2 usage error, 4 verify failed, 5 internal error, 6 incomplete scan (--strict).
 `;
 
 interface Args {
@@ -65,34 +75,78 @@ interface Args {
 function parse(argv: string[]): Args {
   const flags: Args['flags'] = {};
   const pos: string[] = [];
-  const withValue = new Set(['output', 'host', 'target', 'fail-on', 'format', 'baseline']);
+  const withValue = ['output', 'host', 'target', 'fail-on', 'format', 'baseline', 'root', 'max-files', 'max-bytes', 'time-budget'];
+  const switches = ['json', 'dry-run', 'force', 'verbose', 'version', 'help', 'strict'];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a.startsWith('--')) {
-      const key = a.slice(2);
-      if (withValue.has(key)) flags[key] = argv[++i] ?? '';
-      else flags[key] = true;
+    if (a === '-h') flags.help = true;
+    else if (a === '-v') flags.version = true;
+    else if (a.startsWith('-') && a.length > 1) {
+      const eq = a.indexOf('=');
+      const key = a.slice(2, eq < 0 ? undefined : eq);
+      if (a.startsWith('--') && withValue.includes(key)) {
+        const value = eq < 0 ? argv[++i] : a.slice(eq + 1);
+        if (!value || (eq < 0 && value.startsWith('--'))) throw new UsageError(`--${key} needs a value.`);
+        flags[key] = value;
+      } else if (a.startsWith('--') && switches.includes(key) && eq < 0) flags[key] = true;
+      else {
+        const near = [...withValue, ...switches].map((k) => ({ k, d: distance(key, k) })).sort((x, y) => x.d - y.d)[0];
+        throw new UsageError(`Unknown option "${a}".${near.d <= 3 ? ` Did you mean --${near.k}?` : ''} See archsutra --help.`);
+      }
     } else pos.push(a);
   }
   return { cmd: pos.shift(), pos, flags };
+}
+
+/** Levenshtein distance, for "did you mean". */
+function distance(a: string, b: string): number {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(next[j - 1] + 1, row[j] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length];
+}
+
+function limitsFrom(flags: Args['flags']): WalkOptions {
+  const num = (key: string, scale = 1): number | undefined => {
+    if (flags[key] === undefined) return undefined;
+    const n = Number(flags[key]);
+    if (!Number.isFinite(n) || n <= 0) throw new UsageError(`--${key} must be a positive number.`);
+    return n * scale;
+  };
+  return { maxFiles: num('max-files'), maxTotalBytes: num('max-bytes'), timeBudgetMs: num('time-budget', 1000) };
+}
+
+async function requireDir(dir: string): Promise<void> {
+  const st = await fs.stat(dir).catch(() => undefined);
+  if (!st?.isDirectory()) throw new UsageError(`Path not found or not a directory: ${dir}`);
+}
+
+function strictExit(flags: Args['flags'], res: Awaited<ReturnType<typeof runAudit>>): number | undefined {
+  if (!flags.strict) return undefined;
+  const c = res.map.coverage;
+  if (c.filesScanned > 0 && !c.truncated) return undefined;
+  process.stderr.write(c.filesScanned === 0 ? 'Incomplete: 0 files scanned.\n' : 'Incomplete: scan stopped at a limit (raise --max-files, --max-bytes or --time-budget).\n');
+  return EXIT.incomplete;
 }
 
 function out(json: boolean, data: unknown, text: string): void {
   process.stdout.write(json ? `${JSON.stringify(data, null, 2)}\n` : `${text}\n`);
 }
 
-type ReportFile = { path: string; content: string };
-
-function insideProject(target: string, outputFlag: string): string | undefined {
+function insideProject(target: string, outputFlag: string, force = false): string {
   const outDir = path.resolve(target, outputFlag);
   const rel = path.relative(target, outDir);
-  if (rel.startsWith('..') || path.isAbsolute(rel)) return undefined;
+  if (rel.startsWith('..') || path.isAbsolute(rel)) throw new UsageError('--output must stay inside the project directory.');
+  if (!rel && !force) throw new UsageError('--output is the project root. Choose a sub-directory, or add --force.');
   return outDir;
 }
 
 function reportBundle(res: Awaited<ReturnType<typeof runAudit>>): ReportFile[] {
   const files: ReportFile[] = [
-    { path: 'README.md', content: renderOverview(res) },
+    { path: 'overview.md', content: renderOverview(res) },
     { path: 'index.html', content: renderOverviewHtml(res) },
     { path: 'current-state.md', content: renderCurrentState(res.map) },
     { path: 'current-state.html', content: renderCurrentStateHtml(res.map) },
@@ -101,18 +155,14 @@ function reportBundle(res: Awaited<ReturnType<typeof runAudit>>): ReportFile[] {
     { path: 'findings.json', content: JSON.stringify(findingsJson(res), null, 2) },
     { path: 'findings.sarif', content: JSON.stringify(renderSarif(res), null, 2) },
   ];
-  files.push({ path: 'architecture-register.json', content: JSON.stringify(registerJson(files), null, 2) });
-  return files;
-}
-
-async function writeReportFiles(outDir: string, files: ReportFile[], dry: boolean): Promise<void> {
-  if (dry) return;
-  await fs.mkdir(outDir, { recursive: true });
-  for (const f of files) await fs.writeFile(path.join(outDir, f.path), f.content, 'utf8');
+  const marked = mark(files);
+  marked.push({ path: 'architecture-register.json', content: JSON.stringify(registerJson(marked), null, 2) });
+  return marked;
 }
 
 function wroteLine(dry: boolean, outDir: string, files: ReportFile[], hint: string): string {
-  return `${dry ? 'Would write' : 'Wrote'} ${files.length} files to ${outDir}\n${files.map((f) => `  ${f.path}`).join('\n')}\n${hint}`;
+  const index = files.find((f) => f.path === 'index.html');
+  return `${dry ? 'Would write' : 'Wrote'} ${files.length} files to ${outDir}\n${files.map((f) => `  ${f.path}`).join('\n')}\n${hint}${index && !dry ? `\n${pathToFileURL(path.join(outDir, index.path)).href}` : ''}`;
 }
 
 async function readFindings(file: string): Promise<Finding[]> {
@@ -126,7 +176,6 @@ function severityExit(findings: { severity: Severity }[], th: string | undefined
   if (!th) return undefined;
   const order: Severity[] = ['critical', 'high', 'medium', 'low', 'info'];
   const i = order.indexOf(th as Severity);
-  if (i < 0) return EXIT.usage;
   return findings.some((f) => order.indexOf(f.severity) <= i) ? EXIT.findings : EXIT.ok;
 }
 
@@ -146,6 +195,14 @@ async function main(): Promise<number> {
     return args.cmd || args.flags.help ? EXIT.ok : EXIT.usage;
   }
   const target = path.resolve(args.pos[0] ?? '.');
+  const force = Boolean(args.flags.force);
+  const limits = limitsFrom(args.flags);
+  const th = args.flags['fail-on'] as string | undefined;
+  if (th && !['critical', 'high', 'medium', 'low', 'info'].includes(th)) throw new UsageError(`Invalid --fail-on "${th}" (critical, high, medium, low, info).`);
+  if (['init', 'doctor', 'map', 'audit', 'verify', 'export', 'review', 'design', 'threat-model', 'modernize', 'cost'].includes(args.cmd) || (['drift', 'compare'].includes(args.cmd) && args.flags.baseline)) await requireDir(target);
+  const scan = async (dir: string) => runAudit(dir, await walk(dir, limits));
+  const save = (root: string, outDir: string, files: ReportFile[]) =>
+    writeReports(outDir, files, { dry, force, backupDir: path.join(root, '.archsutra', 'backup', new Date().toISOString().replace(/[:.]/g, '-')) });
 
   switch (args.cmd) {
     case 'hosts': {
@@ -173,23 +230,19 @@ async function main(): Promise<number> {
       return res.every((r) => r.ok) ? EXIT.ok : EXIT.findings;
     }
     case 'map': {
-      const map = await buildMap(target);
+      const map = await buildMap(target, await walk(target, limits));
       const fmt = String(args.flags.format ?? 'md');
       if (args.flags.format && !['md', 'html'].includes(fmt)) {
         process.stderr.write(`Invalid --format "${fmt}" (use md or html)\n`);
         return EXIT.usage;
       }
       if ('output' in args.flags) {
-        const outDir = insideProject(target, String(args.flags.output || 'docs/architecture'));
-        if (!outDir) {
-          process.stderr.write('--output must stay inside the project directory.\n');
-          return EXIT.usage;
-        }
-        const files: ReportFile[] = [
+        const outDir = insideProject(target, String(args.flags.output), force);
+        const files = mark([
           { path: 'current-state.md', content: renderCurrentState(map) },
           { path: 'current-state.html', content: renderCurrentStateHtml(map) },
-        ];
-        await writeReportFiles(outDir, files, dry);
+        ]);
+        await save(target, outDir, files);
         out(json, { dryRun: dry, outDir, files: files.map((f) => f.path) }, wroteLine(dry, outDir, files, 'Open current-state.html in a browser. current-state.md is the same report in Markdown.'));
         return EXIT.ok;
       }
@@ -197,35 +250,23 @@ async function main(): Promise<number> {
       return EXIT.ok;
     }
     case 'audit': {
-      const res = await runAudit(target);
+      const res = await scan(target);
       const fmt = String(args.flags.format ?? 'md');
       if (args.flags.format && !['md', 'html'].includes(fmt)) {
         process.stderr.write(`Invalid --format "${fmt}" (use md or html)\n`);
         return EXIT.usage;
       }
       if ('output' in args.flags) {
-        const outDir = insideProject(target, String(args.flags.output || 'docs/architecture'));
-        if (!outDir) {
-          process.stderr.write('--output must stay inside the project directory.\n');
-          return EXIT.usage;
-        }
+        const outDir = insideProject(target, String(args.flags.output), force);
         const files = reportBundle(res);
-        await writeReportFiles(outDir, files, dry);
+        await save(target, outDir, files);
         out(json, { dryRun: dry, outDir, files: files.map((f) => f.path) }, wroteLine(dry, outDir, files, 'Open index.html in a browser. Each report also has a Markdown file beside it.'));
       } else {
         out(json, findingsJson(res), fmt === 'html' ? renderAuditHtml(res) : renderAuditReport(res));
       }
-      const order: Severity[] = ['critical', 'high', 'medium', 'low', 'info'];
-      const th = args.flags['fail-on'] as string | undefined;
-      if (th) {
-        const i = order.indexOf(th as Severity);
-        if (i < 0) {
-          process.stderr.write(`Invalid --fail-on "${th}"\n`);
-          return EXIT.usage;
-        }
-        if (res.findings.some((f) => order.indexOf(f.severity) <= i)) return EXIT.findings;
-      }
-      return EXIT.ok;
+      const gate = severityExit(res.findings, th);
+      if (gate === EXIT.findings) return gate;
+      return strictExit(args.flags, res) ?? EXIT.ok;
     }
     case 'html': {
       const srcArg = args.pos[0];
@@ -242,10 +283,7 @@ async function main(): Promise<number> {
       }
       const title = markdownTitle(md, path.basename(src, path.extname(src)));
       const html = renderMarkdownHtml(md, title);
-      if (!dry) {
-        await fs.mkdir(path.dirname(dest), { recursive: true });
-        await fs.writeFile(dest, html, 'utf8');
-      }
+      await save(path.dirname(src), path.dirname(dest), [{ path: path.basename(dest), content: html }]);
       out(json, { dryRun: dry, source: src, output: dest }, `${dry ? 'Would write' : 'Wrote'} ${dest}\nOpen it in a browser. The Markdown file stays beside it.`);
       return EXIT.ok;
     }
@@ -255,14 +293,10 @@ async function main(): Promise<number> {
       return checks.every((c) => c.ok) ? EXIT.ok : EXIT.verifyFailed;
     }
     case 'export': {
-      const outDir = insideProject(target, String(args.flags.output || 'docs/architecture'));
-      if (!outDir) {
-        process.stderr.write('--output must stay inside the project directory.\n');
-        return EXIT.usage;
-      }
-      const res = await runAudit(target);
+      const outDir = insideProject(target, String(args.flags.output ?? 'docs/architecture'), force);
+      const res = await scan(target);
       const files = reportBundle(res);
-      await writeReportFiles(outDir, files, dry);
+      await save(target, outDir, files);
       out(json, { dryRun: dry, outDir, files: files.map((f) => f.path) }, wroteLine(dry, outDir, files, 'Open index.html in a browser. Each report also has a Markdown file beside it.'));
       return EXIT.ok;
     }
@@ -297,7 +331,9 @@ async function main(): Promise<number> {
       return EXIT.ok;
     }
     case 'mcp': {
-      await serveMcp();
+      const root = path.resolve(String(args.flags.root ?? '.'));
+      await requireDir(root);
+      await serveMcp(root);
       return EXIT.ok;
     }
     case 'drift':
@@ -306,7 +342,7 @@ async function main(): Promise<number> {
       let after: Finding[];
       if (args.flags.baseline) {
         before = await readFindings(path.resolve(String(args.flags.baseline)));
-        after = (await runAudit(target)).findings;
+        after = (await scan(target)).findings;
       } else if (args.pos.length >= 2) {
         before = await readFindings(path.resolve(args.pos[0]));
         after = await readFindings(path.resolve(args.pos[1]));
@@ -319,59 +355,44 @@ async function main(): Promise<number> {
       const note = args.cmd === 'compare' ? '\nSemgrep overlap is scripts/compare.mjs (needs semgrep on PATH). Not run by this command.\n' : '';
       const md = `${renderDrift(report, title)}${note}`;
       if ('output' in args.flags) {
-        const outDir = insideProject(path.resolve(args.pos[0] ?? '.'), String(args.flags.output || 'docs/architecture'));
-        if (!outDir) {
-          process.stderr.write('--output must stay inside the project directory.\n');
-          return EXIT.usage;
-        }
-        const files: ReportFile[] = [
+        const root = args.flags.baseline ? target : process.cwd();
+        const outDir = insideProject(root, String(args.flags.output), force);
+        const files = mark([
           { path: `${args.cmd}.md`, content: md },
           { path: `${args.cmd}.html`, content: renderMarkdownHtml(md, title) },
-        ];
-        await writeReportFiles(outDir, files, dry);
+        ]);
+        await save(root, outDir, files);
       }
       out(json, report, md);
       const added = report.added.map((r) => ({ severity: (r.after ?? 'info') as Severity }));
-      const gate = severityExit(added, args.flags['fail-on'] as string | undefined);
-      if (gate === EXIT.usage) {
-        process.stderr.write(`Invalid --fail-on "${args.flags['fail-on']}"\n`);
-        return EXIT.usage;
-      }
-      return gate ?? EXIT.ok;
+      return severityExit(added, th) ?? EXIT.ok;
     }
     case 'review':
     case 'design':
     case 'threat-model':
     case 'modernize':
     case 'cost': {
-      const res = await runAudit(target);
+      const res = await scan(target);
       const md = args.cmd === 'review' ? renderReview(res)
         : args.cmd === 'design' ? renderDesign(res)
           : args.cmd === 'threat-model' ? renderThreatModel(res)
             : args.cmd === 'modernize' ? renderModernize(res)
               : renderCost(res);
       if ('output' in args.flags) {
-        const outDir = insideProject(target, String(args.flags.output || 'docs/architecture'));
-        if (!outDir) {
-          process.stderr.write('--output must stay inside the project directory.\n');
-          return EXIT.usage;
-        }
-        const files: ReportFile[] = [
+        const outDir = insideProject(target, String(args.flags.output), force);
+        const files = mark([
           { path: `${args.cmd}.md`, content: md },
           { path: `${args.cmd}.html`, content: renderMarkdownHtml(md, args.cmd) },
-        ];
-        await writeReportFiles(outDir, files, dry);
+        ]);
+        await save(target, outDir, files);
         out(json, { dryRun: dry, command: args.cmd }, wroteLine(dry, outDir, files, 'Unknown sections stay unknown. The IDE skill fills those.'));
       } else {
         out(json, { command: args.cmd, markdown: md }, md);
       }
       if (args.cmd === 'review') {
-        const gate = severityExit(res.findings, args.flags['fail-on'] as string | undefined);
-        if (gate === EXIT.usage) {
-          process.stderr.write(`Invalid --fail-on "${args.flags['fail-on']}"\n`);
-          return EXIT.usage;
-        }
-        return gate ?? EXIT.ok;
+        const gate = severityExit(res.findings, th);
+        if (gate === EXIT.findings) return gate;
+        return strictExit(args.flags, res) ?? EXIT.ok;
       }
       return EXIT.ok;
     }
@@ -388,6 +409,10 @@ main().then(
   },
   async (e: Error) => {
     process.stderr.write(`archsutra: ${e.message}\n`);
+    if (e instanceof UsageError) {
+      process.exitCode = EXIT.usage;
+      return;
+    }
     if (process.argv.includes('--verbose')) process.stderr.write(`${e.stack}\n`);
     if (!(await exists(process.cwd()))) process.stderr.write('Working directory no longer exists.\n');
     process.exitCode = EXIT.error;

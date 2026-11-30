@@ -1,7 +1,8 @@
 import path from 'node:path';
 import { readLines, walk } from './fsutil.js';
 import { buildMap, readJson } from './map.js';
-import { isSuppressed, loadSuppressions } from './suppress.js';
+import { applySuppressions, loadSuppressions } from './suppress.js';
+import { fingerprints } from './drift.js';
 import { DEV_TOOLING_PATH, TEST_PATH, commentMask, isDataLike, isMinified, isVendoredPath, looksThirdParty } from './heuristics.js';
 import { detectSecrets, excerpt } from './redact.js';
 import type { AuditResult, Corpus, Evidence, Finding, ScoreEntry, Severity, SourceFile } from './types.js';
@@ -32,7 +33,8 @@ interface LineRule {
 const LINE_RULES: LineRule[] = [
   {
     rule: 'AS-SEC-004',
-    re: /(?<!`)\beval\s*\(|(?<!`)new\s+Function\s*\(|child_process[^\n]*\bexec(?:Sync)?\s*\(\s*[`"'][^`"']*(?:\$\{|["']\s*\+)|\bos\.system\s*\(|subprocess\.[a-z_]+\([^)]*shell\s*=\s*True/,
+    // `.eval(` is usually an ordinary method (model.eval(), redis.eval); only the global one runs code.
+    re: /(?<![.\w`])(?<!def )eval\s*\(|\b(?:window|globalThis)\.eval\s*\(|(?<!`)new\s+Function\s*\(|child_process[^\n]*\bexec(?:Sync)?\s*\(\s*[`"'][^`"']*(?:\$\{|["']\s*\+)|\bos\.system\s*\(|subprocess\.[a-z_]+\([^)]*shell\s*=\s*True/,
     codeOnly: true,
     skipTests: true,
     make: (hits) => ({
@@ -51,7 +53,7 @@ const LINE_RULES: LineRule[] = [
   {
     rule: 'AS-SEC-005',
     also: (t) => /\b(select|insert|update|delete|create|drop|alter)\b/i.test(t) && /\b(from|into|set|table|where|values|index)\b/i.test(t),
-    re: /\b(?:query|execute|raw|prepare)\s*\(\s*(?:`[^`]*\$\{|["'][^"']*["']\s*\+)|(?:SELECT\s[^;\n]{0,80}\sFROM|INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM)\b[^;\n]{0,100}(?:\$\{|["']\s*\+\s*\w|%s["']?\s*%\s*\w|\{\w+\}["']\s*\.format)/,
+    re: /\b(?:query|execute|executemany|executescript|raw|prepare)\s*\(\s*(?:[fF]"[^"\n]*\{|[fF]'[^'\n]*\{|`[^`]*\$\{|["'][^"']*["']\s*\+)|(?:SELECT\s[^;\n]{0,80}\sFROM|INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM)\b[^;\n]{0,100}(?:\$\{|["']\s*\+\s*\w|%s["']?\s*%\s*\w|\{\w+\}["']\s*\.format)/,
     codeOnly: true,
     skipTests: true,
     make: (hits) => ({
@@ -65,6 +67,42 @@ const LINE_RULES: LineRule[] = [
       effort: 'M', ownerType: 'application developer',
       caveats: 'Heuristic. Interpolated values may be constants or already validated.',
       references: [OWASP, 'https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html'],
+    }),
+  },
+  {
+    rule: 'AS-SEC-007',
+    re: /\b(?:pickle|cPickle|marshal|dill)\.loads?\s*\(|\byaml\.(?:unsafe_load|full_load)\s*\(|\byaml\.load\s*\((?![^\n]*Safe)/,
+    exts: new Set(['.py']),
+    skipTests: true,
+    make: (hits) => ({
+      rule: 'AS-SEC-007', title: 'Unsafe deserialization', category: 'security', severity: 'high', confidence: 'medium',
+      evidence: hits,
+      impact: 'Loading attacker-controlled data this way can execute arbitrary code.',
+      whyItMatters: 'Software and data integrity failures (OWASP A08, CWE-502).',
+      fix: 'Use JSON or yaml.safe_load. Load pickled data only from sources you sign and verify.',
+      verification: 'Trace where the loaded bytes come from.',
+      acceptanceCriteria: 'No unsafe loader reads data that crosses a trust boundary.',
+      effort: 'M', ownerType: 'application developer',
+      caveats: 'Pattern match only. The data may be trusted and local.',
+      references: ['https://cwe.mitre.org/data/definitions/502.html'],
+    }),
+  },
+  {
+    rule: 'AS-SEC-008',
+    re: /\bhashlib\.(?:md5|sha1)\s*\((?![^\n]*usedforsecurity\s*=\s*False)|\bcreateHash\s*\(\s*["'](?:md5|sha1)["']/,
+    codeOnly: true,
+    skipTests: true,
+    make: (hits) => ({
+      rule: 'AS-SEC-008', title: 'Weak hash algorithm (MD5 or SHA-1)', category: 'security', severity: 'medium', confidence: 'low',
+      evidence: hits,
+      impact: 'If used for passwords, signatures or tokens, values can be forged or recovered.',
+      whyItMatters: 'Cryptographic failures (OWASP A02, CWE-327).',
+      fix: 'Use SHA-256 or better; for passwords use scrypt, bcrypt or Argon2.',
+      verification: 'Confirm what the hash protects.',
+      acceptanceCriteria: 'No MD5 or SHA-1 protects a security decision.',
+      effort: 'S', ownerType: 'application developer',
+      caveats: 'Often a harmless checksum or cache key. Confirm the purpose.',
+      references: ['https://cwe.mitre.org/data/definitions/327.html'],
     }),
   },
   {
@@ -166,15 +204,13 @@ export async function runAudit(root: string, corpusIn?: Corpus): Promise<AuditRe
     for (let i = 0; i < lines.length; i++) {
       const text = lines[i];
       if (text.length > 2000) continue;
-      if (!isTest && !isDoc) {
-        for (const hit of detectSecrets(text)) {
-          if (hit.kind === 'private-key') {
-            if (looksLikeRealKey(lines, i)) push('AS-SEC-002', ev(f, i + 1, '-----BEGIN PRIVATE KEY----- [REDACTED]'));
-          } else if (vendored || mask[i]) {
-            continue;
-          } else if (!/example|placeholder|changeme|your[_-]|xxxx|process\.env|os\.environ|getenv/i.test(text)) {
-            push('AS-SEC-001', { ...ev(f, i + 1, text), excerpt: `${hit.kind}: ${excerpt(text, 80)}` });
-          }
+      // A leaked key is leaked in a comment, test or README too. Only the generic name=value guess skips tests and docs.
+      for (const hit of detectSecrets(text)) {
+        if (hit.kind === 'private-key') {
+          if (looksLikeRealKey(lines, i)) push('AS-SEC-002', ev(f, i + 1, '-----BEGIN PRIVATE KEY----- [REDACTED]'));
+        } else if (!vendored && !(hit.kind === 'credential-assignment' && (isTest || isDoc))) {
+          const where = isTest ? ' (test file)' : isDoc ? ' (documentation)' : mask[i] ? ' (comment)' : '';
+          push('AS-SEC-001', { ...ev(f, i + 1, text), excerpt: `${hit.kind}${where}: ${excerpt(text, 80)}` });
         }
       }
       for (const r of LINE_RULES) {
@@ -199,14 +235,14 @@ export async function runAudit(root: string, corpusIn?: Corpus): Promise<AuditRe
 
   for (const r of LINE_RULES) {
     const hits = byRule.get(r.rule);
-    if (hits?.length) drafts.push(r.make(hits.slice(0, 10)));
+    if (hits?.length) drafts.push(r.make(hits));
   }
 
   const secretHits = byRule.get('AS-SEC-001');
   if (secretHits?.length) {
     drafts.push({
       rule: 'AS-SEC-001', title: 'Possible hard-coded credential', category: 'security', severity: 'critical', confidence: 'medium',
-      evidence: secretHits.slice(0, 10),
+      evidence: secretHits,
       impact: 'A leaked credential gives direct access to the protected system and lives forever in git history.',
       whyItMatters: 'Secrets in source are the most common cause of avoidable breaches.',
       fix: 'Revoke and rotate the credential first. Load it from environment variables or a secret manager. Purge history only after rotation.',
@@ -221,7 +257,7 @@ export async function runAudit(root: string, corpusIn?: Corpus): Promise<AuditRe
   if (keyHits?.length) {
     drafts.push({
       rule: 'AS-SEC-002', title: 'Private key material committed', category: 'security', severity: 'critical', confidence: 'high',
-      evidence: keyHits.slice(0, 10),
+      evidence: keyHits,
       impact: 'Anyone with repository read access can impersonate the key owner.',
       whyItMatters: 'Private keys must never leave their trust boundary.',
       fix: 'Treat the key as compromised: rotate it, remove the file, and store keys in a secret manager.',
@@ -236,7 +272,7 @@ export async function runAudit(root: string, corpusIn?: Corpus): Promise<AuditRe
   if (archBig?.length) {
     drafts.push({
       rule: 'AS-ARC-003', title: 'Very large source files (low cohesion risk)', category: 'maintainability', severity: 'low', confidence: 'medium',
-      evidence: archBig.slice(0, 10),
+      evidence: archBig,
       impact: 'Large files attract unrelated changes, raise merge conflicts, and are hard to test.',
       whyItMatters: 'Cohesion is a leading indicator of change cost.',
       fix: 'Split by responsibility along existing seams; add characterization tests first.',
@@ -253,7 +289,7 @@ export async function runAudit(root: string, corpusIn?: Corpus): Promise<AuditRe
   if (envFiles.length) {
     drafts.push({
       rule: 'AS-SEC-003', title: 'Environment file present in repository tree', category: 'security', severity: 'high', confidence: 'medium',
-      evidence: envFiles.slice(0, 10).map((f) => ({ path: f.rel, kind: 'observed' as const, excerpt: '(contents not read into report)' })),
+      evidence: envFiles.map((f) => ({ path: f.rel, kind: 'observed' as const, excerpt: '(contents not read into report)' })),
       impact: 'Environment files usually hold credentials.',
       whyItMatters: 'Config with secrets must stay out of version control.',
       fix: 'Add to .gitignore, commit a .env.example with placeholders, rotate any real values.',
@@ -274,7 +310,7 @@ export async function runAudit(root: string, corpusIn?: Corpus): Promise<AuditRe
     drafts.push({
       rule: 'AS-ARC-001', title: `Circular dependency between modules (${map.cycles.map((c) => c.join(' <-> ')).join('; ')})`,
       category: 'architecture', severity: 'medium', confidence: 'high',
-      evidence: evid.slice(0, 10),
+      evidence: evid,
       impact: 'Cyclic modules cannot be understood, tested, versioned or deployed independently.',
       whyItMatters: 'Acyclic dependencies keep change local and make extraction (e.g. to a service) feasible.',
       fix: 'Extract the shared concept into a lower-level module or invert one dependency behind an interface.',
@@ -306,7 +342,7 @@ export async function runAudit(root: string, corpusIn?: Corpus): Promise<AuditRe
   if (layerEvidence.length) {
     drafts.push({
       rule: 'AS-ARC-002', title: 'Lower layer depends on a higher layer', category: 'architecture', severity: 'medium', confidence: 'medium',
-      evidence: layerEvidence.slice(0, 10),
+      evidence: layerEvidence,
       impact: 'Data or service code that imports presentation code inverts the intended dependency direction and blocks reuse.',
       whyItMatters: 'Layer direction is what keeps business and data logic independent of delivery mechanisms.',
       fix: 'Move shared types down, or introduce an interface owned by the lower layer and implemented above.',
@@ -364,7 +400,7 @@ export async function runAudit(root: string, corpusIn?: Corpus): Promise<AuditRe
   if (byRule.get('AS-OPS-003')?.length) {
     drafts.push({
       rule: 'AS-OPS-003', title: 'Container runs as root', category: 'security', severity: 'medium', confidence: 'high',
-      evidence: byRule.get('AS-OPS-003')!.slice(0, 10),
+      evidence: byRule.get('AS-OPS-003')!,
       impact: 'A compromised process has root inside the container, easing escape and file tampering.',
       whyItMatters: 'Non-root containers are baseline hardening.',
       fix: 'Create an unprivileged user and add `USER <name>` before the entrypoint.',
@@ -378,7 +414,7 @@ export async function runAudit(root: string, corpusIn?: Corpus): Promise<AuditRe
   if (byRule.get('AS-SUP-003')?.length) {
     drafts.push({
       rule: 'AS-SUP-003', title: 'Container base image not pinned', category: 'supply-chain', severity: 'low', confidence: 'medium',
-      evidence: byRule.get('AS-SUP-003')!.slice(0, 10),
+      evidence: byRule.get('AS-SUP-003')!,
       impact: 'Builds are not reproducible and can silently pick up a compromised or breaking image.',
       whyItMatters: 'Pinning is a core supply-chain control.',
       fix: 'Pin to a specific version tag, ideally with a digest, and update via automated PRs.',
@@ -409,7 +445,7 @@ export async function runAudit(root: string, corpusIn?: Corpus): Promise<AuditRe
   if (unlocked.length) {
     drafts.push({
       rule: 'AS-SUP-001', title: 'Dependency manifest without lockfile', category: 'supply-chain', severity: 'medium', confidence: 'high',
-      evidence: unlocked.slice(0, 10),
+      evidence: unlocked,
       impact: 'Installs are not reproducible; a compromised new release can enter automatically.',
       whyItMatters: 'Lockfiles pin the exact dependency tree that was tested.',
       fix: 'Commit the lockfile and install with `npm ci` (or equivalent) in CI.',
@@ -423,7 +459,7 @@ export async function runAudit(root: string, corpusIn?: Corpus): Promise<AuditRe
   if (latest.length) {
     drafts.push({
       rule: 'AS-SUP-002', title: 'Unpinned dependency ranges ("latest" or "*")', category: 'supply-chain', severity: 'medium', confidence: 'high',
-      evidence: latest.slice(0, 10),
+      evidence: latest,
       impact: 'Any future release, including a malicious one, is accepted.',
       whyItMatters: 'Unbounded ranges defeat review and reproducibility.',
       fix: 'Use a bounded semver range and rely on the lockfile plus automated update PRs.',
@@ -440,8 +476,8 @@ export async function runAudit(root: string, corpusIn?: Corpus): Promise<AuditRe
     const both = llmFiles.filter((l) => dangerFiles.has(l.f.rel));
     if (both.length) {
       drafts.push({
-        rule: 'AS-AI-001', title: 'LLM call in the same file as dynamic code or shell execution', category: 'ai-security', severity: 'high', confidence: 'low',
-        evidence: both.slice(0, 5).map((b) => ev(b.f, b.line, b.text, 'inferred')),
+        rule: 'AS-AI-001', title: 'LLM call in the same file as dynamic code or shell execution', category: 'ai-security', severity: 'info', confidence: 'low',
+        evidence: both.map((b) => ev(b.f, b.line, b.text, 'inferred')),
         impact: 'Model output (which can be steered by prompt injection) may reach an execution sink.',
         whyItMatters: 'LLM output must be treated as untrusted input (OWASP LLM Top 10).',
         fix: 'Never execute model output directly. Use allowlisted tools with schema-validated arguments, sandboxing and human approval for side effects.',
@@ -485,9 +521,16 @@ export async function runAudit(root: string, corpusIn?: Corpus): Promise<AuditRe
   // ---- Assign stable IDs ------------------------------------------------
   const sevOrder: Record<Severity, number> = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
   const suppressions = await loadSuppressions(root);
-  const visible = drafts.filter((d) => !isSuppressed(d, suppressions));
+  const visible = applySuppressions(drafts, suppressions);
   visible.sort((a, b) => sevOrder[a.severity] - sevOrder[b.severity] || a.rule.localeCompare(b.rule));
-  const findings: Finding[] = visible.map((x, i) => ({ ...x, id: `${x.rule}#${String(i + 1).padStart(3, '0')}`, status: 'open' as const }));
+  // Numbered within a rule, so fixing one finding never renames another.
+  const seen = new Map<string, number>();
+  const findings: Finding[] = visible.map((x) => {
+    const n = (seen.get(x.rule) ?? 0) + 1;
+    seen.set(x.rule, n);
+    const prints = fingerprints(x.rule, x.evidence);
+    return { ...x, evidence: x.evidence.map((e, i) => ({ ...e, fingerprint: prints[i] })), id: `${x.rule}#${String(n).padStart(3, '0')}`, status: 'open' as const };
+  });
 
   return { map, findings, scorecard: scorecard(findings, codeCount), failedChecks };
 }
@@ -510,8 +553,9 @@ function scorecard(findings: Finding[], codeCount: number): ScoreEntry[] {
     const crit = fs.filter((f) => f.severity === 'critical').length;
     const high = fs.filter((f) => f.severity === 'high').length;
     const med = fs.filter((f) => f.severity === 'medium').length;
-    const rating: ScoreEntry['rating'] = crit ? 'critical' : high ? 'weak' : med ? 'adequate' : 'strong';
-    out.push({ category: label, rating, basis: `${fs.length} finding(s): ${crit} critical, ${high} high, ${med} medium. Rule coverage only; absence of findings is not proof of quality.` });
+    const low = fs.filter((f) => f.severity === 'low').length;
+    const rating: ScoreEntry['rating'] = crit ? 'critical' : high ? 'weak' : med || low >= 3 ? 'adequate' : 'no findings';
+    out.push({ category: label, rating, basis: `${fs.length} finding(s): ${crit} critical, ${high} high, ${med} medium, ${low} low. Rule coverage only; absence of findings is not proof of quality.` });
   }
   for (const label of ['Reliability', 'Performance', 'Scalability', 'Data integrity', 'Cost']) {
     out.push({ category: label, rating: 'not assessed', basis: 'Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill with the maintainer.' });

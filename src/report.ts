@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import type { ArchMap, AuditResult, Finding } from './types.js';
 
 export const FINDINGS_SCHEMA_VERSION = '1.0.0';
@@ -39,7 +40,8 @@ export function renderFinding(f: Finding): string {
     `| ${f.severity} | ${f.confidence} | ${f.category} | ${f.effort} | ${f.ownerType} |`,
     '',
     '**Evidence**',
-    ...f.evidence.map(evLine),
+    ...f.evidence.slice(0, 10).map(evLine),
+    ...(f.evidence.length > 10 ? [`- ... and ${f.evidence.length - 10} more (all listed in findings.json and findings.sarif)`] : []),
     '',
     `**Impact:** ${f.impact}`,
     '',
@@ -160,9 +162,15 @@ export function findingsJson(r: AuditResult): object {
 
 const SARIF_LEVEL: Record<string, string> = { critical: 'error', high: 'error', medium: 'warning', low: 'note', info: 'note' };
 
+const SECURITY_SEVERITY: Record<string, string> = { critical: '9.5', high: '8.0', medium: '5.5', low: '3.0', info: '0.0' };
+
+const pascal = (title: string): string => title.split(/[^A-Za-z0-9]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join('');
+
 export function renderSarif(r: AuditResult): object {
+  const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string };
   const rules = new Map<string, Finding>();
   for (const f of r.findings) if (!rules.has(f.rule)) rules.set(f.rule, f);
+  const home = 'https://github.com/shahvatsalofficial/archsutra-ai';
   return {
     $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
     version: '2.1.0',
@@ -171,19 +179,41 @@ export function renderSarif(r: AuditResult): object {
         tool: {
           driver: {
             name: 'ArchSutra AI',
-            informationUri: 'https://github.com/shahvatsalofficial/archsutra-ai',
-            rules: [...rules.values()].map((f) => ({ id: f.rule, name: f.title, shortDescription: { text: f.title }, help: { text: f.fix } })),
+            semanticVersion: version,
+            informationUri: home,
+            rules: [...rules.values()].map((f) => {
+              const security = f.category === 'security' || f.category === 'ai-security';
+              return {
+                id: f.rule,
+                name: pascal(f.title),
+                shortDescription: { text: f.title },
+                fullDescription: { text: f.whyItMatters },
+                help: { text: f.fix },
+                helpUri: `${home}/blob/main/docs/handbook/12-rule-catalog.md`,
+                defaultConfiguration: { level: SARIF_LEVEL[f.severity] },
+                properties: {
+                  precision: f.confidence,
+                  tags: [f.category, ...(security ? ['security'] : [])].filter((t, i, all) => all.indexOf(t) === i),
+                  ...(security ? { 'security-severity': SECURITY_SEVERITY[f.severity] } : {}),
+                },
+              };
+            }),
           },
         },
+        automationDetails: { id: 'archsutra/' },
+        invocations: [{ executionSuccessful: r.failedChecks.length === 0, properties: { filesScanned: r.map.coverage.filesScanned, truncated: r.map.coverage.truncated } }],
         results: r.findings.flatMap((f) =>
-          f.evidence
-            .filter((e) => e.path && e.path !== '.')
-            .map((e) => ({
+          f.evidence.map((e) => {
+            // Repository-level findings have no file; code scanning needs one, so they anchor to README.md.
+            const repoLevel = !e.path || e.path === '.';
+            return {
               ruleId: f.rule,
               level: SARIF_LEVEL[f.severity],
               message: { text: `${f.title}. ${f.impact}` },
-              locations: [{ physicalLocation: { artifactLocation: { uri: e.path }, region: { startLine: e.startLine ?? 1, endLine: e.endLine ?? e.startLine ?? 1 } } }],
-            })),
+              locations: [{ physicalLocation: { artifactLocation: { uri: repoLevel ? 'README.md' : encodeURI(e.path).replace(/#/g, '%23') }, region: { startLine: e.startLine ?? 1, endLine: e.endLine ?? e.startLine ?? 1 } } }],
+              ...(e.fingerprint ? { partialFingerprints: { 'archsutra/v1': e.fingerprint } } : {}),
+            };
+          }),
         ),
       },
     ],

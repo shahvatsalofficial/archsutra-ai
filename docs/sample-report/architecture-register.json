@@ -1,45 +1,45 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-11-23T18:56:57.871Z",
+  "generatedAt": "2026-11-30T18:07:20.104Z",
   "artifacts": [
     {
-      "path": "README.md",
-      "sha256": "05a4dd9383b9d1869100a9235e91b348fa4f43f6730b2392e27881f1aa19dd74",
+      "path": "overview.md",
+      "sha256": "cb17fa61bf6ef00e8a701edabd43b322284ff3dd7751323857950fb755ae331f",
       "supersedes": null
     },
     {
       "path": "index.html",
-      "sha256": "edb18cf9bcd6da4e74927d7fc113a5119a5840463128adc3a1555e67099ade3c",
+      "sha256": "1d267c9d3edaf4afd16ef158493c1127555a394e319a25f086b359ddbbbbe6d7",
       "supersedes": null
     },
     {
       "path": "current-state.md",
-      "sha256": "b27fa5e8efa02414747ecb9a905fe0841db1c4b02ea822146210657ed5fac0db",
+      "sha256": "ca79ba2601d31c4bfa89f7ebc5112f5fd96fe3109b8e359da2a81ba42a82e064",
       "supersedes": null
     },
     {
       "path": "current-state.html",
-      "sha256": "df849c5ce47f6e0e34008ba6fc3e1ef079b405bd987743b6e07f275436dc08b6",
+      "sha256": "ec7553491d4b93a719b78ad3dcd3f1893a53208829da04aab958913bd26411e9",
       "supersedes": null
     },
     {
       "path": "audit-report.md",
-      "sha256": "a57fd984d50c64d8249ec92070a2877ec2280bba69e11419d684470878678265",
+      "sha256": "238d40df4ca3dfcc37c411fb7d5eb8ac317e9fa84d976d3ee2dd24c17e5d8278",
       "supersedes": null
     },
     {
       "path": "audit-report.html",
-      "sha256": "5eea54dcc417adc169881a90fc3c67dd2ba0f1d9af31c2c14a00bbac00955d75",
+      "sha256": "a35fa021b9a8d68e600989a2f4269446a7c4b1bf506fe6bc51533ab69347b473",
       "supersedes": null
     },
     {
       "path": "findings.json",
-      "sha256": "1ccc5f221afa9974645e270432906d8812f10584f89f76c541e86cd27d298885",
+      "sha256": "887d364104f69afada3aadd3763a9316d6a3056c2b0d0bc5cedf013418043144",
       "supersedes": null
     },
     {
       "path": "findings.sarif",
-      "sha256": "a21ae1a8ab04243a7f2b585d27f6fdd678eb867d17a59d64f4ce551808b3e6af",
+      "sha256": "a4e13fc2da902135b7be14cc5211f1a4a33c989561940566db89ec74fc6012a9",
       "supersedes": null
     }
   ]

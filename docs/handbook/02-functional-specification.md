@@ -50,7 +50,7 @@ IDs are stable. "Status" is implemented and tested (**T**), implemented not live
 
 | ID | Requirement | Status |
 |---|---|---|
-| F-20 | Render `audit-report.md`, `current-state.md` (with Mermaid context and container diagrams), `README.md` | T |
+| F-20 | Render `audit-report.md`, `current-state.md` (with Mermaid context and container diagrams), `overview.md` | T |
 | F-21 | Render `findings.json` conforming to schema v1.0.0 | T |
 | F-22 | Render `findings.sarif` (SARIF 2.1.0) | T |
 | F-23 | Render `architecture-register.json` with SHA-256 per artifact | T |

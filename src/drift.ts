@@ -1,4 +1,21 @@
-import type { Finding, Severity } from './types.js';
+import { createHash } from 'node:crypto';
+import type { Evidence, Finding, Severity } from './types.js';
+
+/**
+ * One identity per location: rule, path and code text, plus a counter for identical lines.
+ * Line numbers are left out so moving code does not create a "new" problem.
+ */
+export function fingerprints(rule: string, evidence: Evidence[]): string[] {
+  const seen = new Map<string, number>();
+  return evidence.map((e) => {
+    let text = (e.excerpt ?? '').replace(/\s+/g, ' ').trim();
+    if (rule === 'AS-ARC-003') text = ''; // the excerpt is a line count that changes on every edit
+    const base = `${rule}\n${e.path}\n${text}`;
+    const n = seen.get(base) ?? 0;
+    seen.set(base, n + 1);
+    return createHash('sha256').update(`${base}\n${n}`).digest('hex').slice(0, 32);
+  });
+}
 
 export interface DriftRow {
   key: string;
@@ -14,24 +31,20 @@ export interface DriftReport {
   changed: DriftRow[];
 }
 
-function keyOf(f: Pick<Finding, 'rule' | 'evidence'>): { key: string; path: string } {
-  const paths = [...new Set(f.evidence.map((e) => e.path))].sort();
-  const path = paths[0] ?? '.';
-  return { key: `${f.rule}@${paths.join('|') || '.'}`, path };
+function index(list: Finding[]): Map<string, { sev: Severity; path: string; rule: string }> {
+  const rows = new Map<string, { sev: Severity; path: string; rule: string }>();
+  for (const f of list) {
+    const evidence: Evidence[] = f.evidence.length ? f.evidence : [{ path: '.', kind: 'observed' }];
+    // Recomputed rather than read, so schema 1.0.0 files without fingerprints compare the same way.
+    fingerprints(f.rule, evidence).forEach((print, i) => rows.set(`${f.rule}@${evidence[i].path}#${print}`, { sev: f.severity, path: evidence[i].path, rule: f.rule }));
+  }
+  return rows;
 }
 
-/** Diff two findings lists. Identity is rule plus evidence paths, not the generated sequence id. */
+/** Diff two findings lists. Identity is one location of one rule, not the generated sequence id. */
 export function diffFindings(before: Finding[], after: Finding[]): DriftReport {
-  const prev = new Map<string, { sev: Severity; path: string; rule: string }>();
-  const next = new Map<string, { sev: Severity; path: string; rule: string }>();
-  for (const f of before) {
-    const k = keyOf(f);
-    prev.set(k.key, { sev: f.severity, path: k.path, rule: f.rule });
-  }
-  for (const f of after) {
-    const k = keyOf(f);
-    next.set(k.key, { sev: f.severity, path: k.path, rule: f.rule });
-  }
+  const prev = index(before);
+  const next = index(after);
   const added: DriftRow[] = [];
   const removed: DriftRow[] = [];
   const changed: DriftRow[] = [];

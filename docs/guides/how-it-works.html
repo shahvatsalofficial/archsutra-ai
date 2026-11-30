@@ -110,8 +110,8 @@
   c2 -- Yes --&gt; weak[&quot;weak&quot;]
   c2 -- No --&gt; c3{&quot;Any medium finding?&quot;}
   c3 -- Yes --&gt; adq[&quot;adequate&quot;]
-  c3 -- No --&gt; strong[&quot;strong&lt;br/&gt;(for the rules we have)&quot;]</pre><figcaption>Diagram (Mermaid). If it does not render, the source is shown above.</figcaption></figure>
-<p>Reliability, performance, scalability, data integrity and cost are <strong>always</strong> <code>not assessed</code> from a static scan: they need traffic, incidents, data volumes or billing. A <code>strong</code> rating means &quot;no findings from these 19 rules&quot;, which is not the same as &quot;no problems&quot;.</p>
+  c3 -- No --&gt; strong[&quot;no findings&lt;br/&gt;(from the rules we have)&quot;]</pre><figcaption>Diagram (Mermaid). If it does not render, the source is shown above.</figcaption></figure>
+<p>Reliability, performance, scalability, data integrity and cost are <strong>always</strong> <code>not assessed</code> from a static scan: they need traffic, incidents, data volumes or billing. A <code>no findings</code> rating means &quot;no findings from these 19 rules&quot;, which is not the same as &quot;no problems&quot;.</p>
 <h2 id="6-install-lifecycle-safe-reversible-never-destructive">6. Install lifecycle: safe, reversible, never destructive<a class="anchor" href="#6-install-lifecycle-safe-reversible-never-destructive" aria-label="Link to this section">#</a></h2>
 <figure class="diagram"><pre class="mermaid">stateDiagram-v2
   [*] --&gt; Planned: install --dry-run

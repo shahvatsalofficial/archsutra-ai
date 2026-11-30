@@ -97,10 +97,10 @@ flowchart TD
   c2 -- Yes --> weak["weak"]
   c2 -- No --> c3{"Any medium finding?"}
   c3 -- Yes --> adq["adequate"]
-  c3 -- No --> strong["strong<br/>(for the rules we have)"]
+  c3 -- No --> strong["no findings<br/>(from the rules we have)"]
 ```
 
-Reliability, performance, scalability, data integrity and cost are **always** `not assessed` from a static scan: they need traffic, incidents, data volumes or billing. A `strong` rating means "no findings from these 19 rules", which is not the same as "no problems".
+Reliability, performance, scalability, data integrity and cost are **always** `not assessed` from a static scan: they need traffic, incidents, data volumes or billing. A `no findings` rating means "no findings from these 19 rules", which is not the same as "no problems".
 
 ## 6. Install lifecycle: safe, reversible, never destructive
 
