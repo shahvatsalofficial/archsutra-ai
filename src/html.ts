@@ -113,8 +113,8 @@ export function renderAuditHtml(r: AuditResult): string {
 <h2 style="border-top:0;margin-top:0">Summary</h2>
 <div class="cards">${cards}</div>
 <p>Files scanned: <b>${r.map.coverage.filesScanned}</b>${r.map.coverage.truncated ? ' <span class="badge sev-high">truncated by budget</span>' : ''}. Stack observed: ${esc(r.map.ecosystems.join(', ') || 'none recognised')}.</p>
-<h2>Scorecard</h2>
-<div class="table-wrap"><table><thead><tr><th scope="col">Category</th><th scope="col">Rating</th><th scope="col">Basis</th></tr></thead><tbody>${r.scorecard.map((s) => `<tr><td>${esc(s.category)}</td><td><span class="badge ${ratingClass(s.rating)}">${esc(s.rating)}</span></td><td>${esc(s.basis)}</td></tr>`).join('')}</tbody></table></div>
+${r.scorecard.length ? `<h2>Scorecard</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Category</th><th scope="col">Rating</th><th scope="col">Confidence</th><th scope="col">Basis</th></tr></thead><tbody>${r.scorecard.map((s) => `<tr><td>${esc(s.category)}</td><td><span class="badge ${ratingClass(s.rating)}">${esc(s.rating)}</span></td><td>${esc(s.confidence)}</td><td>${esc(s.basis)}</td></tr>`).join('')}</tbody></table></div>` : ''}
 <h2>Findings</h2>
 ${r.findings.length ? `<div class="filters" role="group" aria-label="Filter by severity"><button type="button" data-sev="all" aria-pressed="true">All (${r.findings.length})</button>${(['critical', 'high', 'medium', 'low', 'info'] as const).filter((s) => c[s]).map((s) => `<button type="button" data-sev="${s}" aria-pressed="false">${s} (${c[s]})</button>`).join('')}</div>${r.findings.map(findingHtml).join('\n')}` : '<p class="notice">No findings from the implemented rules. This does not prove the absence of problems.</p>'}
 <h2>Scope and blind spots</h2>

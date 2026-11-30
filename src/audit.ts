@@ -5,9 +5,10 @@ import { applySuppressions, loadSuppressions } from './suppress.js';
 import { fingerprints } from './drift.js';
 import { DEV_TOOLING_PATH, TEST_PATH, commentMask, isDataLike, isMinified, isVendoredPath, looksThirdParty } from './heuristics.js';
 import { detectSecrets, excerpt } from './redact.js';
+import { scanHistory } from './history.js';
+import { CLASSIFICATION, EXTRA_RULES, SQL_BLOCK, SQL_OPENER, type Draft, type LineRule } from './rules-extra.js';
 import type { AuditResult, Corpus, Evidence, Finding, ScoreEntry, Severity, SourceFile } from './types.js';
 
-type Draft = Omit<Finding, 'id' | 'status'>;
 
 const CODE_EXT = new Set([
   '.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.py', '.java', '.kt', '.cs', '.go', '.rs', '.php', '.rb', '.swift', '.dart',
@@ -18,16 +19,6 @@ const BASE64_LINE = /^[A-Za-z0-9+/=]{40,}$/;
 
 function ev(f: SourceFile, line: number, text: string, kind: Evidence['kind'] = 'observed'): Evidence {
   return { path: f.rel, startLine: line, endLine: line, kind, excerpt: excerpt(text) };
-}
-
-interface LineRule {
-  rule: string;
-  re: RegExp;
-  codeOnly?: boolean;
-  exts?: Set<string>;
-  skipTests?: boolean;
-  also?: (text: string) => boolean;
-  make: (hits: Evidence[]) => Draft;
 }
 
 const LINE_RULES: LineRule[] = [
@@ -144,6 +135,23 @@ const LINE_RULES: LineRule[] = [
   },
 ];
 
+const ALL_LINE_RULES = [...LINE_RULES, ...EXTRA_RULES];
+
+/** Files whose whole purpose is to hold a credential, and the line shape that shows one is filled in. */
+const CREDENTIAL_FILES: Record<string, RegExp> = {
+  '.npmrc': /_(?:authToken|auth|password)\s*=\s*(?!\$)\S{8,}/,
+  '.pypirc': /^\s*password\s*[:=]\s*(?!\$)\S{6,}/,
+  '.netrc': /\bpassword\s+(?!\$)\S{6,}/,
+  '.git-credentials': /\bhttps?:\/\/[^:@\s]+:[^@\s]+@/,
+};
+
+export interface AuditOptions {
+  /** Also look for secrets in local git history. */
+  history?: boolean;
+  historyLimit?: number;
+  noScore?: boolean;
+}
+
 const LAYERS = [
   { layer: 0, re: /(^|\/)(controllers?|routes?|handlers?|api|views?|pages|ui|web)(\/|$)/i },
   { layer: 1, re: /(^|\/)(services?|usecases?|application|domain)(\/|$)/i },
@@ -172,7 +180,7 @@ function looksLikeRealKey(lines: string[], i: number): boolean {
   return BASE64_LINE.test(next) || /^Proc-Type:/.test(next) || /PRIVATE KEY-----(?:\\n|\s)*[A-Za-z0-9+/=]{40,}/.test(lines[i]);
 }
 
-export async function runAudit(root: string, corpusIn?: Corpus): Promise<AuditResult> {
+export async function runAudit(root: string, corpusIn?: Corpus, opts: AuditOptions = {}): Promise<AuditResult> {
   const corpus = corpusIn ?? (await walk(root));
   const map = await buildMap(root, corpus);
   const drafts: Draft[] = [];
@@ -201,11 +209,16 @@ export async function runAudit(root: string, corpusIn?: Corpus): Promise<AuditRe
     const usesShell = isCode && lines.some((l) => /child_process|shelljs|execa/.test(l));
     if (isCode && lines.length > 1000 && !isTest && !vendored && !isDataLike(lines)) push('AS-ARC-003', { path: f.rel, startLine: 1, endLine: lines.length, kind: 'observed', excerpt: `${lines.length} lines` });
 
+    const credential = CREDENTIAL_FILES[path.posix.basename(f.rel)];
     for (let i = 0; i < lines.length; i++) {
       const text = lines[i];
       if (text.length > 2000) continue;
+      if (credential?.test(text) && !text.trimStart().startsWith('#')) {
+        push('AS-SEC-001', { path: f.rel, startLine: i + 1, endLine: i + 1, kind: 'observed', excerpt: `credential-file: ${path.posix.basename(f.rel)} holds a filled-in credential [REDACTED]` });
+        continue;
+      }
       // A leaked key is leaked in a comment, test or README too. Only the generic name=value guess skips tests and docs.
-      for (const hit of detectSecrets(text)) {
+      for (const hit of detectSecrets(text).slice(0, 1)) {
         if (hit.kind === 'private-key') {
           if (looksLikeRealKey(lines, i)) push('AS-SEC-002', ev(f, i + 1, '-----BEGIN PRIVATE KEY----- [REDACTED]'));
         } else if (!vendored && !(hit.kind === 'credential-assignment' && (isTest || isDoc))) {
@@ -213,15 +226,19 @@ export async function runAudit(root: string, corpusIn?: Corpus): Promise<AuditRe
           push('AS-SEC-001', { ...ev(f, i + 1, text), excerpt: `${hit.kind}${where}: ${excerpt(text, 80)}` });
         }
       }
-      for (const r of LINE_RULES) {
-        if (r.codeOnly && !isCode) continue;
+      for (const r of ALL_LINE_RULES) {
+        if (r.codeOnly && !isCode && !r.exts?.has(f.ext)) continue;
         if (r.exts && !r.exts.has(f.ext)) continue;
         if (r.skipTests && isTest) continue;
         if (isDoc || vendored || mask[i]) continue;
-        if (r.re.test(text) && (!r.also || r.also(text)) && !(r.rule === 'AS-IAC-001' && publicWebPort(lines, i))) {
+        if (r.re.test(text) && (!r.also || r.also(text)) && (!r.near || r.near.test(lines.slice(Math.max(0, i - 5), i + 6).join('\n'))) && !(r.rule === 'AS-IAC-001' && publicWebPort(lines, i))) {
           push(r.rule, ev(f, i + 1, text));
           if (r.rule === 'AS-SEC-004') dangerFiles.add(f.rel);
         }
+      }
+      if (isCode && !isTest && !vendored && !mask[i] && SQL_OPENER.test(text)) {
+        const block = lines.slice(i, i + 8).join('\n');
+        if (SQL_BLOCK.test(block) && /\b(select|insert|update|delete)\b[\s\S]*\b(from|into|set|where|values)\b/i.test(block)) push('AS-SEC-005', ev(f, i + 1, text));
       }
       if (isCode && !isTest && !vendored && !mask[i] && usesShell && SHELL_EXEC.test(text)) {
         push('AS-SEC-004', ev(f, i + 1, text));
@@ -233,15 +250,19 @@ export async function runAudit(root: string, corpusIn?: Corpus): Promise<AuditRe
     }
   }
 
-  for (const r of LINE_RULES) {
+  for (const r of ALL_LINE_RULES) {
     const hits = byRule.get(r.rule);
     if (hits?.length) drafts.push(r.make(hits));
   }
 
+  if (opts.history) for (const e of await scanHistory(root, opts.historyLimit)) push('AS-SEC-001', e);
+
   const secretHits = byRule.get('AS-SEC-001');
   if (secretHits?.length) {
     drafts.push({
-      rule: 'AS-SEC-001', title: 'Possible hard-coded credential', category: 'security', severity: 'critical', confidence: 'medium',
+      rule: 'AS-SEC-001', title: 'Possible hard-coded credential', category: 'security', severity: 'critical',
+      // Hits only in tests, docs or comments are more often samples than live keys.
+      confidence: secretHits.every((e) => /^[\w-]+ \((?:test file|documentation|comment)\)/.test(e.excerpt ?? '')) ? 'low' : 'medium',
       evidence: secretHits,
       impact: 'A leaked credential gives direct access to the protected system and lives forever in git history.',
       whyItMatters: 'Secrets in source are the most common cause of avoidable breaches.',
@@ -249,7 +270,7 @@ export async function runAudit(root: string, corpusIn?: Corpus): Promise<AuditRe
       verification: 'Run a dedicated scanner (e.g. gitleaks) over full history; confirm the old credential is revoked.',
       acceptanceCriteria: 'No credentials in the working tree or history; rotation recorded.',
       effort: 'S', ownerType: 'application developer + security',
-      caveats: 'Pattern match. Values are redacted in this report. Test fixtures and docs are skipped.',
+      caveats: 'Pattern match. Values are redacted in this report. Hits in tests, docs and comments are labelled and may be samples.',
       references: ['https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures/'],
     });
   }
@@ -520,22 +541,31 @@ export async function runAudit(root: string, corpusIn?: Corpus): Promise<AuditRe
 
   // ---- Assign stable IDs ------------------------------------------------
   const sevOrder: Record<Severity, number> = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
-  const suppressions = await loadSuppressions(root);
-  const visible = applySuppressions(drafts, suppressions);
+  // Fingerprints come first, so suppressing one location never changes the identity of another.
+  const stamped = drafts.map((d) => {
+    const prints = fingerprints(d.rule, d.evidence.map((e) => ({ ...e, fingerprint: undefined })));
+    const [cwe, owasp] = CLASSIFICATION[d.rule] ?? [];
+    return { ...d, ...(cwe ? { cwe, owasp } : {}), evidence: d.evidence.map((e, i) => ({ ...e, fingerprint: prints[i] })) };
+  });
+  const { visible, hidden } = applySuppressions(stamped, await loadSuppressions(root));
   visible.sort((a, b) => sevOrder[a.severity] - sevOrder[b.severity] || a.rule.localeCompare(b.rule));
   // Numbered within a rule, so fixing one finding never renames another.
   const seen = new Map<string, number>();
-  const findings: Finding[] = visible.map((x) => {
+  const withId = <T extends Draft>(x: T): T & Finding => {
     const n = (seen.get(x.rule) ?? 0) + 1;
     seen.set(x.rule, n);
-    const prints = fingerprints(x.rule, x.evidence);
-    return { ...x, evidence: x.evidence.map((e, i) => ({ ...e, fingerprint: prints[i] })), id: `${x.rule}#${String(n).padStart(3, '0')}`, status: 'open' as const };
-  });
+    return { ...x, id: `${x.rule}#${String(n).padStart(3, '0')}`, status: 'open' as const };
+  };
+  const findings: Finding[] = visible.map(withId);
+  const suppressed = hidden.map(withId);
 
-  return { map, findings, scorecard: scorecard(findings, codeCount), failedChecks };
+  return { map, findings, suppressed, scorecard: opts.noScore ? [] : scorecard(findings, codeCount, map.coverage), failedChecks };
 }
 
-function scorecard(findings: Finding[], codeCount: number): ScoreEntry[] {
+/** Rules that can lower each rating. */
+const RULES_PER_CATEGORY: Record<string, number> = { Security: 19, Maintainability: 5, Operability: 2, 'Supply chain': 3, 'Developer experience': 2 };
+
+function scorecard(findings: Finding[], codeCount: number, coverage: AuditResult['map']['coverage']): ScoreEntry[] {
   const cats: Record<string, string[]> = {
     Security: ['security', 'ai-security'],
     Maintainability: ['maintainability', 'architecture'],
@@ -543,10 +573,13 @@ function scorecard(findings: Finding[], codeCount: number): ScoreEntry[] {
     'Supply chain': ['supply-chain'],
     'Developer experience': ['developer-experience', 'governance'],
   };
+  const found = coverage.folders.reduce((n, f) => n + f.total, 0);
+  const share = found ? Math.round((coverage.filesScanned / found) * 100) : 100;
   const out: ScoreEntry[] = [];
   for (const [label, keys] of Object.entries(cats)) {
+    const rules = RULES_PER_CATEGORY[label];
     if (codeCount === 0) {
-      out.push({ category: label, rating: 'not assessed', basis: 'No source files recognised.' });
+      out.push({ category: label, rating: 'not assessed', basis: 'No source files recognised.', rules: 0, confidence: 'none' });
       continue;
     }
     const fs = findings.filter((f) => keys.includes(f.category));
@@ -555,10 +588,12 @@ function scorecard(findings: Finding[], codeCount: number): ScoreEntry[] {
     const med = fs.filter((f) => f.severity === 'medium').length;
     const low = fs.filter((f) => f.severity === 'low').length;
     const rating: ScoreEntry['rating'] = crit ? 'critical' : high ? 'weak' : med || low >= 3 ? 'adequate' : 'no findings';
-    out.push({ category: label, rating, basis: `${fs.length} finding(s): ${crit} critical, ${high} high, ${med} medium, ${low} low. Rule coverage only; absence of findings is not proof of quality.` });
+    // A handful of rules can never support high confidence, however much was read.
+    const confidence: ScoreEntry['confidence'] = coverage.truncated || share < 80 || codeCount < 5 ? 'low' : share < 100 || rules < 10 ? 'medium' : 'high';
+    out.push({ category: label, rating, rules, confidence, basis: `${fs.length} finding(s): ${crit} critical, ${high} high, ${med} medium, ${low} low. ${rules} rule(s), ${share}% of listed files scanned. Absence of findings is not proof of quality.` });
   }
   for (const label of ['Reliability', 'Performance', 'Scalability', 'Data integrity', 'Cost']) {
-    out.push({ category: label, rating: 'not assessed', basis: 'Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill with the maintainer.' });
+    out.push({ category: label, rating: 'not assessed', rules: 0, confidence: 'none', basis: 'Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill; see the roadmap in docs/handbook/09-compatibility-and-roadmap.md.' });
   }
   return out;
 }

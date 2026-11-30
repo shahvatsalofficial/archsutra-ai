@@ -35,7 +35,7 @@ The assistant's own model does the semantic reasoning. The CLI does the repeatab
 
 ## Status
 
-Version 0.1.2. It is implemented in TypeScript with zero runtime dependencies and has 31 automated tests. CI runs on Ubuntu and Windows. macOS is not in CI. Evidence is in [Testing and proof](08-testing-and-proof.md).
+Version 0.1.5. It is implemented in TypeScript with zero runtime dependencies and has an automated test suite. CI runs on Ubuntu and Windows. macOS is not in CI. Evidence is in [Testing and proof](08-testing-and-proof.md).
 
 ## Cost and licensing
 
@@ -54,7 +54,7 @@ Free and open source under Apache-2.0. Running the CLI costs nothing. Using the 
 ## Decisions needed from the owner
 
 1. Trademark clearance for "ArchSutra" before any commercial use or paid offering.
-2. `0.1.5` is the first npm release from GitHub Actions with provenance. `archsutra-ai@0.1.2`, `@0.1.3` and `@0.1.4` were published by hand. Published versions cannot be replaced. `archsutra` (no `-ai`) was still unclaimed on 2026-11-06. Do not publish that name from the parent stub.
+2. `0.1.5` is the first npm release from GitHub Actions with provenance. Versions 0.1.2 to 0.1.4 were published by hand. Published versions cannot be replaced. `archsutra` (no `-ai`) was still unclaimed on 2026-11-06. Do not publish that name from the parent stub.
 3. Priorities for the next milestone (live host smoke tests, more language analyzers, optional model runtimes).
 
 ## Where to go next

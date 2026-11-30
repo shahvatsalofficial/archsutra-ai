@@ -1,12 +1,21 @@
+import { execFile } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import type { Corpus, SourceFile } from './types.js';
 
 const IGNORED_DIRS = new Set([
-  'node_modules', '.git', 'dist', 'build', 'out', 'target', 'vendor', '.venv', 'venv', '__pycache__',
-  '.next', '.nuxt', 'coverage', '.gradle', '.idea', '.vscode', 'bin', 'obj', '.terraform', '.archsutra',
-  'graphify-out',
+  'node_modules', '.git', 'dist', 'vendor', '.venv', 'venv', '__pycache__',
+  '.next', '.nuxt', 'coverage', '.gradle', '.idea', '.vscode', '.terraform', '.archsutra', 'graphify-out',
 ]);
+
+/** These names often hold real source or scripts. They are skipped only when something shows they are build output. */
+const BUILD_DIRS: Record<string, RegExp> = {
+  target: /^(Cargo\.toml|pom\.xml|build\.sbt)$/,
+  bin: /\.(cs|fs|vb)proj$/,
+  obj: /\.(cs|fs|vb)proj$/,
+  build: /^(build\.gradle(\.kts)?|CMakeLists\.txt)$/,
+  out: /^(build\.gradle(\.kts)?|CMakeLists\.txt)$/,
+};
 
 const BINARY_EXT = new Set([
   '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.pdf', '.zip', '.gz', '.tgz', '.tar', '.7z', '.jar',
@@ -20,7 +29,15 @@ export interface WalkOptions {
   timeBudgetMs?: number;
   /** Cap on the summed size of files to scan; bounds memory and scan time. */
   maxTotalBytes?: number;
+  /** Globs; when given, only matching files are scanned. */
+  include?: string[];
+  /** Globs to leave out, added to .archsutraignore. */
+  exclude?: string[];
+  /** Also leave out what git ignores (needs git and a repository). */
+  respectGitignore?: boolean;
 }
+
+const MAX_SKIPPED_LISTED = 200;
 
 function toPosix(p: string): string {
   return p.split(path.sep).join('/');
@@ -35,7 +52,43 @@ export function safeJoin(root: string, rel: string): string {
 }
 
 /**
- * Bounded, symlink-safe repository walk. Never follows symlinks, never reads file contents.
+ * Small gitignore-style glob: `*` and `?` stay inside one segment, `**` crosses segments. A pattern
+ * without a slash matches at any depth; a matching directory covers everything under it.
+ */
+export function globToRegExp(glob: string): RegExp {
+  const g = glob.replace(/\\/g, '/').replace(/^\.?\//, '').replace(/\/$/, '');
+  const body = g.split(/(\*\*\/|\*\*|\*|\?)/).map((t) => (t === '**/' ? '(?:.*/)?' : t === '**' ? '.*' : t === '*' ? '[^/]*' : t === '?' ? '[^/]' : t.replace(/[.+^${}()|[\]\\]/g, '\\$&'))).join('');
+  return new RegExp(`${g.includes('/') ? '^' : '(?:^|/)'}${body}(?:/|$)`);
+}
+
+async function ignoreFile(root: string, name: string): Promise<string[]> {
+  try {
+    return (await fs.readFile(path.join(root, name), 'utf8')).split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#') && !l.startsWith('!'));
+  } catch {
+    return [];
+  }
+}
+
+async function gitIgnored(root: string): Promise<string[]> {
+  return new Promise((resolve, reject) => {
+    execFile('git', ['-C', root, 'ls-files', '--others', '--ignored', '--exclude-standard', '--directory', '-z'], { maxBuffer: 64 * 1024 * 1024 }, (err, stdout) => {
+      if (err) reject(new Error('--respect-gitignore needs git and a git repository.'));
+      else resolve(stdout.split('\0').filter(Boolean).map((p) => p.replace(/\/$/, '')));
+    });
+  });
+}
+
+/** The folder a file is accounted to in coverage and sampling. */
+function bucketOf(rel: string): string {
+  const parts = rel.split('/');
+  if (parts.length === 1) return '(root)';
+  return /^(packages|apps|services|libs|modules|internal|cmd|src)$/.test(parts[0]) && parts.length > 2 ? `${parts[0]}/${parts[1]}` : parts[0];
+}
+
+/**
+ * Bounded, symlink-safe repository walk. Never follows symlinks, never reads file contents (only ignore files).
+ * It lists the tree first and then takes files folder by folder in turn, so a limit never silently
+ * drops the folders that sort last.
  */
 export async function walk(root: string, opts: WalkOptions = {}): Promise<Corpus> {
   const limits = {
@@ -44,69 +97,121 @@ export async function walk(root: string, opts: WalkOptions = {}): Promise<Corpus
     timeBudgetMs: opts.timeBudgetMs ?? 15000,
     maxTotalBytes: opts.maxTotalBytes ?? 120 * 1024 * 1024,
   };
-  let totalBytes = 0;
   const start = Date.now();
-  const files: SourceFile[] = [];
-  const skipped = { ignoredDirs: 0, tooLarge: 0, binary: 0, symlinks: 0, overBudget: 0 };
-  let truncated = false;
   const absRoot = path.resolve(root);
+  const skipped = { ignoredDirs: 0, tooLarge: 0, binary: 0, symlinks: 0, overBudget: 0, excluded: 0 };
+  const skippedPaths: { path: string; reason: string }[] = [];
+  const note = (rel: string, reason: string): void => {
+    if (skippedPaths.length < MAX_SKIPPED_LISTED) skippedPaths.push({ path: rel, reason });
+  };
+  let truncated = false;
+  const expired = (): boolean => Date.now() - start > limits.timeBudgetMs;
 
-  async function visit(dir: string): Promise<void> {
-    if (truncated) return;
+  const exclude = [...(await ignoreFile(absRoot, '.archsutraignore')), ...(opts.exclude ?? [])].map(globToRegExp);
+  const include = (opts.include ?? []).map(globToRegExp);
+  const gitignore = new Set((await ignoreFile(absRoot, '.gitignore')).map((l) => l.replace(/^\//, '').replace(/\/$/, '')));
+  const fromGit = new Set(opts.respectGitignore ? await gitIgnored(absRoot) : []);
+  const buckets = new Map<string, { rel: string; abs: string; ext: string }[]>();
+
+  async function list(dir: string): Promise<void> {
     let entries;
     try {
       entries = await fs.readdir(dir, { withFileTypes: true });
     } catch {
+      note(toPosix(path.relative(absRoot, dir)) || '.', 'unreadable directory');
       return;
     }
     entries.sort((a, b) => a.name.localeCompare(b.name));
     for (const e of entries) {
-      if (Date.now() - start > limits.timeBudgetMs || files.length >= limits.maxFiles) {
+      if (expired()) {
         truncated = true;
         skipped.overBudget++;
         return;
       }
       const abs = path.join(dir, e.name);
+      const rel = toPosix(path.relative(absRoot, abs));
       if (e.isSymbolicLink()) {
         skipped.symlinks++;
+        note(rel, 'symbolic link');
         continue;
       }
-      if (e.isDirectory()) {
-        if (IGNORED_DIRS.has(e.name)) {
+      const isDir = e.isDirectory();
+      if (isDir) {
+        const marker = BUILD_DIRS[e.name];
+        if (IGNORED_DIRS.has(e.name) || (marker && (gitignore.has(e.name) || gitignore.has(rel) || entries.some((x) => x.isFile() && marker.test(x.name))))) {
           skipped.ignoredDirs++;
+          note(rel, 'ignored directory');
           continue;
         }
-        await visit(abs);
+      }
+      if (fromGit.has(rel) || exclude.some((x) => x.test(rel))) {
+        skipped.excluded++;
+        note(rel, 'excluded');
+        continue;
+      }
+      if (isDir) {
+        await list(abs);
         continue;
       }
       if (!e.isFile()) continue;
+      if (include.length && !include.some((x) => x.test(rel))) {
+        skipped.excluded++;
+        continue;
+      }
       const ext = path.extname(e.name).toLowerCase();
       if (BINARY_EXT.has(ext)) {
         skipped.binary++;
         continue;
       }
-      let size = 0;
+      const key = bucketOf(rel);
+      let bucket = buckets.get(key);
+      if (!bucket) buckets.set(key, (bucket = []));
+      bucket.push({ rel, abs, ext });
+    }
+  }
+
+  await list(absRoot);
+
+  const files: SourceFile[] = [];
+  const taken = new Map<string, number>();
+  const queues = [...buckets].sort((a, b) => a[0].localeCompare(b[0]));
+  let totalBytes = 0;
+  const deadline = Date.now() + limits.timeBudgetMs;
+  for (let round = 0; queues.some(([, q]) => round < q.length); round++) {
+    for (const [name, q] of queues) {
+      const f = q[round];
+      if (!f) continue;
+      if (files.length >= limits.maxFiles || Date.now() > deadline) {
+        truncated = true;
+        skipped.overBudget++;
+        continue;
+      }
+      let size: number;
       try {
-        size = (await fs.stat(abs)).size;
+        size = (await fs.stat(f.abs)).size;
       } catch {
+        note(f.rel, 'unreadable file');
         continue;
       }
       if (size > limits.maxFileBytes) {
         skipped.tooLarge++;
+        note(f.rel, 'larger than the per-file limit');
         continue;
       }
       if (totalBytes + size > limits.maxTotalBytes) {
         truncated = true;
         skipped.overBudget++;
+        note(f.rel, 'total size limit');
         continue;
       }
       totalBytes += size;
-      files.push({ rel: toPosix(path.relative(absRoot, abs)), abs, size, ext });
+      files.push({ ...f, size });
+      taken.set(name, (taken.get(name) ?? 0) + 1);
     }
   }
-
-  await visit(absRoot);
-  return { root: absRoot, files, skipped, limits, truncated };
+  files.sort((a, b) => a.rel.localeCompare(b.rel));
+  const folders = queues.map(([name, q]) => ({ name, scanned: taken.get(name) ?? 0, total: q.length }));
+  return { root: absRoot, files, skipped, skippedPaths, folders, limits, truncated };
 }
 
 const textCache = new Map<string, string[] | null>();

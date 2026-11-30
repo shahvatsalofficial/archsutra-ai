@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { ArchMap, AuditResult, Finding } from './types.js';
 
-export const FINDINGS_SCHEMA_VERSION = '1.0.0';
+export const FINDINGS_SCHEMA_VERSION = '1.1.0';
 
 const mid = (s: string): string => s.replace(/[^A-Za-z0-9]/g, '_');
 const q = (s: string): string => s.replace(/"/g, "'");
@@ -39,6 +39,7 @@ export function renderFinding(f: Finding): string {
     `|---|---|---|---|---|`,
     `| ${f.severity} | ${f.confidence} | ${f.category} | ${f.effort} | ${f.ownerType} |`,
     '',
+    ...(f.cwe ? [`**Classification:** ${f.cwe}, OWASP ${f.owasp}`, ''] : []),
     '**Evidence**',
     ...f.evidence.slice(0, 10).map(evLine),
     ...(f.evidence.length > 10 ? [`- ... and ${f.evidence.length - 10} more (all listed in findings.json and findings.sarif)`] : []),
@@ -58,6 +59,14 @@ export function renderFinding(f: Finding): string {
   ].join('\n');
 }
 
+function coverageLines(c: ArchMap['coverage']): string[] {
+  const partial = c.folders.filter((f) => f.scanned < f.total);
+  return [
+    ...(partial.length ? ['### Folders not fully scanned', '', '| Folder | Scanned | Found |', '|---|---|---|', ...partial.slice(0, 40).map((f) => `| \`${f.name}\` | ${f.scanned} | ${f.total} |`), ''] : []),
+    ...(c.skippedPaths.length ? ['### Skipped paths', '', ...c.skippedPaths.slice(0, 30).map((p) => `- \`${p.path}\`: ${p.reason}`), ...(c.skippedPaths.length > 30 ? ['- ... more in findings.json'] : []), ''] : []),
+  ];
+}
+
 export function renderAuditReport(r: AuditResult): string {
   const bySev = (s: string): number => r.findings.filter((f) => f.severity === s).length;
   return [
@@ -71,12 +80,14 @@ export function renderAuditReport(r: AuditResult): string {
     `- Stack observed: ${r.map.ecosystems.join(', ') || 'none recognised'}`,
     `- Findings: ${r.findings.length} (critical ${bySev('critical')}, high ${bySev('high')}, medium ${bySev('medium')}, low ${bySev('low')}, info ${bySev('info')})`,
     '',
-    '## Scorecard',
-    '',
-    '| Category | Rating | Basis |',
-    '|---|---|---|',
-    ...r.scorecard.map((s) => `| ${s.category} | ${s.rating} | ${s.basis} |`),
-    '',
+    ...(r.scorecard.length ? [
+      '## Scorecard',
+      '',
+      '| Category | Rating | Confidence | Basis |',
+      '|---|---|---|---|',
+      ...r.scorecard.map((s) => `| ${s.category} | ${s.rating} | ${s.confidence} | ${s.basis} |`),
+      '',
+    ] : []),
     '## Findings',
     '',
     r.findings.length ? r.findings.map(renderFinding).join('\n') : '_No findings from the implemented rules. This does not prove the absence of problems._',
@@ -88,6 +99,8 @@ export function renderAuditReport(r: AuditResult): string {
     '',
     `Skipped: ${JSON.stringify(r.map.coverage.skipped)}`,
     '',
+    ...coverageLines(r.map.coverage),
+    ...(r.suppressed.length ? [`Suppressed by .archsutra/suppress.json: ${r.suppressed.reduce((n, f) => n + f.evidence.length, 0)} location(s).`, ''] : []),
   ].join('\n');
 }
 
@@ -157,6 +170,7 @@ export function findingsJson(r: AuditResult): object {
     coverage: r.map.coverage,
     blindSpots: r.map.blindSpots,
     failedChecks: r.failedChecks,
+    suppressed: r.suppressed,
   };
 }
 
@@ -169,8 +183,21 @@ const pascal = (title: string): string => title.split(/[^A-Za-z0-9]+/).filter(Bo
 export function renderSarif(r: AuditResult): object {
   const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string };
   const rules = new Map<string, Finding>();
-  for (const f of r.findings) if (!rules.has(f.rule)) rules.set(f.rule, f);
+  for (const f of [...r.findings, ...r.suppressed]) if (!rules.has(f.rule)) rules.set(f.rule, f);
+  const cwes = [...new Set([...rules.values()].flatMap((f) => (f.cwe ? [f.cwe.slice(4)] : [])))].sort();
   const home = 'https://github.com/shahvatsalofficial/archsutra-ai';
+  const result = (f: Finding, e: Finding['evidence'][number], reason?: string): object => {
+    // Repository-level findings have no file; code scanning needs one, so they anchor to README.md.
+    const repoLevel = !e.path || e.path === '.';
+    return {
+      ruleId: f.rule,
+      level: SARIF_LEVEL[f.severity],
+      message: { text: `${f.title}. ${f.impact}` },
+      locations: [{ physicalLocation: { artifactLocation: { uri: repoLevel ? 'README.md' : encodeURI(e.path).replace(/#/g, '%23'), uriBaseId: '%SRCROOT%' }, region: { startLine: e.startLine ?? 1, endLine: e.endLine ?? e.startLine ?? 1 } } }],
+      ...(e.fingerprint ? { partialFingerprints: { 'archsutra/v1': e.fingerprint } } : {}),
+      ...(reason ? { suppressions: [{ kind: 'external', justification: reason }] } : {}),
+    };
+  };
   return {
     $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
     version: '2.1.0',
@@ -191,30 +218,24 @@ export function renderSarif(r: AuditResult): object {
                 help: { text: f.fix },
                 helpUri: `${home}/blob/main/docs/handbook/12-rule-catalog.md`,
                 defaultConfiguration: { level: SARIF_LEVEL[f.severity] },
+                ...(f.cwe ? { relationships: [{ target: { id: f.cwe.slice(4), toolComponent: { name: 'CWE' } }, kinds: ['superset'] }] } : {}),
                 properties: {
                   precision: f.confidence,
-                  tags: [f.category, ...(security ? ['security'] : [])].filter((t, i, all) => all.indexOf(t) === i),
+                  tags: [...new Set([f.category, ...(security ? ['security'] : []), ...(f.cwe ? [`external/cwe/${f.cwe.toLowerCase()}`] : [])])],
                   ...(security ? { 'security-severity': SECURITY_SEVERITY[f.severity] } : {}),
                 },
               };
             }),
           },
         },
+        ...(cwes.length ? { taxonomies: [{ name: 'CWE', organization: 'MITRE', shortDescription: { text: 'Common Weakness Enumeration' }, taxa: cwes.map((id) => ({ id })) }] } : {}),
+        originalUriBaseIds: { '%SRCROOT%': { description: { text: 'Root of the scanned project' } } },
         automationDetails: { id: 'archsutra/' },
         invocations: [{ executionSuccessful: r.failedChecks.length === 0, properties: { filesScanned: r.map.coverage.filesScanned, truncated: r.map.coverage.truncated } }],
-        results: r.findings.flatMap((f) =>
-          f.evidence.map((e) => {
-            // Repository-level findings have no file; code scanning needs one, so they anchor to README.md.
-            const repoLevel = !e.path || e.path === '.';
-            return {
-              ruleId: f.rule,
-              level: SARIF_LEVEL[f.severity],
-              message: { text: `${f.title}. ${f.impact}` },
-              locations: [{ physicalLocation: { artifactLocation: { uri: repoLevel ? 'README.md' : encodeURI(e.path).replace(/#/g, '%23') }, region: { startLine: e.startLine ?? 1, endLine: e.endLine ?? e.startLine ?? 1 } } }],
-              ...(e.fingerprint ? { partialFingerprints: { 'archsutra/v1': e.fingerprint } } : {}),
-            };
-          }),
-        ),
+        results: [
+          ...r.findings.flatMap((f) => f.evidence.map((e) => result(f, e))),
+          ...r.suppressed.flatMap((f) => f.evidence.map((e) => result(f, e, f.reason))),
+        ],
       },
     ],
   };

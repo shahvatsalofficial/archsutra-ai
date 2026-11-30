@@ -20,7 +20,7 @@ These are structural. They do not prove the architecture is sound.
 | Skills and agents match the contract | `archsutra verify` | yes |
 | Relative links in Markdown resolve | `archsutra verify` | yes |
 | Mermaid blocks are structurally plausible | `archsutra verify` | yes |
-| `findings.json` matches schema 1.0.0 | `archsutra verify` | yes |
+| `findings.json` matches schema 1.1.0 | `archsutra verify` | yes |
 | No high-severity audit finding in this repo | `archsutra audit . --fail-on high` | yes, in CI for this repository |
 
 ## What to propose when the report needs it

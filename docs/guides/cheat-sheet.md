@@ -51,6 +51,19 @@ None of them calls a model or the network.
 | `--force` | Overwrite modified files (backups kept) |
 | `--verbose` | Extra detail |
 
+## New in the next release
+
+| Command or flag | Use |
+|---|---|
+| `baseline create` / `baseline update` | Record today's findings |
+| `audit --fail-on-new` | Fail only on new locations |
+| `suppressions` | List and spot expired entries |
+| `--strict` | Fail on an empty or partial scan |
+| `--history` | Find secrets in git history |
+| `--include`, `--exclude`, `--respect-gitignore` | Choose what is scanned |
+| `--no-score` | Hide the scorecard |
+| `mcp --root .` | [Use as an MCP server](mcp-server.md) |
+
 ## Exit codes
 
 | Code | Meaning |
@@ -60,6 +73,7 @@ None of them calls a model or the network.
 | 2 | Usage error |
 | 4 | `verify` failed |
 | 5 | Internal error |
+| 6 | Incomplete scan with `--strict` (next release) |
 
 ## Files you get from `--output`
 

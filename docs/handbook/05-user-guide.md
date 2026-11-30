@@ -150,7 +150,6 @@ AS-SEC-005#002  high  SQL built by string concatenation or interpolation
 | Symptom | Cause | Fix |
 |---|---|---|
 | `Unknown command` | typo | `archsutra --help` |
-| Exit code 3 on `design` or `threat-model` | command needs a model | use the skill in your AI IDE |
 | `Blocked: N conflicting file(s)` | a file already exists | `--dry-run` to inspect; `--force` to overwrite with backup |
 | Scan says TRUNCATED | repo larger than limits | run on a subdirectory, or see [technical spec](03-technical-specification.md#32-fsutilts) |
 | No findings but you expect some | rule coverage is limited | see [rule catalog](12-rule-catalog.md) and the blind spots in the report |

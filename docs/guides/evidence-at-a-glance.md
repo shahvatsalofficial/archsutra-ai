@@ -16,6 +16,8 @@ How to read it:
 - We fixed each kind of false positive (comments, vendored files, dummy passwords, test data, wrong rule claim, and more), then measured on repositories **never used for tuning**: **69%**, then **95%** after a second round.
 - **Actionable** is the share a maintainer would plausibly act on. It is lower, because many real matches are intentional or low risk. This is the number to keep in mind when you triage.
 
+> **Note.** These figures were measured on the original rules. AS-SEC-007 to AS-SEC-017, the new secret formats and multi-line SQL have not been measured on real repositories.
+
 > **Warning.** Read the whiskers. Samples are small (21 to 48 labeled findings per batch), there was a single labeler (an AI model reading each cited line, with every label published so you can challenge it), recall is not measured on real code, and part of the improvement comes from fixes designed on earlier batches. Treat "roughly 70% to 95% precision, about half actionable" as the honest range, not a guarantee.
 
 ## 2. Where was the first version noisy?

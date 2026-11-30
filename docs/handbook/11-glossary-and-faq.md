@@ -30,6 +30,12 @@
 
 ## FAQ
 
+### My CI passes but nothing was scanned. How do I stop that?
+A wrong path or a mistyped option now exits 2. Add `--strict` so a scan that read nothing, or stopped at a limit, exits 6. (Needs the release after 0.1.5.)
+
+### Why is a folder missing from the report?
+The report lists skipped paths and the reason. Dependency folders and proven build output are skipped, as are binary files, files over 512 KB, and anything in `.archsutraignore` or `--exclude`.
+
 **What is ArchSutra AI?**
 An open-source software architecture agent: Agent Skills plus a deterministic CLI that help AI coding assistants audit, design, threat-model and modernize software, with evidence for every claim.
 
@@ -73,7 +79,7 @@ See the [contributor guide](10-contributor-guide.md).
 [Testing and proof](08-testing-and-proof.md) and `docs/proof/`.
 
 **Is it on npm?**
-Yes. Package name `archsutra-ai`, versions `0.1.2` and `0.1.3`. Use `npx --yes archsutra-ai@0.1.3`. The `0.1.2` package does not install a command named `archsutra-ai`, so that invocation fails on Windows. There is no `v0.1.3` git tag and no npm provenance. The name `archsutra` without `-ai` was still unclaimed on 2026-11-06.
+Yes. The package name is `archsutra-ai`; the latest version is 0.1.5. Use `npx --yes archsutra-ai@0.1.5`. The name `archsutra` without `-ai` was still unclaimed on 2026-11-06.
 
 **Who made it?**
 Created by Vatsal Shah, with Claude assisting in implementation. Contributors are credited in git history.

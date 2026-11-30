@@ -30,11 +30,11 @@ flowchart TB
 
 | Module | Responsibility |
 |---|---|
-| `src/fsutil.ts` | file walk with limits (5000 files, 512 KB each, 15 s), ignore lists, symlink skipping, path containment |
+| `src/fsutil.ts` | file walk with limits (5000 files, 512 KB each, 15 s), folder-by-folder sampling, ignore lists, symlink skipping, path containment |
 | `src/redact.ts` | secret detection and masking; used for every excerpt |
 | `src/map.ts` | ecosystems, frameworks, datastores, infra, module graph, Tarjan cycle detection |
 | `src/audit.ts` | rules to findings with evidence; scorecard with `not assessed` where evidence is absent |
-| `src/report.ts` | Markdown, Mermaid, findings JSON (v1.0.0), SARIF 2.1.0, artifact register |
+| `src/report.ts` | Markdown, Mermaid, findings JSON (v1.1.0), SARIF 2.1.0, artifact register |
 | `src/verify.ts` | structural validation of skills, agents, links, Mermaid, findings |
 | `src/adapters.ts` | host specs, install plan with conflict detection, hash manifest, uninstall, doctor |
 | `src/cli.ts` | argument parsing, exit codes, command dispatch |

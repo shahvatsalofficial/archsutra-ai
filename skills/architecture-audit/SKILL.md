@@ -35,7 +35,7 @@ Give the reader a trustworthy picture of what the system is, what is wrong with 
 
 ## Output contract
 
-Every finding has a stable ID, title, category, severity, confidence, evidence (file and line range), impact, fix, verification, acceptance criteria and caveats. Machine output must match `schemas/findings.schema.json` in the ArchSutra repository (`findings.json`, schema version 1.0.0).
+Every finding has a stable ID, title, category, severity, confidence, evidence (file and line range), impact, fix, verification, acceptance criteria and caveats. Machine output must match `schemas/findings.schema.json` in the ArchSutra repository (`findings.json`, schema version 1.1.0).
 
 ## Files the reader gets
 

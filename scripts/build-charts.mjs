@@ -146,7 +146,7 @@ THEME = t;
 <text x="24" y="34" class="t">How ArchSutra turns your repository into a trustworthy report</text>
 <text x="24" y="54" class="s m">The CLI measures (offline, read-only). Your IDE's own model reasons. The skills keep the model honest.</text>`;
   g += box(24, 96, 160, 82, 'Your repository', 'read-only, never executed', 'var(--mute)');
-  g += box(236, 80, 250, 114, 'archsutra CLI', 'walk, map, 19 rules, redact', 'var(--a)');
+  g += box(236, 80, 250, 114, 'archsutra CLI', 'walk, map, 30 rules, redact', 'var(--a)');
   g += box(540, 80, 170, 114, 'Evidence', 'findings.json, SARIF, maps', 'var(--b)');
   g += box(540, 226, 170, 82, 'Skills + Prime', '5 skills, 12 agents', 'var(--c)');
   g += box(236, 226, 250, 82, 'Your AI IDE model', 'reasons, verifies, writes', 'var(--c)');

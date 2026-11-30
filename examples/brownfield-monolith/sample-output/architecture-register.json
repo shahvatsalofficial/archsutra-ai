@@ -1,10 +1,10 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-11-30T18:07:20.104Z",
+  "generatedAt": "2026-11-30T19:45:55.100Z",
   "artifacts": [
     {
       "path": "overview.md",
-      "sha256": "cb17fa61bf6ef00e8a701edabd43b322284ff3dd7751323857950fb755ae331f",
+      "sha256": "153e7afdb15daaaf3b695ea432ac195bac0223a2a0a9e31a3e65d185b07cee98",
       "supersedes": null
     },
     {
@@ -24,22 +24,22 @@
     },
     {
       "path": "audit-report.md",
-      "sha256": "238d40df4ca3dfcc37c411fb7d5eb8ac317e9fa84d976d3ee2dd24c17e5d8278",
+      "sha256": "6ab27ab3f62a9a426e396dfc377be0b1aa0f772e029bd68ad49a6977ff667c0d",
       "supersedes": null
     },
     {
       "path": "audit-report.html",
-      "sha256": "a35fa021b9a8d68e600989a2f4269446a7c4b1bf506fe6bc51533ab69347b473",
+      "sha256": "77323a86967e8a62ebd537d69219affb2f6d2f13ae6648163732a92db20571a8",
       "supersedes": null
     },
     {
       "path": "findings.json",
-      "sha256": "887d364104f69afada3aadd3763a9316d6a3056c2b0d0bc5cedf013418043144",
+      "sha256": "0936be3a46eccd388418f9a5f543249a36d8bce1f3ffccaf8a7fbff054015423",
       "supersedes": null
     },
     {
       "path": "findings.sarif",
-      "sha256": "a4e13fc2da902135b7be14cc5211f1a4a33c989561940566db89ec74fc6012a9",
+      "sha256": "0bb7728ba10ccdffc8168641b5d3e5193f9a03261702c680a1d301df0eab1b40",
       "supersedes": null
     }
   ]

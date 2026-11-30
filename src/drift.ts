@@ -35,8 +35,9 @@ function index(list: Finding[]): Map<string, { sev: Severity; path: string; rule
   const rows = new Map<string, { sev: Severity; path: string; rule: string }>();
   for (const f of list) {
     const evidence: Evidence[] = f.evidence.length ? f.evidence : [{ path: '.', kind: 'observed' }];
-    // Recomputed rather than read, so schema 1.0.0 files without fingerprints compare the same way.
-    fingerprints(f.rule, evidence).forEach((print, i) => rows.set(`${f.rule}@${evidence[i].path}#${print}`, { sev: f.severity, path: evidence[i].path, rule: f.rule }));
+    // Schema 1.0.0 files carry no fingerprint; it is computed the same way for them.
+    const computed = fingerprints(f.rule, evidence);
+    evidence.map((e, i) => e.fingerprint ?? computed[i]).forEach((print, i) => rows.set(`${f.rule}@${evidence[i].path}#${print}`, { sev: f.severity, path: evidence[i].path, rule: f.rule }));
   }
   return rows;
 }

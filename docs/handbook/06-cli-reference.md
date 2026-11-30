@@ -30,6 +30,8 @@ archsutra <command> [path] [options]
 | `cost [path]` | with `--output` | no | States that cost is not assessed |
 | `drift` | with `--output` | no | Diff two `findings.json` files, or a project against `--baseline` |
 | `compare` | with `--output` | no | Same diff as `drift`. Does not run Semgrep |
+| `baseline create\|update [path]` | yes (`.archsutra/baseline.json`) | no | Record current findings for `audit --fail-on-new`. `create` refuses to overwrite |
+| `suppressions [path]` | no | no | List suppressions and mark expired ones |
 | `mcp` | no | no | MCP server on stdio. Tools: `archsutra_audit`, `archsutra_map`, `archsutra_drift` |
 
 ## Options
@@ -46,6 +48,12 @@ archsutra <command> [path] [options]
 | `--force` | `install`, report commands | Overwrite conflicting or non-ArchSutra files after backing them up; also allows `--output` at the project root |
 | `--strict` | `audit`, `review` | Exit 6 when 0 files were scanned or the scan stopped at a limit |
 | `--max-files`, `--max-bytes`, `--time-budget` | scan commands | Raise the walk limits (5000 files, 120 MB, 15 s) |
+| `--fail-on-new` | `audit` | Exit 1 only for locations missing from the baseline, or with a changed severity, at `--fail-on` or above |
+| `--baseline <file>` | `audit`, `baseline`, `drift`, `compare` | Baseline file |
+| `--no-score` | scan commands | Leave the scorecard out |
+| `--history`, `--history-limit <n>` | scan commands | Also look for secrets in local git history (default 1000 commits) |
+| `--include`, `--exclude <globs>` | scan commands | Comma-separated globs; `.archsutraignore` works too |
+| `--respect-gitignore` | scan commands | Skip what git ignores |
 | `--root <dir>` | `mcp` | Only paths inside this directory are readable (default: current directory) |
 | `--fail-on <sev>` | `audit` | Exit 1 if any finding is at or above `critical`, `high`, `medium` or `low` |
 | `--verbose` | all | Extra detail; stack trace on internal error |
@@ -71,7 +79,7 @@ archsutra <command> [path] [options]
 | `overview.md` | Markdown | Index of the set (named `README.md` up to 0.1.5) |
 | `current-state.md` / `current-state.html` | Markdown + Mermaid / HTML | Stack, C4-style context and module diagrams, module table, cycles, blind spots |
 | `audit-report.md` / `audit-report.html` | Markdown / HTML | Summary, scorecard, findings, scope and blind spots. The HTML version has severity cards, a severity filter and collapsible findings |
-| `findings.json` | JSON, schema 1.0.0 | Findings, scorecard, coverage, blind spots, failed checks |
+| `findings.json` | JSON, schema 1.1.0 | Findings, scorecard, coverage, blind spots, failed checks |
 | `findings.sarif` | SARIF 2.1.0 | One result per evidence location |
 | `architecture-register.json` | JSON | Artifact list with SHA-256 hashes and timestamp |
 
@@ -105,3 +113,34 @@ None required. The CLI reads no environment variables and sends no data anywhere
 | host folders (`.claude/`, `.cursor/`, `.agents/`, `.github/`, `.gemini/`) | `install` | skills and agents |
 | `AGENTS.md` (managed block) | `install --host codex` | pointer to the skills |
 | `docs/architecture/*` | `audit --output`, `map --output`, `export`, `html` | reports, each human page as `.md` and `.html` |
+
+## Suppressions
+
+`.archsutra/suppress.json` is an array. Each entry needs a `reason` and a `rule` or a `fingerprint`.
+
+```json
+[
+  { "rule": "AS-SEC-004", "path": "tools/**/*.js", "reason": "build scripts, constant input", "owner": "platform", "expires": "2027-06-30" },
+  { "fingerprint": "0123456789abcdef0123456789abcdef", "reason": "reviewed false positive" }
+]
+```
+
+A suppression hides only the locations it matches. Suppressed locations are counted in the report, listed in `findings.json` and marked `suppressions` in SARIF.
+
+## Limits and coverage
+
+When a limit is reached, files are taken folder by folder in turn, so every folder is sampled. The report lists folders that were not fully scanned and the first skipped paths. `node_modules`, `vendor`, `dist` and similar are skipped; `bin`, `build`, `out`, `obj` and `target` are skipped only when a project file or `.gitignore` shows they are output.
+
+## Code scanning (GitHub)
+
+```yaml
+permissions:
+  contents: read
+  security-events: write
+steps:
+  - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+  - run: npx --yes archsutra-ai@0.1.5 audit . --output arch-report
+  - uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+    with:
+      sarif_file: arch-report/findings.sarif
+```
