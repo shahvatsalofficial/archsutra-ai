@@ -25,7 +25,7 @@ h1{font-size:clamp(1.6rem,3vw,2.2rem);letter-spacing:-.02em;margin:.1em 0}h2{fon
 th,td{text-align:left;vertical-align:top;padding:9px 13px;border-bottom:1px solid var(--line)}th{background:var(--soft)}tr:last-child td{border-bottom:0}
 .badge{display:inline-block;padding:1px 9px;border-radius:999px;border:1px solid currentColor;font-size:.78rem;font-weight:650;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
 .sev-critical{color:var(--crit)}.sev-high{color:var(--high)}.sev-medium{color:var(--med)}.sev-low{color:var(--low)}.sev-info{color:var(--info)}
-.r-strong{color:var(--ok)}.r-adequate{color:var(--med)}.r-weak{color:var(--high)}.r-critical{color:var(--crit)}.r-not{color:var(--muted)}
+.r-strong{color:var(--ok)}.r-adequate{color:var(--med)}.r-weak{color:var(--high)}.r-critical{color:var(--crit)}.r-no,.r-not{color:var(--muted)}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.filters button{font:inherit;font-size:.88rem;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
 .filters button[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 details.finding{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:4px 16px}
@@ -45,7 +45,7 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:v
 
 <h2 style="border-top:0;margin-top:0">Reports</h2>
 <div class="table-wrap"><table><thead><tr><th scope="col">Report</th><th scope="col">What it shows</th><th scope="col">Formats</th></tr></thead><tbody>
-<tr><td><a href="audit-report.html">Audit report</a></td><td>0 finding(s): 0 critical, 0 high, 0 medium, 0 low, 0 info; scorecard; blind spots</td><td><a href="audit-report.html">HTML</a>, <a href="audit-report.md">Markdown</a>, <a href="findings.json">JSON</a>, <a href="findings.sarif">SARIF</a></td></tr>
+<tr><td><a href="audit-report.html">Audit report</a></td><td>12 finding(s): 0 critical, 3 high, 7 medium, 2 low, 0 info; scorecard; blind spots</td><td><a href="audit-report.html">HTML</a>, <a href="audit-report.md">Markdown</a>, <a href="findings.json">JSON</a>, <a href="findings.sarif">SARIF</a></td></tr>
 <tr><td><a href="current-state.html">Current state</a></td><td>Stack, system context and module diagrams, dependency cycles</td><td><a href="current-state.html">HTML</a>, <a href="current-state.md">Markdown</a></td></tr>
 <tr><td>Artifact register</td><td>SHA-256 of every generated file</td><td><a href="architecture-register.json">JSON</a></td></tr>
 </tbody></table></div>

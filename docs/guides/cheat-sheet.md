@@ -83,7 +83,7 @@ None of them calls a model or the network.
 
 ## Ratings
 
-`strong` (no findings from the rules we have) · `adequate` (medium findings) · `weak` (high) · `critical` · `not assessed` (needs evidence a static scan cannot see).
+`no findings` (none from the rules we have; not proof of safety) · `adequate` (medium, or 3+ low) · `weak` (high) · `critical` · `not assessed` (needs evidence a static scan cannot see).
 
 ## Severity guide
 

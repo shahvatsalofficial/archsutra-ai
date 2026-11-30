@@ -24,7 +24,7 @@ h1{font-size:clamp(1.6rem,3vw,2.2rem);letter-spacing:-.02em;margin:.1em 0}h2{fon
 th,td{text-align:left;vertical-align:top;padding:9px 13px;border-bottom:1px solid var(--line)}th{background:var(--soft)}tr:last-child td{border-bottom:0}
 .badge{display:inline-block;padding:1px 9px;border-radius:999px;border:1px solid currentColor;font-size:.78rem;font-weight:650;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
 .sev-critical{color:var(--crit)}.sev-high{color:var(--high)}.sev-medium{color:var(--med)}.sev-low{color:var(--low)}.sev-info{color:var(--info)}
-.r-strong{color:var(--ok)}.r-adequate{color:var(--med)}.r-weak{color:var(--high)}.r-critical{color:var(--crit)}.r-not{color:var(--muted)}
+.r-strong{color:var(--ok)}.r-adequate{color:var(--med)}.r-weak{color:var(--high)}.r-critical{color:var(--crit)}.r-no,.r-not{color:var(--muted)}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.filters button{font:inherit;font-size:.88rem;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
 .filters button[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 details.finding{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:4px 16px}
@@ -92,7 +92,7 @@ function findingHtml(f: Finding): string {
   const refs = f.references.length ? f.references.filter((r) => /^https:\/\//.test(r)).map((r) => `<a href="${esc(r)}" rel="noopener noreferrer">${esc(r)}</a>`).join(', ') : '';
   return `<details class="finding sev-${esc(f.severity)}" data-sev="${esc(f.severity)}"${['critical', 'high'].includes(f.severity) ? ' open' : ''}>
 <summary><span class="badge sev-${esc(f.severity)}">${esc(f.severity)}</span><h3>${esc(f.title)}</h3><span class="fid">${esc(f.id)}</span><span class="muted">confidence: ${esc(f.confidence)}</span></summary>
-<div class="fbody"><p class="muted">Category: ${esc(f.category)}</p><p><b>Evidence</b></p><ul class="ev">${f.evidence.map(evHtml).join('')}</ul>
+<div class="fbody"><p class="muted">Category: ${esc(f.category)}</p><p><b>Evidence</b></p><ul class="ev">${f.evidence.slice(0, 10).map(evHtml).join('')}${f.evidence.length > 10 ? `<li class="muted">... and ${f.evidence.length - 10} more (all listed in findings.json)</li>` : ''}</ul>
 <dl>${dl.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}${refs ? `<dt>References</dt><dd>${refs}</dd>` : ''}</dl></div>
 </details>`;
 }

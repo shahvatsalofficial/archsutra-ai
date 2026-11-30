@@ -6,11 +6,605 @@
       "tool": {
         "driver": {
           "name": "ArchSutra AI",
+          "semanticVersion": "0.1.5",
           "informationUri": "https://github.com/shahvatsalofficial/archsutra-ai",
-          "rules": []
+          "rules": [
+            {
+              "id": "AS-SEC-004",
+              "name": "DynamicCodeOrShellExecution",
+              "shortDescription": {
+                "text": "Dynamic code or shell execution"
+              },
+              "fullDescription": {
+                "text": "Injection (OWASP A03) frequently starts at eval/exec style sinks."
+              },
+              "help": {
+                "text": "Replace with a safe API (argument arrays, parsers, allowlists). Never build commands or code from strings that include external input."
+              },
+              "helpUri": "https://github.com/shahvatsalofficial/archsutra-ai/blob/main/docs/handbook/12-rule-catalog.md",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "precision": "medium",
+                "tags": [
+                  "security"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "AS-SEC-005",
+              "name": "SQLBuiltByStringConcatenationOrInterpolation",
+              "shortDescription": {
+                "text": "SQL built by string concatenation or interpolation"
+              },
+              "fullDescription": {
+                "text": "Parameterized queries are the primary defence against injection (OWASP A03)."
+              },
+              "help": {
+                "text": "Use parameterized queries or the ORM query builder. Allowlist any dynamic identifiers."
+              },
+              "helpUri": "https://github.com/shahvatsalofficial/archsutra-ai/blob/main/docs/handbook/12-rule-catalog.md",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "precision": "medium",
+                "tags": [
+                  "security"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "AS-SEC-006",
+              "name": "TLSCertificateVerificationDisabled",
+              "shortDescription": {
+                "text": "TLS certificate verification disabled"
+              },
+              "fullDescription": {
+                "text": "Disabled verification removes the authenticity guarantee of TLS."
+              },
+              "help": {
+                "text": "Enable verification. For private CAs, trust the CA bundle explicitly instead of disabling checks."
+              },
+              "helpUri": "https://github.com/shahvatsalofficial/archsutra-ai/blob/main/docs/handbook/12-rule-catalog.md",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "precision": "high",
+                "tags": [
+                  "security"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "AS-ARC-001",
+              "name": "CircularDependencyBetweenModulesSrcApiSrcDb",
+              "shortDescription": {
+                "text": "Circular dependency between modules (src/api <-> src/db)"
+              },
+              "fullDescription": {
+                "text": "Acyclic dependencies keep change local and make extraction (e.g. to a service) feasible."
+              },
+              "help": {
+                "text": "Extract the shared concept into a lower-level module or invert one dependency behind an interface."
+              },
+              "helpUri": "https://github.com/shahvatsalofficial/archsutra-ai/blob/main/docs/handbook/12-rule-catalog.md",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "precision": "high",
+                "tags": [
+                  "architecture"
+                ]
+              }
+            },
+            {
+              "id": "AS-ARC-002",
+              "name": "LowerLayerDependsOnAHigherLayer",
+              "shortDescription": {
+                "text": "Lower layer depends on a higher layer"
+              },
+              "fullDescription": {
+                "text": "Layer direction is what keeps business and data logic independent of delivery mechanisms."
+              },
+              "help": {
+                "text": "Move shared types down, or introduce an interface owned by the lower layer and implemented above."
+              },
+              "helpUri": "https://github.com/shahvatsalofficial/archsutra-ai/blob/main/docs/handbook/12-rule-catalog.md",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "precision": "medium",
+                "tags": [
+                  "architecture"
+                ]
+              }
+            },
+            {
+              "id": "AS-OPS-001",
+              "name": "NoCIPipelineConfigurationFound",
+              "shortDescription": {
+                "text": "No CI pipeline configuration found"
+              },
+              "fullDescription": {
+                "text": "Automated gates are the cheapest enforcement of architectural rules."
+              },
+              "help": {
+                "text": "Add CI that builds, tests, lints and runs dependency/secret scans on every pull request."
+              },
+              "helpUri": "https://github.com/shahvatsalofficial/archsutra-ai/blob/main/docs/handbook/12-rule-catalog.md",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "precision": "medium",
+                "tags": [
+                  "operability"
+                ]
+              }
+            },
+            {
+              "id": "AS-OPS-002",
+              "name": "NoTestFilesFound",
+              "shortDescription": {
+                "text": "No test files found"
+              },
+              "fullDescription": {
+                "text": "Tests are the precondition for safe evolution."
+              },
+              "help": {
+                "text": "Add characterization tests around critical paths before changing them."
+              },
+              "helpUri": "https://github.com/shahvatsalofficial/archsutra-ai/blob/main/docs/handbook/12-rule-catalog.md",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "precision": "medium",
+                "tags": [
+                  "maintainability"
+                ]
+              }
+            },
+            {
+              "id": "AS-OPS-003",
+              "name": "ContainerRunsAsRoot",
+              "shortDescription": {
+                "text": "Container runs as root"
+              },
+              "fullDescription": {
+                "text": "Non-root containers are baseline hardening."
+              },
+              "help": {
+                "text": "Create an unprivileged user and add `USER <name>` before the entrypoint."
+              },
+              "helpUri": "https://github.com/shahvatsalofficial/archsutra-ai/blob/main/docs/handbook/12-rule-catalog.md",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "precision": "high",
+                "tags": [
+                  "security"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "AS-SUP-001",
+              "name": "DependencyManifestWithoutLockfile",
+              "shortDescription": {
+                "text": "Dependency manifest without lockfile"
+              },
+              "fullDescription": {
+                "text": "Lockfiles pin the exact dependency tree that was tested."
+              },
+              "help": {
+                "text": "Commit the lockfile and install with `npm ci` (or equivalent) in CI."
+              },
+              "helpUri": "https://github.com/shahvatsalofficial/archsutra-ai/blob/main/docs/handbook/12-rule-catalog.md",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "precision": "high",
+                "tags": [
+                  "supply-chain"
+                ]
+              }
+            },
+            {
+              "id": "AS-SUP-002",
+              "name": "UnpinnedDependencyRangesLatestOr",
+              "shortDescription": {
+                "text": "Unpinned dependency ranges (\"latest\" or \"*\")"
+              },
+              "fullDescription": {
+                "text": "Unbounded ranges defeat review and reproducibility."
+              },
+              "help": {
+                "text": "Use a bounded semver range and rely on the lockfile plus automated update PRs."
+              },
+              "helpUri": "https://github.com/shahvatsalofficial/archsutra-ai/blob/main/docs/handbook/12-rule-catalog.md",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "precision": "high",
+                "tags": [
+                  "supply-chain"
+                ]
+              }
+            },
+            {
+              "id": "AS-DOC-001",
+              "name": "NoREADMEAtRepositoryRoot",
+              "shortDescription": {
+                "text": "No README at repository root"
+              },
+              "fullDescription": {
+                "text": "Docs drift starts when the entry point is missing."
+              },
+              "help": {
+                "text": "Add a README with purpose, setup, run, test, and an architecture section."
+              },
+              "helpUri": "https://github.com/shahvatsalofficial/archsutra-ai/blob/main/docs/handbook/12-rule-catalog.md",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "precision": "high",
+                "tags": [
+                  "developer-experience"
+                ]
+              }
+            },
+            {
+              "id": "AS-SUP-003",
+              "name": "ContainerBaseImageNotPinned",
+              "shortDescription": {
+                "text": "Container base image not pinned"
+              },
+              "fullDescription": {
+                "text": "Pinning is a core supply-chain control."
+              },
+              "help": {
+                "text": "Pin to a specific version tag, ideally with a digest, and update via automated PRs."
+              },
+              "helpUri": "https://github.com/shahvatsalofficial/archsutra-ai/blob/main/docs/handbook/12-rule-catalog.md",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "precision": "medium",
+                "tags": [
+                  "supply-chain"
+                ]
+              }
+            }
+          ]
         }
       },
-      "results": []
+      "automationDetails": {
+        "id": "archsutra/"
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "properties": {
+            "filesScanned": 7,
+            "truncated": false
+          }
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "AS-SEC-004",
+          "level": "error",
+          "message": {
+            "text": "Dynamic code or shell execution. If any input reaches these calls, an attacker can execute arbitrary code or commands."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/services/user.ts"
+                },
+                "region": {
+                  "startLine": 3,
+                  "endLine": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "archsutra/v1": "5db30390c4ac1c9a8a18c155894b66fe"
+          }
+        },
+        {
+          "ruleId": "AS-SEC-005",
+          "level": "error",
+          "message": {
+            "text": "SQL built by string concatenation or interpolation. Possible SQL injection and unpredictable query plans."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/services/user.ts"
+                },
+                "region": {
+                  "startLine": 2,
+                  "endLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "archsutra/v1": "3272b8ad3541737fdd2866768b0830e3"
+          }
+        },
+        {
+          "ruleId": "AS-SEC-006",
+          "level": "error",
+          "message": {
+            "text": "TLS certificate verification disabled. Connections can be intercepted by a man-in-the-middle."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/services/http.ts"
+                },
+                "region": {
+                  "startLine": 2,
+                  "endLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "archsutra/v1": "600a4fbe21f3c9ceee289f36d59609ad"
+          }
+        },
+        {
+          "ruleId": "AS-ARC-001",
+          "level": "warning",
+          "message": {
+            "text": "Circular dependency between modules (src/api <-> src/db). Cyclic modules cannot be understood, tested, versioned or deployed independently."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/api/routes.ts"
+                },
+                "region": {
+                  "startLine": 1,
+                  "endLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "archsutra/v1": "920f0f27e7eda4856274305641785305"
+          }
+        },
+        {
+          "ruleId": "AS-ARC-001",
+          "level": "warning",
+          "message": {
+            "text": "Circular dependency between modules (src/api <-> src/db). Cyclic modules cannot be understood, tested, versioned or deployed independently."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/db/repo.ts"
+                },
+                "region": {
+                  "startLine": 1,
+                  "endLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "archsutra/v1": "d1bf44794852fed35aec468292570443"
+          }
+        },
+        {
+          "ruleId": "AS-ARC-002",
+          "level": "warning",
+          "message": {
+            "text": "Lower layer depends on a higher layer. Data or service code that imports presentation code inverts the intended dependency direction and blocks reuse."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/db/repo.ts"
+                },
+                "region": {
+                  "startLine": 1,
+                  "endLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "archsutra/v1": "c2ae2cdb1d94957ab948aaafaa116191"
+          }
+        },
+        {
+          "ruleId": "AS-OPS-001",
+          "level": "warning",
+          "message": {
+            "text": "No CI pipeline configuration found. Regressions and architecture drift are not caught automatically."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 1,
+                  "endLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "archsutra/v1": "aa877a2a6d740da29dfa5e9a93dff8e4"
+          }
+        },
+        {
+          "ruleId": "AS-OPS-002",
+          "level": "warning",
+          "message": {
+            "text": "No test files found. Refactoring and modernization are high-risk without a safety net."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 1,
+                  "endLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "archsutra/v1": "cff78b889788c7e9f11c8268bf75577b"
+          }
+        },
+        {
+          "ruleId": "AS-OPS-003",
+          "level": "warning",
+          "message": {
+            "text": "Container runs as root. A compromised process has root inside the container, easing escape and file tampering."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Dockerfile"
+                },
+                "region": {
+                  "startLine": 1,
+                  "endLine": 4
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "archsutra/v1": "33d0a482fbf87a1276926daa236c8875"
+          }
+        },
+        {
+          "ruleId": "AS-SUP-001",
+          "level": "warning",
+          "message": {
+            "text": "Dependency manifest without lockfile. Installs are not reproducible; a compromised new release can enter automatically."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                },
+                "region": {
+                  "startLine": 1,
+                  "endLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "archsutra/v1": "2358f27ef65dcacbdc2ad7c08e2ef12c"
+          }
+        },
+        {
+          "ruleId": "AS-SUP-002",
+          "level": "warning",
+          "message": {
+            "text": "Unpinned dependency ranges (\"latest\" or \"*\"). Any future release, including a malicious one, is accepted."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                },
+                "region": {
+                  "startLine": 1,
+                  "endLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "archsutra/v1": "27ec9944ce28e3d43a43a8b1b15e4bdd"
+          }
+        },
+        {
+          "ruleId": "AS-DOC-001",
+          "level": "note",
+          "message": {
+            "text": "No README at repository root. New contributors cannot find purpose, setup, or architecture overview."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 1,
+                  "endLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "archsutra/v1": "6d791d0b510e1f4b185211ef5a6503cf"
+          }
+        },
+        {
+          "ruleId": "AS-SUP-003",
+          "level": "note",
+          "message": {
+            "text": "Container base image not pinned. Builds are not reproducible and can silently pick up a compromised or breaking image."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Dockerfile"
+                },
+                "region": {
+                  "startLine": 1,
+                  "endLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "archsutra/v1": "f0fc85cdeae5abcd031c447d3e1970c6"
+          }
+        }
+      ]
     }
   ]
 }

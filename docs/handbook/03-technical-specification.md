@@ -65,7 +65,7 @@ Design notes:
 - Documentation files (`.md`, `.txt`) are excluded from line rules.
 - A private-key header counts only when base64 key material follows, so documentation strings and regex literals do not trigger it.
 - Credential lines containing `example`, `placeholder`, `changeme`, `your_`, `xxxx`, `process.env`, `os.environ` or `getenv` are ignored.
-- Scorecard: `critical` if any critical, `weak` if any high, `adequate` if any medium, else `strong`; Reliability, Performance, Scalability, Data integrity and Cost are always `not assessed`.
+- Scorecard: `critical` if any critical, `weak` if any high, `adequate` if any medium or three or more low, else `no findings`; Reliability, Performance, Scalability, Data integrity and Cost are always `not assessed`.
 
 ### 3.6 `report.ts`
 Pure functions that render Markdown, Mermaid (`flowchart`), findings JSON (`schemaVersion: "1.0.0"`), SARIF 2.1.0 (rule list plus one result per evidence location, severity mapped critical/high to `error`, medium to `warning`, low/info to `note`), and the artifact register with SHA-256.

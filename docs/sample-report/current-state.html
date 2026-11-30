@@ -25,7 +25,7 @@ h1{font-size:clamp(1.6rem,3vw,2.2rem);letter-spacing:-.02em;margin:.1em 0}h2{fon
 th,td{text-align:left;vertical-align:top;padding:9px 13px;border-bottom:1px solid var(--line)}th{background:var(--soft)}tr:last-child td{border-bottom:0}
 .badge{display:inline-block;padding:1px 9px;border-radius:999px;border:1px solid currentColor;font-size:.78rem;font-weight:650;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
 .sev-critical{color:var(--crit)}.sev-high{color:var(--high)}.sev-medium{color:var(--med)}.sev-low{color:var(--low)}.sev-info{color:var(--info)}
-.r-strong{color:var(--ok)}.r-adequate{color:var(--med)}.r-weak{color:var(--high)}.r-critical{color:var(--crit)}.r-not{color:var(--muted)}
+.r-strong{color:var(--ok)}.r-adequate{color:var(--med)}.r-weak{color:var(--high)}.r-critical{color:var(--crit)}.r-no,.r-not{color:var(--muted)}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.filters button{font:inherit;font-size:.88rem;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
 .filters button[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 details.finding{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:4px 16px}
@@ -44,18 +44,26 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:v
 <main class="wrap">
 
 <h2 style="border-top:0;margin-top:0">Stack</h2>
-<div class="table-wrap"><table><tbody><tr><th scope="row">Ecosystems</th><td>none detected</td></tr><tr><th scope="row">Frameworks (from manifests)</th><td>none detected</td></tr><tr><th scope="row">Datastores / messaging (from manifests)</th><td>none detected</td></tr><tr><th scope="row">Infrastructure files</th><td>none detected</td></tr><tr><th scope="row">Entry points</th><td>none detected</td></tr></tbody></table></div>
+<div class="table-wrap"><table><tbody><tr><th scope="row">Ecosystems</th><td>TypeScript, Node.js</td></tr><tr><th scope="row">Frameworks (from manifests)</th><td>Express</td></tr><tr><th scope="row">Datastores / messaging (from manifests)</th><td>PostgreSQL</td></tr><tr><th scope="row">Infrastructure files</th><td>Docker</td></tr><tr><th scope="row">Entry points</th><td>none detected</td></tr></tbody></table></div>
 <h2>System context (C4 level 1, inferred from manifests)</h2>
 <figure class="diagram"><pre class="mermaid">flowchart TB
   user([&quot;Users / Clients&quot;])
-  system[&quot;System under review&lt;br/&gt;unknown stack&quot;]
-  user --&gt; system</pre><figcaption class="muted">Diagram source is shown if it cannot be rendered offline.</figcaption></figure>
+  system[&quot;System under review&lt;br/&gt;TypeScript, Node.js&quot;]
+  user --&gt; system
+  ds0[(&quot;PostgreSQL&quot;)]
+  system --&gt; ds0
+  inf0{{&quot;Docker&quot;}}
+  inf0 -.-&gt; system</pre><figcaption class="muted">Diagram source is shown if it cannot be rendered offline.</figcaption></figure>
 <h2>Modules and dependencies (observed imports)</h2>
 <figure class="diagram"><pre class="mermaid">flowchart LR
-  none[&quot;No modules detected&quot;]</pre><figcaption class="muted">Numbers on arrows are import counts.</figcaption></figure>
-<div class="table-wrap"><table><thead><tr><th scope="col">Module</th><th scope="col">Files</th><th scope="col">Lines</th><th scope="col">Languages</th></tr></thead><tbody></tbody></table></div>
+  src_services[&quot;src/services&lt;br/&gt;2 files, 9 lines&quot;]
+  src_api[&quot;src/api&lt;br/&gt;1 files, 3 lines&quot;]
+  src_db[&quot;src/db&lt;br/&gt;1 files, 3 lines&quot;]
+  src_api --&gt;|1| src_db
+  src_db --&gt;|1| src_api</pre><figcaption class="muted">Numbers on arrows are import counts.</figcaption></figure>
+<div class="table-wrap"><table><thead><tr><th scope="col">Module</th><th scope="col">Files</th><th scope="col">Lines</th><th scope="col">Languages</th></tr></thead><tbody><tr><td><code>src/services</code></td><td>2</td><td>9</td><td>TypeScript</td></tr><tr><td><code>src/api</code></td><td>1</td><td>3</td><td>TypeScript</td></tr><tr><td><code>src/db</code></td><td>1</td><td>3</td><td>TypeScript</td></tr></tbody></table></div>
 <h2>Dependency cycles</h2>
-<p class="muted">None detected at module level.</p>
+<ul><li><code>src/api &lt;-&gt; src/db</code></li></ul>
 <h2>Blind spots</h2>
 <ul><li>Runtime behaviour, deployed topology, and data volumes are not observable from source alone.</li><li>Dependency edges are module-level. JS/TS uses relative imports. Python uses the top package name. Go, Java, Kotlin, C#, and Rust match an import suffix to a module path. Dynamic imports, path aliases, and DI wiring may be missed. PHP, Ruby, Swift, and Dart are detected and not graphed.</li></ul>
 <footer>Review aid only. Not a certification, compliance attestation, security guarantee or legal advice. Findings marked <code>inferred</code> or <code>unknown</code> are hypotheses; absence of findings does not prove absence of problems. Secrets are redacted.</footer>

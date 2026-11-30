@@ -43,7 +43,10 @@ archsutra <command> [path] [options]
 | `--output <file.html>` | `html` | Destination HTML file. Default is the Markdown path with `.html` |
 | `--host <id>` | `install`, `uninstall` | `claude`, `cursor`, `codex`, `copilot`, `gemini` |
 | `--target <dir>` | `install`, `uninstall` | Project to modify (default `.`) |
-| `--force` | `install` | Overwrite conflicting files after backing them up |
+| `--force` | `install`, report commands | Overwrite conflicting or non-ArchSutra files after backing them up; also allows `--output` at the project root |
+| `--strict` | `audit`, `review` | Exit 6 when 0 files were scanned or the scan stopped at a limit |
+| `--max-files`, `--max-bytes`, `--time-budget` | scan commands | Raise the walk limits (5000 files, 120 MB, 15 s) |
+| `--root <dir>` | `mcp` | Only paths inside this directory are readable (default: current directory) |
 | `--fail-on <sev>` | `audit` | Exit 1 if any finding is at or above `critical`, `high`, `medium` or `low` |
 | `--verbose` | all | Extra detail; stack trace on internal error |
 | `--version`, `--help` | all | |
@@ -54,17 +57,18 @@ archsutra <command> [path] [options]
 |---|---|---|
 | 0 | ok | success |
 | 1 | findings | `--fail-on` threshold met, install blocked by conflict, or `doctor` found a problem |
-| 2 | usage | unknown command, missing `--host`, invalid `--fail-on`, `--output` escaping the project |
+| 2 | usage | unknown command or option, option without a value, path not found, missing `--host`, invalid `--fail-on`, `--output` escaping the project, refusing to overwrite your file |
 | 3 | reserved | no current command returns 3. Starter commands write evidence and mark the rest `unknown` |
 | 4 | verify failed | at least one `verify` check failed |
 | 5 | error | unexpected internal error |
+| 6 | incomplete | `--strict` and the scan read nothing or was cut short |
 
 ## Output files from `export`
 
 | File | Format | Contents |
 |---|---|---|
 | `index.html` | HTML | Overview page linking every report (open this first in a browser) |
-| `README.md` | Markdown | Index of the set |
+| `overview.md` | Markdown | Index of the set (named `README.md` up to 0.1.5) |
 | `current-state.md` / `current-state.html` | Markdown + Mermaid / HTML | Stack, C4-style context and module diagrams, module table, cycles, blind spots |
 | `audit-report.md` / `audit-report.html` | Markdown / HTML | Summary, scorecard, findings, scope and blind spots. The HTML version has severity cards, a severity filter and collapsible findings |
 | `findings.json` | JSON, schema 1.0.0 | Findings, scorecard, coverage, blind spots, failed checks |

@@ -1,8 +1,8 @@
 # Audit rule catalog
 
-<!-- summary: All 19 audit rules: what each detects, severity, confidence, false-positive notes and how to fix. -->
+<!-- summary: All 21 audit rules: what each detects, severity, confidence, false-positive notes and how to fix. -->
 
-Severity and confidence are the defaults emitted by the rule. IDs are stable; the `#NNN` suffix in a finding is positional per run.
+Severity and confidence are the defaults emitted by the rule. IDs are stable; the `#NNN` suffix counts findings within one rule. Each evidence location also carries a `fingerprint` that survives line moves.
 
 | Rule | Title | Severity | Confidence | Category |
 |---|---|---|---|---|
@@ -12,6 +12,8 @@ Severity and confidence are the defaults emitted by the rule. IDs are stable; th
 | AS-SEC-004 | Dynamic code or shell execution | high | medium | security |
 | AS-SEC-005 | SQL built by string concatenation or interpolation | high | medium | security |
 | AS-SEC-006 | TLS certificate verification disabled | high | high | security |
+| AS-SEC-007 | Unsafe deserialization (Python) | high | medium | security |
+| AS-SEC-008 | Weak hash algorithm (MD5 or SHA-1) | medium | low | security |
 | AS-IAC-001 | Over-permissive infrastructure configuration | medium | medium | infrastructure |
 | AS-ARC-001 | Circular dependency between modules | medium | high | architecture |
 | AS-ARC-002 | Lower layer depends on a higher layer | medium | medium | architecture |
@@ -22,15 +24,15 @@ Severity and confidence are the defaults emitted by the rule. IDs are stable; th
 | AS-SUP-001 | Dependency manifest without lockfile | medium | high | supply-chain |
 | AS-SUP-002 | Unpinned dependency ranges (`latest`, `*`) | medium | high | supply-chain |
 | AS-SUP-003 | Container base image not pinned | low | medium | supply-chain |
-| AS-AI-001 | LLM call co-located with dynamic code execution | high | low | ai-security |
+| AS-AI-001 | LLM call co-located with dynamic code execution | info | low | ai-security |
 | AS-DOC-001 | No README at repository root | low | high | developer-experience |
 | AS-DOC-002 | No architecture decision records (only if more than 200 source files) | info | medium | governance |
 
 ## Details
 
 ### AS-SEC-001 Possible hard-coded credential
-- **Detects:** AWS access key IDs, GitHub tokens, `sk-` style keys, Slack tokens, Google API keys, and quoted `password|secret|api_key|token|access_key` assignments of 8+ characters.
-- **Skips:** test and fixture paths, doc files (`.md`, `.txt`, `.rst`, `.adoc`, `.html`), comments and docstrings, vendored or minified files, dummy values (`password`, `secret`, `changeme`, ...), values with interpolation, dotted identifiers, and lines that mention example/placeholder/changeme/your_/xxxx or read `process.env`, `os.environ`, `getenv`.
+- **Detects:** provider formats (AWS, GitHub, GitLab, Stripe, SendGrid, npm, Slack tokens and webhooks, Google, Twilio, Hugging Face, `sk-` keys, Azure storage keys, JWTs), database connection strings with a password, and quoted `password|secret|api_key|token|access_key` assignments of 8+ characters.
+- **Where:** provider formats and connection strings are reported in code, comments, tests and docs. The generic assignment guess skips tests and docs. Vendored or minified files are skipped. A value that is itself a placeholder (contains example, changeme, your_, repeated characters) is ignored; the rest of the line does not matter.
 - **Output:** kind and a redacted excerpt. The value is never printed.
 - **Fix:** revoke and rotate first; then move to a secret manager or environment; purge history only after rotation.
 - **Limits:** misses unusual formats; may flag test-like values outside test paths.
@@ -53,6 +55,14 @@ Severity and confidence are the defaults emitted by the rule. IDs are stable; th
 - **Detects:** `query|execute|raw|prepare(` called with a template literal containing `${` or string concatenation and the line contains SQL words (select/insert/update/delete/create/drop/alter plus from/into/set/table/where/values); and uppercase SQL statements (`SELECT .. FROM`, `INSERT INTO`, `UPDATE .. SET`, `DELETE FROM`) combined with interpolation or concatenation on the same line.
 - **Fix:** bind parameters.
 - **Limits:** line-based; multi-line queries can be missed; interpolated identifiers that are already quoted or escaped are still reported (valid pattern, often not actionable).
+
+### AS-SEC-007 Unsafe deserialization
+- **Detects:** Python `pickle`, `marshal`, `dill` loads, `yaml.unsafe_load`, `yaml.full_load`, and `yaml.load` without a Safe loader. CWE-502.
+- **False positives:** trusted local data.
+
+### AS-SEC-008 Weak hash
+- **Detects:** `hashlib.md5`/`sha1` (not when `usedforsecurity=False`) and Node `createHash('md5'|'sha1')`. CWE-327.
+- **False positives:** checksums and cache keys.
 
 ### AS-SEC-006 TLS verification disabled
 - **Detects:** `rejectUnauthorized: false`, `verify=False`, `InsecureSkipVerify: true`, `NODE_TLS_REJECT_UNAUTHORIZED=0` in code files (lines mentioning jwt, decode or signature are excluded: they disable signature checks, not TLS).

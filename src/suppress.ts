@@ -43,10 +43,13 @@ export async function loadSuppressions(root: string, today = new Date().toISOStr
   return out;
 }
 
-export function isSuppressed(finding: Pick<Finding, 'rule' | 'evidence'>, rules: Suppression[]): boolean {
-  return rules.some((s) => {
-    if (s.rule !== finding.rule) return false;
-    if (!s.path) return true;
-    return finding.evidence.some((e) => e.path === s.path || e.path.startsWith(`${s.path}/`));
+/** Remove suppressed locations. A path suppression hides only that path, never the other locations of the rule. */
+export function applySuppressions<T extends Pick<Finding, 'rule' | 'evidence'>>(findings: T[], rules: Suppression[]): T[] {
+  return findings.flatMap((f) => {
+    const mine = rules.filter((s) => s.rule === f.rule);
+    if (!mine.length) return [f];
+    if (mine.some((s) => !s.path)) return [];
+    const evidence = f.evidence.filter((e) => !mine.some((s) => e.path === s.path || e.path.startsWith(`${s.path}/`)));
+    return evidence.length ? [{ ...f, evidence }] : [];
   });
 }

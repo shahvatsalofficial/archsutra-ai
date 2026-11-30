@@ -9,6 +9,8 @@ export interface Evidence {
   kind: EvidenceKind;
   /** Redacted excerpt; never contains secret values. */
   excerpt?: string;
+  /** Stable identity of this location across runs. */
+  fingerprint?: string;
 }
 
 export interface Finding {
@@ -70,7 +72,7 @@ export interface ArchMap {
 
 export interface ScoreEntry {
   category: string;
-  rating: 'strong' | 'adequate' | 'weak' | 'critical' | 'not assessed';
+  rating: 'no findings' | 'adequate' | 'weak' | 'critical' | 'not assessed';
   basis: string;
 }
 

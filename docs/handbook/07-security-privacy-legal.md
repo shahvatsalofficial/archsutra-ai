@@ -70,3 +70,7 @@ Use GitHub private vulnerability reporting: https://github.com/shahvatsalofficia
 | Terms review of each AI IDE for redistributing skill files | not done | creator |
 | Accessibility conformance statement for the HTML site | automated audit passes (axe-core, 38 runs, 0 violations; [report](../proof/accessibility.md)); no screen-reader test or formal conformance claim | creator / community |
 | Lawyer review of the documents | brief prepared ([legal review brief](../legal/legal-review-brief.md)); counsel not engaged | creator |
+
+## MCP server trust boundary
+
+`archsutra mcp` runs on your machine and answers an AI assistant over stdio. The assistant may be steered by text it read elsewhere, so tool arguments are untrusted. The server resolves every path (following symlinks) and refuses anything outside `--root`. All tools are read-only. Results still contain file paths and redacted excerpts, which the assistant sends to its model provider.

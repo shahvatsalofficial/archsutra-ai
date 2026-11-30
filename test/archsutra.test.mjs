@@ -1,14 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, readFile, symlink, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, readdir, symlink, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 
 import { runAudit } from '../dist/audit.js';
 import { buildMap } from '../dist/map.js';
+import { diffFindings } from '../dist/drift.js';
 import { redact, detectSecrets } from '../dist/redact.js';
 import { safeJoin, walk } from '../dist/fsutil.js';
 import { planInstall, install, uninstall, HOSTS } from '../dist/adapters.js';
@@ -122,12 +124,13 @@ test('audit on a clean small project has no high-severity findings', async () =>
   await rm(r, { recursive: true, force: true });
 });
 
-test('audit does not flag secrets inside test files or env lookups', async () => {
+test('audit flags a provider key in a test file but not env lookups or test-only passwords', async () => {
   const r = await tmp('fp');
   await put(r, 'src/x.ts', 'const k = process.env.API_KEY;\n');
-  await put(r, 'test/x.test.ts', `const k = "${FAKE_AWS}";\n`);
+  await put(r, 'test/x.test.ts', `const k = "${FAKE_AWS}";\nconst password = "${['Zq9', 'xT4mLp2vB'].join('')}";\n`);
   const res = await runAudit(r);
-  assert.ok(!res.findings.some((f) => f.rule === 'AS-SEC-001'));
+  const hit = res.findings.find((f) => f.rule === 'AS-SEC-001');
+  assert.deepEqual(hit.evidence.map((e) => [e.path, e.startLine]), [['test/x.test.ts', 1]]);
   await rm(r, { recursive: true, force: true });
 });
 
@@ -416,7 +419,7 @@ test('audit and map --output write Markdown and HTML together; html command esca
   assert.ok(!existsSync(path.join(r, 'docs/architecture/audit-report.html')));
   assert.equal(run(['audit', r, '--output', 'docs/architecture']).status, 0);
   const dir = path.join(r, 'docs/architecture');
-  for (const f of ['audit-report.md', 'audit-report.html', 'current-state.md', 'current-state.html', 'index.html', 'README.md']) {
+  for (const f of ['audit-report.md', 'audit-report.html', 'current-state.md', 'current-state.html', 'index.html', 'overview.md']) {
     assert.ok(existsSync(path.join(dir, f)), `missing ${f}`);
   }
   const reportHtml = await readFile(path.join(dir, 'audit-report.html'), 'utf8');
@@ -515,13 +518,32 @@ test('drift and compare diff two findings files', async () => {
   await rm(r, { recursive: true, force: true });
 });
 
-test('mcp initialize answers on stdio', () => {
-  const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 't', version: '0' } } });
-  const msg = `Content-Length: ${Buffer.byteLength(body)}\r\n\r\n${body}`;
-  const res = spawnSync(process.execPath, [CLI, 'mcp'], { input: msg, encoding: 'utf8' });
-  assert.equal(res.status, 0);
-  assert.match(res.stdout, /archsutra/);
-  assert.match(res.stdout, /2024-11-05/);
+test('mcp answers while stdin stays open and refuses paths outside the root', { timeout: 20000 }, async () => {
+  const root = await tmp('mcp');
+  await put(root, 'a.js', 'eval(userInput);\n');
+  const child = spawn(process.execPath, [CLI, 'mcp', '--root', root], { stdio: ['pipe', 'pipe', 'inherit'] });
+  const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]();
+  const ask = async (id, method, params) => {
+    child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`);
+    return JSON.parse((await lines.next()).value);
+  };
+  try {
+    const init = await ask(1, 'initialize', { protocolVersion: '2025-06-18', capabilities: {} });
+    assert.equal(init.result.protocolVersion, '2025-06-18');
+    child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' })}\n`);
+    assert.deepEqual((await ask(2, 'ping')).result, {});
+    assert.equal((await ask(3, 'tools/list')).result.tools.length, 3);
+    const ok = await ask(4, 'tools/call', { name: 'archsutra_audit', arguments: { path: '.' } });
+    assert.ok(ok.result.structuredContent.findings.some((f) => f.rule === 'AS-SEC-004'));
+    for (const bad of ['..', tmpdir()]) {
+      const res = await ask(5, 'tools/call', { name: 'archsutra_audit', arguments: { path: bad } });
+      assert.equal(res.result.isError, true, bad);
+    }
+    assert.equal((await ask(6, 'nope')).error.code, -32601);
+  } finally {
+    child.kill();
+    await rm(root, { recursive: true, force: true, maxRetries: 5 });
+  }
 });
 
 test('install writes all five host layouts', async () => {
@@ -538,3 +560,107 @@ test('install writes all five host layouts', async () => {
   await rm(t, { recursive: true, force: true });
 });
 
+
+test('report output never destroys user files', async () => {
+  const r = await tmp('safe');
+  await put(r, 'a.js', 'x\n');
+  await put(r, 'docs/index.html', '<h1>mine</h1>');
+  await put(r, 'README.md', '# MY PRECIOUS README\n');
+  assert.equal(run(['audit', r, '--output', '.']).status, 2);
+  const blocked = run(['audit', r, '--output', 'docs']);
+  assert.equal(blocked.status, 2);
+  assert.match(blocked.stderr, /index\.html/);
+  assert.ok(!existsSync(path.join(r, 'docs/audit-report.md')), 'nothing written when blocked');
+  assert.equal(run(['audit', r, '--output', 'docs', '--force']).status, 0);
+  const backups = path.join(r, '.archsutra/backup');
+  const [stamp] = await readdir(backups);
+  assert.equal(await readFile(path.join(backups, stamp, 'index.html'), 'utf8'), '<h1>mine</h1>');
+  assert.equal(run(['audit', r, '--output', 'docs']).status, 0, 'own reports are replaced');
+  assert.equal(await readFile(path.join(r, 'README.md'), 'utf8'), '# MY PRECIOUS README\n');
+  await rm(r, { recursive: true, force: true });
+});
+
+test('bad paths, unknown flags and empty scans fail loudly', async () => {
+  const r = await tmp('args');
+  assert.equal(run(['audit', path.join(r, 'missing'), '--fail-on', 'high']).status, 2);
+  const typo = run(['audit', r, '--fail_on', 'high']);
+  assert.equal(typo.status, 2);
+  assert.match(typo.stderr, /Did you mean --fail-on/);
+  assert.equal(run(['audit', r, '--output']).status, 2);
+  assert.equal(run(['audit', r, '--output', '--json']).status, 2);
+  assert.equal(run(['audit', r, '--fail-on', 'hgih']).status, 2);
+  assert.equal(run(['audit', r, '--strict']).status, 6);
+  await put(r, 'a.js', 'x\n');
+  await put(r, 'b.js', 'x\n');
+  assert.equal(run(['audit', r, '--strict']).status, 0);
+  assert.equal(run(['audit', r, '--strict', '--max-files', '1']).status, 6);
+  await rm(r, { recursive: true, force: true });
+});
+
+test('eval methods are ignored; f-string SQL, unsafe loaders and weak hashes are found', async () => {
+  const r = await tmp('py');
+  await put(r, 'app.py', [
+    'model.eval()',
+    'def eval(self): pass',
+    'cur.execute(f"SELECT * FROM users WHERE id = {uid}")',
+    'data = pickle.loads(blob)',
+    'cfg = yaml.load(text)',
+    'h = hashlib.md5(password)',
+    'ok = yaml.load(text, Loader=yaml.SafeLoader)',
+  ].join('\n'));
+  const res = await runAudit(r);
+  const lines = (rule) => res.findings.find((f) => f.rule === rule)?.evidence.map((e) => e.startLine);
+  assert.equal(lines('AS-SEC-004'), undefined);
+  assert.deepEqual(lines('AS-SEC-005'), [3]);
+  assert.deepEqual(lines('AS-SEC-007'), [4, 5]);
+  assert.deepEqual(lines('AS-SEC-008'), [6]);
+  await rm(r, { recursive: true, force: true });
+});
+
+test('every occurrence is kept, fingerprints survive moves, drift and suppression work per location', async () => {
+  const r = await tmp('fpr');
+  for (let i = 0; i < 40; i++) await put(r, `src/f${i}.js`, 'eval(userInput);\n');
+  const before = await runAudit(r);
+  const hit = (res) => res.findings.find((f) => f.rule === 'AS-SEC-004');
+  assert.equal(hit(before).evidence.length, 40);
+  await put(r, 'src/f0.js', '\n\neval(userInput);\n');
+  await put(r, 'src/new.js', 'eval(userInput);\n');
+  const after = await runAudit(r);
+  const diff = diffFindings(before.findings, after.findings);
+  assert.deepEqual(diff.added.filter((x) => x.rule === 'AS-SEC-004').map((x) => x.path), ['src/new.js']);
+  assert.equal(diff.removed.filter((x) => x.rule === 'AS-SEC-004').length, 0);
+  await put(r, '.archsutra/suppress.json', JSON.stringify([{ rule: 'AS-SEC-004', path: 'src/new.js', reason: 'test' }]));
+  assert.equal(hit(await runAudit(r)).evidence.length, 40);
+  const sarif = renderSarif(after).runs[0];
+  assert.ok(sarif.tool.driver.semanticVersion);
+  assert.ok(sarif.results.every((x) => x.locations.length && x.ruleId));
+  assert.ok(sarif.results.some((x) => x.partialFingerprints['archsutra/v1']));
+  assert.equal(sarif.tool.driver.rules.find((x) => x.id === 'AS-SEC-004').properties['security-severity'], '8.0');
+  assert.ok(sarif.results.some((x) => x.ruleId === 'AS-OPS-001'), 'repository-level findings are kept');
+  await rm(r, { recursive: true, force: true });
+});
+
+test('planted secrets are found in comments, docs and near the word example', async () => {
+  const j = (...p) => p.join('');
+  const planted = [
+    ['a.js', `// old ${j('sk_', 'live_', '4eC39HqLyjWZwpAbCdEf1234')}`],
+    ['README.md', j('token ', 'gh', 'p_', 'aB3dE5fG7hI9jK1lM3nO5pQ7rS9tU1vW3xY5')],
+    ['b.js', `const k = "${FAKE_AWS}"; // example`],
+    ['c.env.js', j('url = "postgres://admin:', 'S3cr3tPassw0rdX', '@db.internal/app"')],
+    ['d.js', j('const s = "SG.', 'aB3dE5fG7hI9jK1lM3nO5p', '.aB3dE5fG7hI9jK1lM3nO5pQ7rS9tU1vW3xY5zA7b9"')],
+    ['e.js', j('const n = "npm_', 'aB3dE5fG7hI9jK1lM3nO5pQ7rS9tU1vW3xY5', '"')],
+  ];
+  const r = await tmp('sec');
+  for (const [file, line] of planted) await put(r, file, `${line}\n`);
+  const res = await runAudit(r);
+  const found = res.findings.find((f) => f.rule === 'AS-SEC-001').evidence;
+  assert.deepEqual(found.map((e) => e.path).sort(), planted.map((p) => p[0]).sort());
+  const dump = JSON.stringify(res);
+  assert.ok(!dump.includes('S3cr3tPassw0rdX') && !dump.includes(FAKE_AWS));
+  await rm(r, { recursive: true, force: true });
+});
+
+test('checked-in sample report still shows findings', async () => {
+  const sample = JSON.parse(await readFile(path.join(REPO, 'examples/brownfield-monolith/sample-output/findings.json'), 'utf8'));
+  assert.ok(sample.findings.length >= 10, 'regenerate from fixtures/brownfield-monolith');
+});
