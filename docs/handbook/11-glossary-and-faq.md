@@ -79,7 +79,7 @@ See the [contributor guide](10-contributor-guide.md).
 [Testing and proof](08-testing-and-proof.md) and `docs/proof/`.
 
 **Is it on npm?**
-Yes. The package name is `archsutra-ai`; the latest version is 0.2.0. Use `npx --yes archsutra-ai@0.2.0`. The name `archsutra` without `-ai` was still unclaimed on 2026-11-06.
+Yes. The package name is `archsutra-ai`; the latest version is 0.2.1. Use `npx --yes archsutra-ai@0.2.1`. The name `archsutra` without `-ai` was still unclaimed on 2026-11-06.
 
 **Who made it?**
 Created by Vatsal Shah, with Claude assisting in implementation. Contributors are credited in git history.
