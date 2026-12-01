@@ -12,7 +12,7 @@
 | experimental | Layout unconfirmed for the current host release |
 | unsupported | Not supported |
 
-## 2. Host matrix (v0.1.3)
+## 2. Host matrix (0.2.0)
 
 | Host | Level | Skills path | Agents path | Verified | Not verified |
 |---|---|---|---|---|---|
@@ -61,15 +61,15 @@ Line-based security rules apply to all recognised source extensions where noted 
 
 Principles for all future work: default stays keyless and offline; every new capability ships with tests and a documented limitation; no support claim without a verification record.
 
-## 6. Known gaps (v0.1.3)
+## 6. Known gaps (0.2.0)
 
 - No live model session inside Claude Code, Cursor, Codex, Copilot, or Gemini CLI. File layouts for all five are written by `install` and checked by tests. That is not proof the host loaded the skill.
-- Suppression file is `.archsutra/suppress.json` (`rule`, `path`, `reason`, optional `expires`). Expired rows are ignored. A row without a reason is ignored.
+- Suppressions live in `.archsutra/suppress.json`. A row needs a reason. It can name a rule plus a path, a fingerprint, or a glob, and it can name an owner. An `expires` date in the past is ignored. A path suppression hides that path only.
 - Module-level graph for JS/TS, Python, Go, Java, Kotlin, C#, and Rust. No function-level analysis. Path aliases, dynamic import, and dependency injection are missed. PHP, Ruby, Swift, and Dart are not graphed.
 - `design`, `review`, `threat-model`, `modernize`, and `cost` write starters. Undecided sections stay `unknown`.
-- `drift` and `compare` diff two ArchSutra findings files. Semgrep overlap is `node scripts/compare.mjs` (needs Semgrep on PATH) or the manual `comparison.yml` workflow. The CLI does not clone repositories.
-- MCP stdio server: `archsutra mcp`. Tools `archsutra_audit`, `archsutra_map`, `archsutra_drift`.
-- No `v0.1.3` or `v0.1.4` git tag. npm `0.1.3` and `0.1.4` have no provenance (`0.1.4` was published by hand from commit `2a27f6f`). `0.1.5` is tagged and published from Actions with `--provenance` when a trusted publisher is configured.
+- `drift` and `compare` diff two ArchSutra findings files. Semgrep overlap is `node scripts/compare.mjs` (needs Semgrep on PATH) or the manual `comparison.yml` workflow. The CLI does not clone repositories. That comparison has not been run.
+- `archsutra mcp` is a streaming JSON-RPC server on stdin, limited to `--root`. Tools: `archsutra_audit`, `archsutra_map`, `archsutra_drift`. The 0.1.5 server waited for stdin to close and is not usable. Use 0.2.0 or newer.
+- No `v0.1.3` or `v0.1.4` git tag. npm `0.1.3` and `0.1.4` have no provenance (`0.1.4` was published by hand from commit `2a27f6f`). Later tags publish from Actions only when the repository variable `NPM_PUBLISH` is `true`.
 - OpenSSF Scorecard **5.7 / 10** (2026-11-06) until branch protection and reviewed pull requests exist. A solo maintainer cannot satisfy Code-Review without a second account. Force-push can be disabled. Required approving reviews would block direct pushes.
 - macOS is not in CI.
 - HTML Mermaid loads from `cdn.jsdelivr.net`. Offline, the diagram source stays visible and is not drawn.

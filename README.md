@@ -11,7 +11,7 @@
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 ![Node](https://img.shields.io/badge/node-%E2%89%A520-339933)
 ![Runtime dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)
-![Tests](https://img.shields.io/badge/tests-36%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-52%20passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-92%25%20lines-brightgreen)
 
 [**Documentation site**](https://shahvatsalofficial.github.io/archsutra-ai/) &middot; [**Get started in 5 minutes**](docs/guides/getting-started.md) &middot; [Real-world scenarios](docs/guides/real-world-scenarios.md) &middot; [Cheat sheet](docs/guides/cheat-sheet.md) &middot; [Handbook](docs/handbook/README.md) &middot; [Trust register](docs/handbook/13-trust-and-assurance.md)
@@ -142,7 +142,7 @@ We published the 50% baseline, fixed the false positives it exposed (each has a 
 
 | Evidence | Result |
 |---|---|
-| Automated tests (`npm test`) | **36 passed, 0 failed** ([output](docs/proof/test-results.txt)) |
+| Automated tests (`npm test`) | **52 passed, 0 failed** on 2026-12-01, Node v24.15.0, Windows 11 ([output](docs/proof/test-results.txt)) |
 | Test coverage | 92% lines, 81% branches, 91% functions ([report](docs/proof/coverage.txt)) |
 | CI matrix | Ubuntu and Windows x Node 20, 22, 24 plus Ubuntu on the newest Node ([Actions](https://github.com/shahvatsalofficial/archsutra-ai/actions)). macOS is not in CI: GitHub cancelled those jobs before a runner started, and there is no Mac available to re-check them |
 | Robustness | ReDoS guard, hostile file names, binary files, path traversal, symlinks, byte and file budgets, all tested |
@@ -335,8 +335,8 @@ More: [glossary and FAQ](docs/handbook/11-glossary-and-faq.md).
 - [ ] Live smoke tests per AI IDE ([protocol](docs/compatibility/smoke-tests/README.md))
 - [ ] First run of the tool comparison workflow, results reviewed and published
 - [ ] Larger, multi-labeler evaluation corpus and a recall estimate
-- [ ] More analyzers: Java/Kotlin, C#, Go, Rust import graphs
-- [ ] Suppression/baseline file for accepted findings
+- [x] Import-suffix graph for Go, Java, Kotlin, C#, and Rust. Still open: PHP, Ruby, Swift, Dart, path aliases, dynamic import, dependency injection
+- [x] Suppression file and baseline gate (`.archsutra/suppress.json`, `baseline create`, `audit --fail-on-new`)
 - [ ] Independent security review; trademark clearance; legal review
 - [ ] Optional local-model and bring-your-own-key server mode, strictly opt-in
 - [x] npm package `archsutra-ai` published (latest `0.2.0`)
