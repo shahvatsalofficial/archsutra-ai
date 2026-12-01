@@ -2,12 +2,16 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.2.1 - 2026-12-01
+
+Documentation only. The CLI behavior is the same as 0.2.0.
 
 ### Documentation
 - README said 36 tests. The suite is 52 passed, 0 failed (2026-12-01, Node v24.15.0, Windows 11). The proof file already had 52. The badge and the evidence table did not.
 - README roadmap marked the Go, Java, Kotlin, C#, and Rust import graph, and the suppression and baseline gate, as not done. Both shipped before 0.2.0.
 - Handbook known-gaps heading still said v0.1.3. Suppression and MCP text now match 0.2.0.
+- `llms.txt` still said version 0.1.4.
+- Install examples pin `archsutra-ai@0.2.1`.
 
 ## 0.2.0 - 2026-12-01
 
