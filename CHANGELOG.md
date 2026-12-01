@@ -2,6 +2,13 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Documentation
+- README said 36 tests. The suite is 52 passed, 0 failed (2026-12-01, Node v24.15.0, Windows 11). The proof file already had 52. The badge and the evidence table did not.
+- README roadmap marked the Go, Java, Kotlin, C#, and Rust import graph, and the suppression and baseline gate, as not done. Both shipped before 0.2.0.
+- Handbook known-gaps heading still said v0.1.3. Suppression and MCP text now match 0.2.0.
+
 ## 0.2.0 - 2026-12-01
 
 Trust fixes from a deep review, a gate that fails only on new problems, wider secret and code rules, and a working MCP server.
