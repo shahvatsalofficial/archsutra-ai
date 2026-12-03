@@ -1,3 +1,6 @@
+import { plausibleSecretValue } from './heuristics.js';
+import { PROVIDER_PATTERNS } from './secret-patterns.js';
+
 const PATTERNS: { name: string; re: RegExp }[] = [
   ...PROVIDER_PATTERNS,
   { name: 'private-key', re: /-----BEGIN (?:(?:RSA|EC|DSA|OPENSSH|PGP|ENCRYPTED) )?PRIVATE KEY(?: BLOCK)?-----/g },
@@ -7,9 +10,6 @@ const PATTERNS: { name: string; re: RegExp }[] = [
     re: /\b(password|passwd|secret|api[_-]?key|token|access[_-]?key)\b(\s*[:=]\s*)(["'])([^"'\s]{8,})\3/gi,
   },
 ];
-
-import { plausibleSecretValue } from './heuristics.js';
-import { PROVIDER_PATTERNS } from './secret-patterns.js';
 
 export interface SecretHit {
   kind: string;
