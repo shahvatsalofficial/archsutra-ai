@@ -259,4 +259,5 @@ test('a hostile glob cannot stall the scan', () => {
   assert.ok(compileGlob('**/*.ts').test('a.ts'));
   assert.ok(compileGlob('a/**').test('a/b/c'));
   assert.ok(!compileGlob('a/?').test('a//'));
+  assert.ok(compileGlob('\u{1F600}?.js').test('\u{1F600}\u{1F600}.js'));
 });

@@ -76,10 +76,8 @@ export function compileGlob(glob: string): Glob {
         if (k >= 0 && (tokens[k] === '*' || tokens[k] === '**' || tokens[k] === '**/')) add(set, k + 1);
       };
       add(states, 0);
-      for (let i = 0; i <= path.length; i++) {
-        const c = path[i];
-        if (states.has(end) && (c === undefined || c === '/')) return true;
-        if (c === undefined) break;
+      for (const c of path) {
+        if (states.has(end) && c === '/') return true;
         const next = new Set<number>();
         for (const k of states) {
           const at = k < 0 ? -k - 1 : k;
@@ -96,7 +94,7 @@ export function compileGlob(glob: string): Glob {
         if (!next.size && anchored) return false;
         states = next;
       }
-      return false;
+      return states.has(end);
     },
   };
 }
