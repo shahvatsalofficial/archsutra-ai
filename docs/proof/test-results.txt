@@ -1,58 +1,58 @@
-# npm test output (with coverage)
-# Captured: 2026-12-03  Node v24.15.0  Windows 11  branch ci/security-quality
-✔ redact masks secrets and never returns the value (10.3778ms)
-✔ safeJoin rejects traversal (1.2142ms)
-✔ walk skips node_modules, respects file limit and flags truncation (1748.6724ms)
-✔ walk does not follow symlinks (311.7715ms)
-✔ map detects modules, cycles and stack (1434.4543ms)
-✔ audit finds seeded problems with evidence and redacted excerpts (1048.8814ms)
-✔ audit on a clean small project has no high-severity findings (877.3954ms)
-✔ audit flags a provider key in a test file but not env lookups or test-only passwords (817.2985ms)
-✔ install/uninstall roundtrip is idempotent and reversible (30835.2248ms)
-✔ install refuses to overwrite foreign files without --force and backs up when forced (584.7067ms)
-✔ uninstall keeps files the user modified (1058.632ms)
-✔ copilot and claude agent profiles contain only supported frontmatter (503.8591ms)
-✔ mermaid checker flags bad diagrams (1.6241ms)
-✔ repository itself verifies (skills, agents, links) (466.9753ms)
-✔ cli: version, help, unknown command, model-only command exit codes (10840.3364ms)
-✔ cli: audit --json emits schema-valid output; --fail-on sets exit 1 (11414.6139ms)
-✔ cli: export writes files, honours --dry-run, blocks escaping --output (8765.9139ms)
-✔ cli: install blocked on conflict returns exit 1, doctor reports (10598.4031ms)
-✔ audit ignores rule text quoted inside html/json/markdown and fixture manifests (dogfooding regressions) (508.9822ms)
-✔ adversarial inputs: long and pathological lines finish quickly (ReDoS guard) (260.2829ms)
-✔ hostile file names and binary content do not crash the scan (420.0596ms)
-✔ cursor agent profile contains only documented keys (3359.1185ms)
-✔ precision fixes from the real-world evaluation (each label from docs/proof/realworld/labels.json) (898.1221ms)
-✔ module cycles ignore tests, data-file imports and the root pseudo-module (624.6086ms)
-✔ round-2 precision fixes from the holdout batch (492.209ms)
-✔ verify=False on a JWT decode is not reported as disabled TLS verification (115.737ms)
-✔ total-bytes budget truncates and reports it (memory bound) (847.4256ms)
-✔ HTML reports: both formats exist, hostile text is escaped, CSP present, filters and diagrams work offline (8505.6853ms)
-✔ audit and map --output write Markdown and HTML together; html command escapes narrative (17233.7291ms)
-✔ agent standard: all agents valid; validator rejects each violation; Claude profile uses documented keys (1627.0114ms)
-✔ import graph links Go and Java modules by import suffix (298.3716ms)
-✔ suppress.json drops a rule and an expired entry does not (434.7222ms)
-✔ drift and compare diff two findings files (9564.1762ms)
-✔ mcp answers while stdin stays open and refuses paths outside the root (9274.8436ms)
-✔ install writes all five host layouts (29834.6417ms)
-✔ report output never destroys user files (26997.258ms)
-✔ bad paths, unknown flags and empty scans fail loudly (16732.5725ms)
-✔ eval methods are ignored; f-string SQL, unsafe loaders and weak hashes are found (198.1777ms)
-✔ every occurrence is kept, fingerprints survive moves, drift and suppression work per location (3327.7885ms)
-✔ planted secrets are found in comments, docs and near the word example (609.1621ms)
-✔ checked-in sample report still shows findings (10.5211ms)
-✔ labeled fixtures: precision and recall on seeded rules (568.0803ms)
-✔ every provider pattern matches a well-formed value, redacts it, and ignores a bare prefix (17.1389ms)
-✔ credential files are reported without echoing their value (863.9728ms)
-✔ --history finds a key that was committed and then removed (30990.9932ms)
-✔ extra rules fire on bad code and stay quiet on the safe form (111.25ms)
-✔ baseline, --fail-on-new, exit reason and suppressions (20391.5518ms)
-✔ scorecard states rules and confidence and can be turned off; output validates (277.9455ms)
-✔ globs (0.855ms)
-✔ limits sample every folder; skipped paths are listed; excludes work (7688.5626ms)
-✔ declared workspaces define module boundaries (464.2835ms)
-✔ docs-lint catches a stale pin, an unknown command or option and a missing rule (19.4466ms)
-✔ a hostile glob cannot stall the scan (71.9874ms)
+# npm test output
+# Captured: 2026-12-03  Node v24.15.0  Windows 11  archsutra-ai@0.2.2
+✔ redact masks secrets and never returns the value (20.8086ms)
+✔ safeJoin rejects traversal (1.7825ms)
+✔ walk skips node_modules, respects file limit and flags truncation (673.1165ms)
+✔ walk does not follow symlinks (36.564ms)
+✔ map detects modules, cycles and stack (508.2774ms)
+✔ audit finds seeded problems with evidence and redacted excerpts (630.7773ms)
+✔ audit on a clean small project has no high-severity findings (408.1039ms)
+✔ audit flags a provider key in a test file but not env lookups or test-only passwords (88.7925ms)
+✔ install/uninstall roundtrip is idempotent and reversible (13846.7894ms)
+✔ install refuses to overwrite foreign files without --force and backs up when forced (3430.9452ms)
+✔ uninstall keeps files the user modified (5403.5221ms)
+✔ copilot and claude agent profiles contain only supported frontmatter (2740.0076ms)
+✔ mermaid checker flags bad diagrams (2.5206ms)
+✔ repository itself verifies (skills, agents, links) (4905.9969ms)
+✔ cli: version, help, unknown command, model-only command exit codes (18480.4095ms)
+✔ cli: audit --json emits schema-valid output; --fail-on sets exit 1 (13043.494ms)
+✔ cli: export writes files, honours --dry-run, blocks escaping --output (7947.3177ms)
+✔ cli: install blocked on conflict returns exit 1, doctor reports (5666.3957ms)
+✔ audit ignores rule text quoted inside html/json/markdown and fixture manifests (dogfooding regressions) (53.4926ms)
+✔ adversarial inputs: long and pathological lines finish quickly (ReDoS guard) (33.2392ms)
+✔ hostile file names and binary content do not crash the scan (37.9662ms)
+✔ cursor agent profile contains only documented keys (440.5983ms)
+✔ precision fixes from the real-world evaluation (each label from docs/proof/realworld/labels.json) (313.3799ms)
+✔ module cycles ignore tests, data-file imports and the root pseudo-module (139.7737ms)
+✔ round-2 precision fixes from the holdout batch (150.105ms)
+✔ verify=False on a JWT decode is not reported as disabled TLS verification (69.5664ms)
+✔ total-bytes budget truncates and reports it (memory bound) (185.6736ms)
+✔ HTML reports: both formats exist, hostile text is escaped, CSP present, filters and diagrams work offline (6300.3481ms)
+✔ audit and map --output write Markdown and HTML together; html command escapes narrative (8931.531ms)
+✔ agent standard: all agents valid; validator rejects each violation; Claude profile uses documented keys (1179.1414ms)
+✔ import graph links Go and Java modules by import suffix (355.4074ms)
+✔ suppress.json drops a rule and an expired entry does not (444.2039ms)
+✔ drift and compare diff two findings files (8580.8849ms)
+✔ mcp answers while stdin stays open and refuses paths outside the root (1154.4073ms)
+✔ install writes all five host layouts (8359.4955ms)
+✔ report output never destroys user files (21372.168ms)
+✔ bad paths, unknown flags and empty scans fail loudly (29696.4607ms)
+✔ eval methods are ignored; f-string SQL, unsafe loaders and weak hashes are found (31.381ms)
+✔ every occurrence is kept, fingerprints survive moves, drift and suppression work per location (772.4501ms)
+✔ planted secrets are found in comments, docs and near the word example (242.1046ms)
+✔ checked-in sample report still shows findings (9.9987ms)
+✔ labeled fixtures: precision and recall on seeded rules (415.6428ms)
+✔ every provider pattern matches a well-formed value, redacts it, and ignores a bare prefix (37.0565ms)
+✔ credential files are reported without echoing their value (257.0106ms)
+✔ --history finds a key that was committed and then removed (21050.7599ms)
+✔ extra rules fire on bad code and stay quiet on the safe form (305.1423ms)
+✔ baseline, --fail-on-new, exit reason and suppressions (38987.428ms)
+✔ scorecard states rules and confidence and can be turned off; output validates (44.2424ms)
+✔ globs (0.9106ms)
+✔ limits sample every folder; skipped paths are listed; excludes work (3562.1396ms)
+✔ declared workspaces define module boundaries (88.0779ms)
+✔ docs-lint catches a stale pin, an unknown command or option and a missing rule (8.564ms)
+✔ a hostile glob cannot stall the scan (21.9843ms)
 ℹ tests 53
 ℹ suites 0
 ℹ pass 53
@@ -60,32 +60,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 744211.6685
-ℹ start of coverage report
-ℹ ------------------------------------------------------------------------------------------------------------------------------------
-ℹ file                | line % | branch % | funcs % | uncovered lines
-ℹ ------------------------------------------------------------------------------------------------------------------------------------
-ℹ dist                |        |          |         | 
-ℹ  adapters.js        |  96.53 |    80.22 |   95.24 | 43-44 94 159-161 283-286
-ℹ  audit.js           |  90.94 |    95.24 |   95.65 | 265-277 280-292 488-503 520-530
-ℹ  cli.js             |  86.97 |    60.68 |   85.11 | 221-223 225-238 249-251 370-372 377-386 388-392 398-400 414-421 438-445 450-454
-ℹ  drift.js           | 100.00 |    75.00 |   88.89 | 
-ℹ  fsutil.js          |  95.32 |    96.38 |   93.33 | 103-104 148-150 222-224 258-259 267-269
-ℹ  heuristics.js      |  92.31 |    94.34 |   85.71 | 30-37
-ℹ  history.js         | 100.00 |    95.45 |   80.00 | 
-ℹ  html.js            |  72.35 |    71.08 |   86.11 | 141 152 159-179 195-212 228-232 234-246 249-261 263-271
-ℹ  imports.js         |  64.29 |    88.89 |  100.00 | 27-41
-ℹ  map.js             |  98.92 |    93.28 |  100.00 | 72-73 226
-ℹ  mcp.js             |  21.88 |   100.00 |    0.00 | 20-40 43-96
-ℹ  redact.js          | 100.00 |    93.55 |  100.00 | 
-ℹ  report.js          | 100.00 |    87.50 |   95.12 | 
-ℹ  rules-extra.js     | 100.00 |   100.00 |  100.00 | 
-ℹ  scaffold.js        |  28.74 |    66.67 |   14.29 | 3-14 16-36 58-73 75-87
-ℹ  secret-patterns.js | 100.00 |   100.00 |  100.00 | 
-ℹ  suppress.js        |  96.83 |    86.36 |  100.00 | 21-22
-ℹ  verify.js          |  96.65 |    57.97 |  100.00 | 113-115 118-120
-ℹ  write.js           |  92.96 |    77.78 |  100.00 | 23 32-33 42-43
-ℹ ------------------------------------------------------------------------------------------------------------------------------------
-ℹ all files           |  88.35 |    84.42 |   90.55 | 
-ℹ ------------------------------------------------------------------------------------------------------------------------------------
-ℹ end of coverage report
+ℹ duration_ms 170433.5731
