@@ -2,7 +2,7 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.2.3 - 2026-12-04
 
 ### Fixed
 - A link in a rendered Markdown report that contained text such as `&lt;` was unescaped twice.
