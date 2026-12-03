@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
-import { detectSecrets, excerpt } from './redact.js';
+import { detectSecrets, excerpt, looksLikeRealKey } from './redact.js';
 import type { Evidence } from './types.js';
 
 export const DEFAULT_HISTORY_LIMIT = 1000;
@@ -19,7 +19,13 @@ export async function scanHistory(root: string, limit = DEFAULT_HISTORY_LIMIT): 
   const seen = new Set<string>();
   let commit = '';
   let file = '';
+  // A private-key header waits for the following line, which decides whether key material is there.
+  let header: { text: string; add: () => void } | undefined;
   for await (const line of createInterface({ input: git.stdout, crlfDelay: Infinity })) {
+    if (header) {
+      if (looksLikeRealKey([header.text, line.startsWith('+') ? line.slice(1) : ''], 0)) header.add();
+      header = undefined;
+    }
     if (line.startsWith('\u0001')) commit = line.slice(1);
     else if (line.startsWith('+++ ')) file = line.slice(4).replace(/^b\//, '');
     else if (line.startsWith('+') && line.length < 2000 && file && !/(^|\/)(node_modules|vendor)\//.test(file)) {
@@ -29,7 +35,9 @@ export async function scanHistory(root: string, limit = DEFAULT_HISTORY_LIMIT): 
         const key = `${file}\n${hit.kind}\n${text.trim()}`; // in memory only, never written
         if (seen.has(key)) continue;
         seen.add(key);
-        found.push({ path: file, kind: 'observed', excerpt: `${hit.kind} (git history ${commit}): ${excerpt(text, 80)}` });
+        const evidence: Evidence = { path: file, kind: 'observed', excerpt: `${hit.kind} (git history ${commit}): ${excerpt(text, 80)}` };
+        if (hit.kind === 'private-key') header = { text, add: () => found.push(evidence) };
+        else found.push(evidence);
       }
     }
   }

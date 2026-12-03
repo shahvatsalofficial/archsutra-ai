@@ -2,6 +2,15 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+- A glob with many stars (in `.archsutraignore`, `--exclude` or a suppression) could keep a scan busy for minutes.
+- `--history` reported a line that only names a private-key header.
+
+### CI
+- New Security workflow (dependency review, npm audit and signatures, OSV, actionlint, zizmor, secret scan of full history) and Quality workflow (coverage gate, packed-package install, fuzzing). CodeQL also analyses workflows with the security-and-quality queries.
+
 ## 0.2.1 - 2026-12-01
 
 Documentation only. The CLI behavior is the same as 0.2.0.

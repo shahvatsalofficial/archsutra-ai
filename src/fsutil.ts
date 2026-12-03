@@ -51,14 +51,54 @@ export function safeJoin(root: string, rel: string): string {
   return abs;
 }
 
+export interface Glob {
+  test(path: string): boolean;
+}
+
 /**
  * Small gitignore-style glob: `*` and `?` stay inside one segment, `**` crosses segments. A pattern
  * without a slash matches at any depth; a matching directory covers everything under it.
+ * It walks all positions at once instead of building a regular expression: patterns come from the
+ * scanned repository, and many stars made a backtracking expression run for minutes.
  */
-export function globToRegExp(glob: string): RegExp {
+export function compileGlob(glob: string): Glob {
   const g = glob.replace(/\\/g, '/').replace(/^\.?\//, '').replace(/\/$/, '');
-  const body = g.split(/(\*\*\/|\*\*|\*|\?)/).map((t) => (t === '**/' ? '(?:.*/)?' : t === '**' ? '.*' : t === '*' ? '[^/]*' : t === '?' ? '[^/]' : t.replace(/[.+^${}()|[\]\\]/g, '\\$&'))).join('');
-  return new RegExp(`${g.includes('/') ? '^' : '(?:^|/)'}${body}(?:/|$)`);
+  const tokens = g.replace(/\*{3,}/g, '**').split(/(\*\*\/|\*\*|\*|\?)/).flatMap((t) => (t.startsWith('*') || t === '?' ? [t] : [...t]));
+  const anchored = g.includes('/');
+  const end = tokens.length;
+  return {
+    test(path: string): boolean {
+      // A state is a token index; a negative one (-k-1) means "inside the **/ at index k".
+      let states = new Set<number>();
+      const add = (set: Set<number>, k: number): void => {
+        if (set.has(k)) return;
+        set.add(k);
+        if (k >= 0 && (tokens[k] === '*' || tokens[k] === '**' || tokens[k] === '**/')) add(set, k + 1);
+      };
+      add(states, 0);
+      for (let i = 0; i <= path.length; i++) {
+        const c = path[i];
+        if (states.has(end) && (c === undefined || c === '/')) return true;
+        if (c === undefined) break;
+        const next = new Set<number>();
+        for (const k of states) {
+          const at = k < 0 ? -k - 1 : k;
+          const t = tokens[at];
+          if (k < 0 || t === '**/') {
+            add(next, -at - 1);
+            if (c === '/') add(next, at + 1);
+          } else if (t === '**') add(next, k);
+          else if (t === '*') {
+            if (c !== '/') add(next, k);
+          } else if (t === '?' ? c !== '/' : t === c) add(next, k + 1);
+        }
+        if (!anchored && c === '/') add(next, 0);
+        if (!next.size && anchored) return false;
+        states = next;
+      }
+      return false;
+    },
+  };
 }
 
 async function ignoreFile(root: string, name: string): Promise<string[]> {
@@ -107,8 +147,8 @@ export async function walk(root: string, opts: WalkOptions = {}): Promise<Corpus
   let truncated = false;
   const expired = (): boolean => Date.now() - start > limits.timeBudgetMs;
 
-  const exclude = [...(await ignoreFile(absRoot, '.archsutraignore')), ...(opts.exclude ?? [])].map(globToRegExp);
-  const include = (opts.include ?? []).map(globToRegExp);
+  const exclude = [...(await ignoreFile(absRoot, '.archsutraignore')), ...(opts.exclude ?? [])].map(compileGlob);
+  const include = (opts.include ?? []).map(compileGlob);
   const gitignore = new Set((await ignoreFile(absRoot, '.gitignore')).map((l) => l.replace(/^\//, '').replace(/\/$/, '')));
   const fromGit = new Set(opts.respectGitignore ? await gitIgnored(absRoot) : []);
   const buckets = new Map<string, { rel: string; abs: string; ext: string }[]>();

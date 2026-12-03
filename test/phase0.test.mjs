@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { runAudit } from '../dist/audit.js';
-import { walk, globToRegExp } from '../dist/fsutil.js';
+import { walk, compileGlob } from '../dist/fsutil.js';
 import { buildMap } from '../dist/map.js';
 import { detectSecrets, redact } from '../dist/redact.js';
 import { PROVIDER_PATTERNS } from '../dist/secret-patterns.js';
@@ -96,12 +96,19 @@ test('--history finds a key that was committed and then removed', async () => {
   await put(root, 'a.js', `const k = "${key}";\n`);
   git('add', '-A');
   git('commit', '-qm', 'one');
+  const begin = ['-----BEGIN ', 'PRIVATE KEY-----'].join('');
+  await put(root, 'doc.js', `const mention = "${begin}";\n`);
+  await put(root, 'id.pem', `${begin}\n${'QUJDREVG'.repeat(8)}\n`);
+  git('add', '-A');
+  git('commit', '-qm', 'headers');
+  git('rm', '-q', 'doc.js', 'id.pem');
+  git('commit', '-qm', 'gone');
   await put(root, 'a.js', 'const k = process.env.K;\n');
   git('commit', '-qam', 'two');
   assert.equal(rules(await runAudit(root))['AS-SEC-001'], undefined);
   const res = await runAudit(root, undefined, { history: true });
   const hit = res.findings.find((f) => f.rule === 'AS-SEC-001').evidence;
-  assert.equal(hit.length, 1);
+  assert.deepEqual(hit.map((e) => e.path).sort(), ['a.js', 'id.pem'], 'the bare header in doc.js is not a key');
   assert.match(hit[0].excerpt, /git history [0-9a-f]+/);
   assert.ok(!JSON.stringify(res).includes(key));
   assert.equal(cli(['audit', await project('nogit'), '--history']).status, 5);
@@ -196,12 +203,12 @@ test('scorecard states rules and confidence and can be turned off; output valida
 });
 
 test('globs', () => {
-  assert.ok(globToRegExp('*.log').test('a/b/x.log'));
-  assert.ok(globToRegExp('src/**/*.ts').test('src/a.ts'));
-  assert.ok(globToRegExp('src/**/*.ts').test('src/a/b/c.ts'));
-  assert.ok(!globToRegExp('src/*.ts').test('src/a/b.ts'));
-  assert.ok(globToRegExp('gen/').test('gen/x.js'));
-  assert.ok(!globToRegExp('gen').test('regen/x.js'));
+  assert.ok(compileGlob('*.log').test('a/b/x.log'));
+  assert.ok(compileGlob('src/**/*.ts').test('src/a.ts'));
+  assert.ok(compileGlob('src/**/*.ts').test('src/a/b/c.ts'));
+  assert.ok(!compileGlob('src/*.ts').test('src/a/b.ts'));
+  assert.ok(compileGlob('gen/').test('gen/x.js'));
+  assert.ok(!compileGlob('gen').test('regen/x.js'));
 });
 
 test('limits sample every folder; skipped paths are listed; excludes work', async () => {
@@ -243,4 +250,13 @@ test('docs-lint catches a stale pin, an unknown command or option and a missing 
   const found = lint([['README.md', bad]], help, ['AS-SEC-001']);
   for (const want of [/pins archsutra-ai@0\.0\.1/, /unknown command "frobnicate"/, /unknown option --nope/, /lacks AS-SEC-001/, /says 19 rules/]) assert.ok(found.some((p) => want.test(p)), String(want));
   assert.deepEqual(lint([['README.md', 'archsutra audit . --strict']], help, []), []);
+});
+
+test('a hostile glob cannot stall the scan', () => {
+  const start = Date.now();
+  for (const g of [`${'*'.repeat(200)}x`, `${'*a'.repeat(60)}b`, `${'**/'.repeat(60)}z`]) assert.equal(compileGlob(g).test(`${'a/'.repeat(40)}${'a'.repeat(400)}`), false);
+  assert.ok(Date.now() - start < 2000);
+  assert.ok(compileGlob('**/*.ts').test('a.ts'));
+  assert.ok(compileGlob('a/**').test('a/b/c'));
+  assert.ok(!compileGlob('a/?').test('a//'));
 });
