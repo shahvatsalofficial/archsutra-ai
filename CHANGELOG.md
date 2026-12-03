@@ -2,7 +2,9 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.2.2 - 2026-12-03
+
+Two fixes found by the new fuzzing and history checks, and more CI checks.
 
 ### Fixed
 - A glob with many stars (in `.archsutraignore`, `--exclude` or a suppression) could keep a scan busy for minutes.
