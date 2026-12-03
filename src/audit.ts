@@ -4,7 +4,7 @@ import { buildMap, readJson } from './map.js';
 import { applySuppressions, loadSuppressions } from './suppress.js';
 import { fingerprints } from './drift.js';
 import { DEV_TOOLING_PATH, TEST_PATH, commentMask, isDataLike, isMinified, isVendoredPath, looksThirdParty } from './heuristics.js';
-import { detectSecrets, excerpt } from './redact.js';
+import { detectSecrets, excerpt, looksLikeRealKey } from './redact.js';
 import { scanHistory } from './history.js';
 import { CLASSIFICATION, EXTRA_RULES, SQL_BLOCK, SQL_OPENER, type Draft, type LineRule } from './rules-extra.js';
 import type { AuditResult, Corpus, Evidence, Finding, ScoreEntry, Severity, SourceFile } from './types.js';
@@ -15,7 +15,6 @@ const CODE_EXT = new Set([
 ]);
 const DOC_EXT = new Set(['.md', '.txt', '.rst', '.adoc', '.html', '.htm', '.ipynb']);
 const OWASP = 'https://owasp.org/Top10/';
-const BASE64_LINE = /^[A-Za-z0-9+/=]{40,}$/;
 
 function ev(f: SourceFile, line: number, text: string, kind: Evidence['kind'] = 'observed'): Evidence {
   return { path: f.rel, startLine: line, endLine: line, kind, excerpt: excerpt(text) };
@@ -175,11 +174,6 @@ function layerOf(p: string): number {
 }
 
 /** A private-key header only counts when base64 key material follows, not when it is a pattern or doc string. */
-function looksLikeRealKey(lines: string[], i: number): boolean {
-  const next = (lines[i + 1] ?? '').trim();
-  return BASE64_LINE.test(next) || /^Proc-Type:/.test(next) || /PRIVATE KEY-----(?:\\n|\s)*[A-Za-z0-9+/=]{40,}/.test(lines[i]);
-}
-
 export async function runAudit(root: string, corpusIn?: Corpus, opts: AuditOptions = {}): Promise<AuditResult> {
   const corpus = corpusIn ?? (await walk(root));
   const map = await buildMap(root, corpus);

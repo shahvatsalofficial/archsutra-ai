@@ -1,0 +1,83 @@
+name: Quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "11 1 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    name: Tests with a coverage floor
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # Floors sit a few points under the measured values; raise them as coverage grows.
+      - run: node --test --experimental-test-coverage --test-coverage-include="dist/**" --test-coverage-lines=85 --test-coverage-branches=78 --test-coverage-functions=85
+
+  package:
+    name: Install the packed package (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm pack --pack-destination "$RUNNER_TEMP"
+      - name: Use it the way a user would
+        run: |
+          mkdir "$RUNNER_TEMP/user" && cd "$RUNNER_TEMP/user"
+          npm init -y >/dev/null
+          npm install "$RUNNER_TEMP"/archsutra-ai-*.tgz
+          mkdir app && echo 'const a = 1;' > app/a.js && echo '# app' > app/README.md
+          npx --no-install archsutra-ai --version
+          npx --no-install archsutra-ai audit app --fail-on high --strict
+          npx --no-install archsutra-ai baseline create app
+          npx --no-install archsutra-ai audit app --fail-on-new
+          echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' | npx --no-install archsutra-ai mcp --root app | grep -q '"name":"archsutra"'
+
+  fuzz:
+    name: Fuzz the parsers of untrusted text
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # Pull requests use fixed seeds so a result can be reproduced; the nightly run explores new ones.
+      - name: Fuzz
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = schedule ]; then node scripts/fuzz.mjs 40000; else node scripts/fuzz.mjs 5000 1 && node scripts/fuzz.mjs 5000 12345; fi

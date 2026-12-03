@@ -58,3 +58,9 @@ export function excerpt(line: string, max = 160): string {
   const r = redact(line.trim());
   return r.length > max ? `${r.slice(0, max)}...` : r;
 }
+
+/** A `BEGIN ... PRIVATE KEY` header counts only with key material after it; code and docs often just name it. */
+export function looksLikeRealKey(lines: string[], i: number): boolean {
+  const next = (lines[i + 1] ?? '').trim();
+  return /^[A-Za-z0-9+/=]{40,}$/.test(next) || /^Proc-Type:/.test(next) || /PRIVATE KEY-----(?:\\n|\s)*[A-Za-z0-9+/=]{40,}/.test(lines[i]);
+}

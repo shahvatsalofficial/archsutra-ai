@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Finding } from './types.js';
 
-import { globToRegExp } from './fsutil.js';
+import { compileGlob } from './fsutil.js';
 
 export interface Suppression {
   rule?: string;
@@ -61,7 +61,7 @@ export function applySuppressions<T extends Pick<Finding, 'rule' | 'evidence'>>(
   const visible: T[] = [];
   const hidden: (T & { reason: string })[] = [];
   for (const f of findings) {
-    const mine = rules.filter((s) => !s.rule || s.rule === f.rule).map((s) => ({ ...s, glob: s.path ? globToRegExp(s.path.includes('/') ? s.path : `./${s.path}`) : undefined }));
+    const mine = rules.filter((s) => !s.rule || s.rule === f.rule).map((s) => ({ ...s, glob: s.path ? compileGlob(s.path.includes('/') ? s.path : `./${s.path}`) : undefined }));
     const reasonFor = (e: Finding['evidence'][number]): string | undefined =>
       mine.find((s) => (s.fingerprint ? s.fingerprint === e.fingerprint : !s.path || e.path === s.path || e.path.startsWith(`${s.path}/`) || (/[*?]/.test(s.path) && s.glob!.test(e.path))))?.reason;
     const keep = f.evidence.filter((e) => !reasonFor(e));
