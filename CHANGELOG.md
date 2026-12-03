@@ -2,6 +2,14 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+- A link in a rendered Markdown report that contained text such as `&lt;` was unescaped twice.
+
+### CI
+- Cleared the open CodeQL alerts. CodeQL no longer analyses the deliberately vulnerable `fixtures/`.
+
 ## 0.2.2 - 2026-12-03
 
 Two fixes found by the new fuzzing and history checks, and more CI checks.

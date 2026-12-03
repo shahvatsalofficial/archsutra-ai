@@ -1,7 +1,7 @@
 // Generates the SVG figures used in the docs and README from the real proof data. No dependencies.
 //   node scripts/build-charts.mjs   ->  docs/assets/charts/*.svg
 // Every number comes from a committed file in docs/proof or examples/, so charts cannot drift from the evidence.
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -57,7 +57,7 @@ THEME = t;
       ['Precision', s.overall.precision, s.overall.ci95, 'var(--a)', -38],
       ['Actionable', s.actionable.rate, s.actionable.ci95, 'var(--b)', 12],
     ];
-    for (const [name, v, ci, col, dx] of bars) {
+    for (const [, v, ci, col, dx] of bars) {
       const x = cx + dx - (dx < 0 ? 0 : 0);
       g += `<rect x="${x}" y="${y(v)}" width="30" height="${ph * v}" rx="4" fill="${col}"/>`;
       g += `<line x1="${x + 15}" x2="${x + 15}" y1="${y(ci[0])}" y2="${y(ci[1])}" stroke="var(--ink)" stroke-width="1.6"/><line x1="${x + 9}" x2="${x + 21}" y1="${y(ci[0])}" y2="${y(ci[0])}" stroke="var(--ink)" stroke-width="1.6"/><line x1="${x + 9}" x2="${x + 21}" y1="${y(ci[1])}" y2="${y(ci[1])}" stroke="var(--ink)" stroke-width="1.6"/>`;

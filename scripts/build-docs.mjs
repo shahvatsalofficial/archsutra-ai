@@ -10,7 +10,6 @@ const DOCS = path.join(ROOT, 'docs');
 const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 const SITE = 'https://shahvatsalofficial.github.io/archsutra-ai';
 const REPO = 'https://github.com/shahvatsalofficial/archsutra-ai';
-const MERMAID = 'https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.esm.min.mjs';
 
 const GROUPS = [
   { title: 'Start here', pages: ['guides/getting-started.md', 'guides/real-world-scenarios.md', 'guides/how-it-works.md', 'guides/reading-a-report.md', 'guides/ci-recipes.md', 'guides/mcp-server.md', 'guides/cheat-sheet.md', 'guides/evidence-at-a-glance.md'] },
@@ -20,7 +19,16 @@ const GROUPS = [
 const ALL = GROUPS.flatMap((g) => g.pages);
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const slug = (s) => s.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '').replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-');
+/** Remove every match, including ones that only appear after an earlier removal. */
+const strip = (s, re) => {
+  let out = s;
+  for (let prev = ''; prev !== out;) {
+    prev = out;
+    out = out.replace(re, '');
+  }
+  return out;
+};
+const slug = (s) => strip(s.toLowerCase(), /<[^>]+>/g).replace(/&[a-z]+;/g, '').replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-');
 const outRel = (src) => src.replace(/(^|\/)README\.md$/, '$1index.html').replace(/\.md$/, '.html');
 const relTo = (fromOut, toOut) => {
   const r = path.posix.relative(path.posix.dirname(fromOut), toOut);
@@ -100,10 +108,10 @@ function renderList(items, srcRel, curOut) {
 
 function md(source, srcRel, curOut) {
   let summary = '';
-  const text = source.replace(/<!--\s*summary:\s*([\s\S]*?)-->/, (_m, s) => {
+  const text = strip(source.replace(/<!--\s*summary:\s*([\s\S]*?)-->/, (_m, s) => {
     summary = s.trim();
     return '';
-  }).replace(/<!--[\s\S]*?-->/g, '');
+  }), /<!--[\s\S]*?-->/g);
   const lines = text.split(/\r?\n/);
   const html = [];
   const headings = [];

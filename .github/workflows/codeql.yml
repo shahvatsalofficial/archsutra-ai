@@ -28,6 +28,10 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           queries: security-and-quality
+          # fixtures/ is deliberately vulnerable: it is the input our own rules are tested against.
+          config: |
+            paths-ignore:
+              - fixtures
       - uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
         with:
           category: /language:${{ matrix.language }}

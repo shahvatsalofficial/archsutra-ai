@@ -14,6 +14,7 @@ import { detectSecrets, redact } from '../dist/redact.js';
 import { PROVIDER_PATTERNS } from '../dist/secret-patterns.js';
 import { renderSarif, findingsJson, renderAuditReport } from '../dist/report.js';
 import { validateFindings } from '../dist/verify.js';
+import { renderMarkdownHtml } from '../dist/html.js';
 
 const CLI = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'cli.js');
 const cli = (args, cwd) => spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: 'utf8' });
@@ -200,6 +201,11 @@ test('scorecard states rules and confidence and can be turned off; output valida
   assert.equal(sarif.taxonomies[0].taxa[0].id, '95');
   assert.equal(sarif.results[0].locations[0].physicalLocation.artifactLocation.uriBaseId, '%SRCROOT%');
   await done(root);
+});
+
+test('report links are not unescaped twice', () => {
+  const html = renderMarkdownHtml('[x](https://e.test/?a=&lt;b&c=1)', 't');
+  assert.match(html, /href="https:\/\/e\.test\/\?a=&amp;lt;b&amp;c=1"/);
 });
 
 test('globs', () => {

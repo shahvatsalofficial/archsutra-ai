@@ -160,7 +160,7 @@ function inlineMd(raw: string): string {
   let s = esc(slotted);
   s = s.replace(/!\[([^\]]*)\]\([^)\s]+\)/g, '$1');
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, t, u) => {
-    const href = u.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+    const href = u.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
     if (!safeHref(href)) return t;
     const ext = /^https?:/i.test(href);
     return `<a href="${esc(href)}"${ext ? ' rel="noopener noreferrer"' : ''}>${t}</a>`;
