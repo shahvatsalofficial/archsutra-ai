@@ -9,8 +9,8 @@
   --subtle: #64748b;
   --line: #e2e8f0;
   --line-strong: #cbd5e1;
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
+  --accent: #4338ca;
+  --accent-hover: #3730a3;
   --accent-ink: #ffffff;
   --accent-soft: #eef2ff;
   --ok: #15803d;
@@ -70,7 +70,10 @@ h1, h2, h3, h4 { line-height: 1.2; letter-spacing: -.02em; }
 .topbar { position: sticky; top: 0; z-index: 100; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: saturate(180%) blur(14px); -webkit-backdrop-filter: saturate(180%) blur(14px); border-bottom: 1px solid var(--line); }
 .topbar-inner { display: flex; align-items: center; gap: 14px; max-width: 1240px; height: var(--header-h); margin: 0 auto; padding: 0 20px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; letter-spacing: -.01em; color: var(--text); text-decoration: none; }
-.brand svg { width: 30px; height: 30px; color: var(--accent); }
+.brand .mark { width: 30px; height: 30px; }
+.brand .theme-dark { display: none; }
+:root[data-theme="dark"] .brand .theme-light { display: none; }
+:root[data-theme="dark"] .brand .theme-dark { display: block; }
 .brand b { color: var(--accent); }
 .top-links { display: flex; gap: 2px; margin-left: 18px; }
 .top-links a { color: var(--muted); text-decoration: none; padding: 8px 12px; border-radius: 8px; font-size: .95rem; font-weight: 500; }

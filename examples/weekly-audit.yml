@@ -1,0 +1,36 @@
+name: Weekly audit
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/archsutra-reusable.yml
+    with:
+      fail-on: high
+      version: "0.2.4"
+  track:
+    needs: audit
+    if: always() && needs.audit.result == 'failure'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update one tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          count=$(gh issue list --repo "$GITHUB_REPOSITORY" --search "ArchSutra weekly audit in:title" --state open --json number --jq "length")
+          if [ "$count" = "0" ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "ArchSutra weekly audit failed" --body "The weekly ArchSutra audit failed. Open the Actions run for this workflow."
+          else
+            number=$(gh issue list --repo "$GITHUB_REPOSITORY" --search "ArchSutra weekly audit in:title" --state open --json number --jq ".[0].number")
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "The weekly ArchSutra audit failed again. Open the latest Actions run."
+          fi

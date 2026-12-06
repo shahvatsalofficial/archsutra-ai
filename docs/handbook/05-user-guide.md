@@ -121,13 +121,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npx --yes archsutra-ai@0.2.3 audit . --fail-on high
-      - run: npx --yes archsutra-ai@0.2.3 export . --output arch-report
+      - run: npx --yes archsutra-ai@0.2.4 audit . --fail-on high
+      - run: npx --yes archsutra-ai@0.2.4 export . --output arch-report
       - uses: github/codeql-action/upload-sarif@v3
         with: { sarif_file: arch-report/findings.sarif }
 ```
 
-The snippet above is an illustration. Workflows in this repository pin each Action to a commit SHA. Pin production pipelines to `archsutra-ai@0.2.3` (both command names, including Windows). The git tag `v0.1.2` is the attested GitHub release and its bin is only `archsutra`. Do not pin `v0.1.1`. There is no `v0.1.3` git tag. Release tarballs for tagged versions carry checksums and a GitHub attestation: see [Supply chain and release](15-supply-chain-and-release.md). npm `0.1.3` does not.
+The snippet above is an illustration. Workflows in this repository pin each Action to a commit SHA. Pin production pipelines to `archsutra-ai@0.2.4` (both command names, including Windows). The git tag `v0.1.2` is the attested GitHub release and its bin is only `archsutra`. Do not pin `v0.1.1`. There is no `v0.1.3` git tag. Release tarballs for tagged versions carry checksums and a GitHub attestation: see [Supply chain and release](15-supply-chain-and-release.md). npm `0.1.3` does not.
 
 ## 8. Reading a finding
 

@@ -35,7 +35,7 @@ The assistant's own model does the semantic reasoning. The CLI does the repeatab
 
 ## Status
 
-Version 0.2.3. It is implemented in TypeScript with zero runtime dependencies and has an automated test suite. CI runs on Ubuntu and Windows. macOS is not in CI. Evidence is in [Testing and proof](08-testing-and-proof.md).
+Version 0.2.4. It is implemented in TypeScript with zero runtime dependencies and has an automated test suite. CI runs on Ubuntu and Windows. macOS is not in CI. Evidence is in [Testing and proof](08-testing-and-proof.md).
 
 ## Cost and licensing
 
