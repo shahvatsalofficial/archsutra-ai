@@ -14,7 +14,7 @@ const REPO = 'https://github.com/shahvatsalofficial/archsutra-ai';
 const GROUPS = [
   { title: 'Start here', pages: ['guides/getting-started.md', 'guides/real-world-scenarios.md', 'guides/how-it-works.md', 'guides/reading-a-report.md', 'guides/ci-recipes.md', 'guides/mcp-server.md', 'guides/cheat-sheet.md', 'guides/evidence-at-a-glance.md'] },
   { title: 'Handbook', pages: ['handbook/README.md', 'handbook/01-executive-summary.md', 'handbook/02-functional-specification.md', 'handbook/03-technical-specification.md', 'handbook/04-architecture.md', 'handbook/05-user-guide.md', 'handbook/06-cli-reference.md', 'handbook/07-security-privacy-legal.md', 'handbook/08-testing-and-proof.md', 'handbook/09-compatibility-and-roadmap.md', 'handbook/10-contributor-guide.md', 'handbook/11-glossary-and-faq.md', 'handbook/12-rule-catalog.md', 'handbook/13-trust-and-assurance.md', 'handbook/14-real-world-evaluation.md', 'handbook/15-supply-chain-and-release.md', 'handbook/16-performance-and-quality-metrics.md'] },
-  { title: 'Reference', pages: ['architecture/overview.md', 'architecture/threat-model.md', 'compatibility/matrix.md', 'rfc/0001-archsutra-v0.1.md', 'decisions/ADR-0001-deterministic-cli-plus-ide-skills.md', 'compatibility/smoke-tests/README.md', 'community/good-first-issues.md', 'legal/trademark-and-name-clearance.md', 'legal/legal-review-brief.md', 'proof/accessibility.md'] },
+  { title: 'Reference', pages: ['architecture/overview.md', 'architecture/threat-model.md', 'compatibility/matrix.md', 'rfc/0001-archsutra-v0.1.md', 'decisions/ADR-0001-deterministic-cli-plus-ide-skills.md', 'compatibility/smoke-tests/README.md', 'community/good-first-issues.md', 'brand/overview.md', 'legal/trademark-and-name-clearance.md', 'legal/legal-review-brief.md', 'proof/accessibility.md'] },
 ];
 const ALL = GROUPS.flatMap((g) => g.pages);
 
@@ -201,7 +201,7 @@ const ICONS = {
   code: '<path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>',
 };
 const icon = (n, cls = 'icon') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
-const LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor" opacity=".14"/><path d="M6 24 16 7l10 17M10.5 18h11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const mark = (p) => `<img class="mark theme-light" src="${p}brand/svg/logo-mark.svg" alt="" width="30" height="30"><img class="mark theme-dark" src="${p}brand/svg/logo-mark-on-dark.svg" alt="" width="30" height="30">`;
 
 function navHtml(p, current) {
   return GROUPS.map((g) => `<div class="nav-group"><p class="nav-title">${g.title}</p><ul>${g.pages.map((pg) => {
@@ -216,7 +216,7 @@ function shell({ title, description, out, body, toc = [], current = '', landing 
   const canonical = `${SITE}/${out === 'index.html' ? '' : out.replace(/index\.html$/, '')}`;
   const nav = navHtml(p, current);
   const section = out.startsWith('guides/') ? 'guides' : out.startsWith('handbook/') ? 'handbook' : '';
-  const links = [['Get started', 'guides/getting-started.html', out === 'guides/getting-started.html'], ['Scenarios', 'guides/real-world-scenarios.html', out === 'guides/real-world-scenarios.html'], ['Handbook', 'handbook/index.html', section === 'handbook'], ['Proof', 'guides/evidence-at-a-glance.html', out === 'guides/evidence-at-a-glance.html']];
+  const links = [['Get started', 'guides/getting-started.html', out === 'guides/getting-started.html'], ['Scenarios', 'guides/real-world-scenarios.html', out === 'guides/real-world-scenarios.html'], ['Handbook', 'handbook/index.html', section === 'handbook'], ['Brand', 'brand/overview.html', out === 'brand/overview.html'], ['Proof', 'guides/evidence-at-a-glance.html', out === 'guides/evidence-at-a-glance.html']];
   const topLinks = links.map(([t, h, on]) => `<a href="${p}${h}"${on ? ' aria-current="true"' : ''}>${t}</a>`).join('');
   const tocHtml = toc.length ? `<nav class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul>${toc.map((t) => `<li class="l${t.level}"><a href="#${t.id}">${esc(t.text)}</a></li>`).join('')}</ul></nav>` : '';
   return `<!doctype html>
@@ -234,11 +234,16 @@ function shell({ title, description, out, body, toc = [], current = '', landing 
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${canonical}">
 <meta property="og:site_name" content="ArchSutra AI">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="${SITE}/brand/png/social-card-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${SITE}/brand/png/social-card-1200x630.png">
 <meta name="author" content="Vatsal Shah">
-<link rel="icon" href="${p}assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="${p}brand/svg/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="${p}brand/ico/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="${p}brand/png/apple-touch-icon-180.png">
+<link rel="manifest" href="${p}manifest.webmanifest">
 <link rel="stylesheet" href="${p}assets/site.css">
 <script>try{if(localStorage.getItem('as-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 ${jsonld}
@@ -247,7 +252,7 @@ ${jsonld}
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="${p}index.html" aria-label="ArchSutra AI home">${LOGO}<span>ArchSutra <b>AI</b></span></a>
+    <a class="brand" href="${p}index.html" aria-label="ArchSutra AI home">${mark(p)}<span>ArchSutra <b>AI</b></span></a>
     <nav class="top-links" aria-label="Primary">${topLinks}</nav>
     <span class="spacer"></span>
     <div class="search" role="search"><label class="sr-only" for="q">Search the documentation</label><input id="q" type="search" placeholder="Search docs  ( / )" autocomplete="off" aria-controls="results" aria-expanded="false"><ul id="results" class="results" role="listbox" hidden></ul></div>
@@ -259,7 +264,7 @@ ${jsonld}
 <div id="drawer" class="drawer" aria-hidden="true">
   <div class="drawer-scrim" data-close></div>
   <div class="drawer-panel" role="dialog" aria-label="Menu">
-    <div class="drawer-head"><a class="brand" href="${p}index.html">${LOGO}<span>ArchSutra <b>AI</b></span></a><button class="icon-btn" type="button" data-close aria-label="Close menu">${icon('close')}</button></div>
+    <div class="drawer-head"><a class="brand" href="${p}index.html">${mark(p)}<span>ArchSutra <b>AI</b></span></a><button class="icon-btn" type="button" data-close aria-label="Close menu">${icon('close')}</button></div>
     <div class="primary-links"><a href="${p}index.html">Home</a>${links.map(([t, h]) => `<a href="${p}${h}">${t}</a>`).join('')}<a href="${REPO}" rel="noopener">GitHub</a></div>
     ${nav}
   </div>
@@ -272,7 +277,7 @@ ${landing ? `<main id="main">${body}</main>` : `<div class="layout">
 <footer class="footer">
   <div class="footer-inner">
     <div class="footer-grid">
-      <div class="about-col"><a class="brand" href="${p}index.html">${LOGO}<span>ArchSutra <b>AI</b></span></a><p class="about">Design. Audit. Evolve. An open-source, evidence-first software architecture agent. Created by <a href="https://shahvatsal.com" rel="noopener">Vatsal Shah</a>. Apache-2.0.</p></div>
+      <div class="about-col"><a class="brand" href="${p}index.html">${mark(p)}<span>ArchSutra <b>AI</b></span></a><p class="about">Design. Audit. Evolve. An open-source, evidence-first software architecture agent. Created by <a href="https://shahvatsal.com" rel="noopener">Vatsal Shah</a>. Apache-2.0.</p></div>
       <div><h4>Learn</h4><ul><li><a href="${p}guides/getting-started.html">Get started</a></li><li><a href="${p}guides/real-world-scenarios.html">Real-world scenarios</a></li><li><a href="${p}guides/how-it-works.html">How it works</a></li><li><a href="${p}guides/cheat-sheet.html">Cheat sheet</a></li></ul></div>
       <div><h4>Trust</h4><ul><li><a href="${p}guides/evidence-at-a-glance.html">Evidence at a glance</a></li><li><a href="${p}handbook/13-trust-and-assurance.html">Honesty register</a></li><li><a href="${p}handbook/07-security-privacy-legal.html">Security and legal</a></li><li><a href="${p}handbook/15-supply-chain-and-release.html">Supply chain</a></li></ul></div>
       <div><h4>Project</h4><ul><li><a href="${REPO}" rel="noopener">GitHub</a></li><li><a href="https://www.npmjs.com/package/archsutra-ai" rel="noopener">npm</a></li><li><a href="${p}handbook/10-contributor-guide.html">Contribute</a></li><li><a href="${REPO}/blob/main/CHANGELOG.md" rel="noopener">Changelog</a></li></ul></div>

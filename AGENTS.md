@@ -7,3 +7,17 @@
 - Rules: keep the CLI deterministic and offline. No network calls, no model calls, no telemetry. Redact secrets before any output.
 - Never claim a feature works unless a test covers it. Never claim compliance or certification.
 - Add or change an audit rule: edit `src/audit.ts`, add a seeded case plus a false-positive test in `test/archsutra.test.mjs`.
+
+## One release
+
+Claude Code, Cursor, and Antigravity follow this file. Local session notes live in `steering/` on this machine. That folder is git-excluded. Do not commit it. Do not copy it to ClickUp.
+
+After a change, in the same session:
+
+1. Update `CHANGELOG.md`. If a fact in `README.md`, `llms.txt`, or `docs/` changed, change the source and run `npm run docs`.
+2. `npm test` and `node scripts/docs-lint.mjs` must pass before a pull request.
+3. One pull request, one version bump, one tag. Do not open a second release for the same work.
+4. Merge only when every required check is green. `main` already requires those checks. Do not turn on a required approving review: one maintainer would be locked out.
+5. Tag `vX.Y.Z` on the merge commit. The release workflow publishes npm when `NPM_PUBLISH` is `true`. Do not publish an existing version again.
+
+Do not mark a ClickUp task merged unless the acceptance criteria are true in this repository and a test or a committed file proves it.

@@ -79,7 +79,23 @@ See the [contributor guide](10-contributor-guide.md).
 [Testing and proof](08-testing-and-proof.md) and `docs/proof/`.
 
 **Is it on npm?**
-Yes. The package name is `archsutra-ai`; the latest version is 0.2.3. Use `npx --yes archsutra-ai@0.2.3`. The name `archsutra` without `-ai` was still unclaimed on 2026-11-06.
+Yes. The package name is `archsutra-ai`; the latest version is 0.2.4. Use `npx --yes archsutra-ai@0.2.4`. The name `archsutra` without `-ai` was still unclaimed on 2026-11-06.
+
+**Where is the logo?**
+In [Brand](../brand/overview.md). Light pages use the colour logo. Dark pages use the on-dark logo. Do not recolour it.
+
+**How do I run it every week?**
+Call the reusable workflow. Five lines:
+
+```yaml
+jobs:
+  audit:
+    uses: shahvatsalofficial/archsutra-ai/.github/workflows/archsutra-reusable.yml@v0.2.4
+    with:
+      fail-on: high
+```
+
+The Monday example is [examples/weekly-audit.yml](../../examples/weekly-audit.yml). The CLI itself does not call the network. The workflow downloads the npm package, which is the opt-in.
 
 **Who made it?**
 Created by Vatsal Shah, with Claude assisting in implementation. Contributors are credited in git history.

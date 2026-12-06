@@ -2,6 +2,16 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
+## 0.2.4 - 2026-12-07
+
+### Added
+- Approved logo and brand kit from the owner's Drive folder, committed under `docs/brand/`. README, the docs site header, favicon, web manifest, and social card use those files. The brand page is [Brand](docs/brand/overview.md).
+- Reusable workflow `.github/workflows/archsutra-reusable.yml`. A Monday workflow opens or updates one issue when the audit fails. Copy [examples/weekly-audit.yml](examples/weekly-audit.yml).
+
+### Changed
+- Docs site accent is Arch Indigo `#4338CA` on light and Lilac `#A5B4FC` on dark, from the brand kit.
+- Install examples pin `archsutra-ai@0.2.4`.
+
 ## 0.2.3 - 2026-12-04
 
 ### Fixed
