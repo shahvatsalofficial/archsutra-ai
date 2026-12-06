@@ -1,0 +1,8 @@
+rules:
+  self-repository:
+    ignore:
+      # GitHub's $/ form is what zizmor wants. actionlint 1.7.12 (the released
+      # linter this repo pins) reports that form as a missing ref. rhysd/actionlint#732
+      # is not in a release. The weekly caller stays on the workspace-relative
+      # path, which GitHub runs, until a released actionlint accepts $/.
+      - weekly-audit.yml
