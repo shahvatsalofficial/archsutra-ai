@@ -12,6 +12,7 @@ jobs:
   audit:
     permissions:
       contents: read
+    # ./ not $/: actionlint 1.7.12 rejects the self-repository form. zizmor.yml ignores that one finding.
     uses: ./.github/workflows/archsutra-reusable.yml
     with:
       fail-on: high
