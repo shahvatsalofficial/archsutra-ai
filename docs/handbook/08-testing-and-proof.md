@@ -38,11 +38,11 @@ The symlink test returns early (passes without asserting) on systems where creat
 
 ## 3. Coverage
 
-`node --test --experimental-test-coverage` over `dist/`: **92.4% lines, 80.7% branches, 91.1% functions** ([report](../proof/coverage.txt)). Details and weak spots: [Performance and quality metrics](16-performance-and-quality-metrics.md).
+`node --test --experimental-test-coverage --test-coverage-include=dist/**` on 2026-12-08: **88.46% lines, 84.45% branches, 90.55% functions** over all of `dist/` ([report](../proof/coverage.txt)). Details and weak spots: [Performance and quality metrics](16-performance-and-quality-metrics.md).
 
 ## 4. Continuous integration
 
-Workflow: [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml). Matrix: Ubuntu and Windows x Node 20, 22, 24, plus Ubuntu on the newest Node = 7 test jobs; each runs `npm ci`, typecheck, tests, `verify`, a self-audit with `--fail-on high`, and a check that production dependencies are empty. Extra jobs: coverage report, DCO sign-off check on pull requests. Other workflows: CodeQL, OpenSSF Scorecard, docs-site deploy, tagged release, manual tool comparison.
+Workflow: [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml). Matrix: Ubuntu and Windows x Node 20, 22, 24, plus Ubuntu on the newest Node = 7 test jobs; each runs `npm ci`, typecheck, tests, `verify`, a self-audit with `--fail-on high`, and a check that production dependencies are empty. Quality workflow: coverage floor, Biome `noExplicitAny` on `src/`, a second `tsc` that must match the first byte for byte, packed install, and the parser fuzzer. DCO sign-off runs on pull requests. Other workflows: CodeQL, OpenSSF Scorecard, docs-site deploy, tagged release, manual tool comparison.
 
 History worth knowing: the first CI run **failed on Node 20** (a test glob unsupported there); the fix was committed and the matrix passed 6 of 6 on the v0.1.0 commit. Later macOS jobs never received a runner (no steps ran) and GitHub cancelled them. Those jobs are no longer in CI. CI is Ubuntu and Windows only. Check: https://github.com/shahvatsalofficial/archsutra-ai/actions
 

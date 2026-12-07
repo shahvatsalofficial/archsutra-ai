@@ -8,6 +8,9 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 - Biome checks `src/` for `noExplicitAny` in the quality workflow (`npm run lint`).
 - `npm run repeat-build` compiles twice and requires the `dist/` bytes to match. Two local runs of `tsc` on 2026-12-08 produced the same hash.
 
+### Changed
+- Coverage quoted in the README and handbook is the full `dist/` run from 2026-12-08: 88.46% lines, 84.45% branches, 90.55% functions. The old 92.38% figure counted 10 files. The handbook facts table now says 30 rules and 57 tests.
+
 ## 0.3.0 - 2026-12-07
 
 ### Added
