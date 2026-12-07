@@ -65,9 +65,12 @@
     "eval": "node scripts/eval.mjs",
     "bench": "npm run build && node scripts/bench.mjs",
     "docs": "node scripts/build-charts.mjs && node scripts/build-docs.mjs",
-    "charts": "node scripts/build-charts.mjs"
+    "charts": "node scripts/build-charts.mjs",
+    "lint": "biome check src",
+    "repeat-build": "node scripts/repeat-build.mjs"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
     "@types/node": "^26.6.6",
     "fast-check": "^4.5.3",
     "typescript": "^7.0.2"

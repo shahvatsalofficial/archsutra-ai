@@ -27,6 +27,8 @@ jobs:
       - run: npm run build
       # Floors sit a few points under the measured values; raise them as coverage grows.
       - run: node --test --experimental-test-coverage --test-coverage-include="dist/**" --test-coverage-lines=85 --test-coverage-branches=78 --test-coverage-functions=85
+      - run: npm run lint
+      - run: npm run repeat-build
 
   package:
     name: Install the packed package (${{ matrix.os }})
