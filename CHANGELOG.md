@@ -7,7 +7,7 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 ### Added
 - `fast-check` property test. OpenSSF Scorecard counts that library as fuzzing. `scripts/fuzz.mjs` still runs in CI.
 - The release workflow writes `archsutra-ai.intoto.jsonl` from the signed GitHub attestation and uploads it. Scorecard looks for that filename.
-- The manual comparison workflow installs Semgrep from `.github/semgrep-requirements.txt` with hashes.
+- Semgrep in the comparison workflow stays at `semgrep==1.183.0`. A hash-pinned requirements file was not committed: it pulls `mcp` 1.29.0, and dependency review fails that package for GHSA-qx49-fqc8-xw99.
 
 ### Changed
 - Install examples pin `archsutra-ai@0.3.0`.
