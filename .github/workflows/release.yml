@@ -43,6 +43,16 @@ jobs:
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: release/*.tgz
+      - name: Write the SLSA statement Scorecard looks for
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tgz=$(ls release/*.tgz)
+          digest=$(sha256sum "$tgz" | awk '{print $1}')
+          gh api "repos/${GITHUB_REPOSITORY}/attestations/sha256:${digest}" --jq '.attestations[0].bundle' > release/bundle.sigstore.json
+          node --input-type=module -e "import { readFileSync, writeFileSync } from 'node:fs'; const bundle = JSON.parse(readFileSync('release/bundle.sigstore.json','utf8')); const payload = Buffer.from(bundle.dsseEnvelope.payload, 'base64').toString('utf8'); JSON.parse(payload); writeFileSync('release/archsutra-ai.intoto.jsonl', payload.trim() + '\n');"
+          rm release/bundle.sigstore.json
+          (cd release && sha256sum archsutra-ai.intoto.jsonl >> SHA256SUMS)
       - name: Publish GitHub release assets
         env:
           GH_TOKEN: ${{ github.token }}

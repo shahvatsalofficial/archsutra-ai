@@ -52,8 +52,9 @@ jobs:
       - name: Use it the way a user would
         run: |
           mkdir "$RUNNER_TEMP/user" && cd "$RUNNER_TEMP/user"
-          npm init -y >/dev/null
-          npm install "$RUNNER_TEMP"/archsutra-ai-*.tgz
+          cp "$RUNNER_TEMP"/archsutra-ai-*.tgz ./pkg.tgz
+          node --input-type=module -e "import { createHash } from 'node:crypto'; import { readFileSync, writeFileSync } from 'node:fs'; const buf = readFileSync('pkg.tgz'); const integrity = 'sha512-' + createHash('sha512').update(buf).digest('base64'); writeFileSync('package.json', JSON.stringify({ name: 'user', version: '1.0.0', private: true, dependencies: { 'archsutra-ai': 'file:pkg.tgz' } })); const lock = { name: 'user', version: '1.0.0', lockfileVersion: 3, requires: true, packages: { '': { name: 'user', version: '1.0.0', dependencies: { 'archsutra-ai': 'file:pkg.tgz' } }, 'node_modules/archsutra-ai': { version: '0.3.0', resolved: 'file:pkg.tgz', integrity, license: 'Apache-2.0', bin: { archsutra: 'dist/cli.js', 'archsutra-ai': 'dist/cli.js' } } } }; writeFileSync('package-lock.json', JSON.stringify(lock));"
+          npm ci
           mkdir app && echo 'const a = 1;' > app/a.js && echo '# app' > app/README.md
           npx --no-install archsutra-ai --version
           npx --no-install archsutra-ai audit app --fail-on high --strict

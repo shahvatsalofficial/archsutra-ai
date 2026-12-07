@@ -26,7 +26,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Install Semgrep (pinned)
+      - name: Install Semgrep (version-pinned)
+        # A hash-pinned requirements file pulls mcp 1.29.0, which dependency review
+        # rejects for GHSA-qx49-fqc8-xw99 (high). The install stays on this version
+        # until Semgrep depends on an mcp release without that advisory.
         run: python3 -m pip install --user "semgrep==1.183.0"
       - name: Run both tools and compare
         env:

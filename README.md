@@ -16,7 +16,7 @@
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 ![Node](https://img.shields.io/badge/node-%E2%89%A520-339933)
 ![Runtime dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)
-![Tests](https://img.shields.io/badge/tests-56%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-57%20passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-92%25%20lines-brightgreen)
 
 [**Documentation site**](https://shahvatsalofficial.github.io/archsutra-ai/) &middot; [**Get started in 5 minutes**](docs/guides/getting-started.md) &middot; [Real-world scenarios](docs/guides/real-world-scenarios.md) &middot; [Cheat sheet](docs/guides/cheat-sheet.md) &middot; [Handbook](docs/handbook/README.md) &middot; [Trust register](docs/handbook/13-trust-and-assurance.md)
@@ -43,7 +43,7 @@ Created by **[Vatsal Shah](https://shahvatsal.com)**. Licensed under Apache-2.0.
 $ npx archsutra-ai audit . --output arch-report
 
 Files scanned: 7   Stack: TypeScript, Node.js
-Findings: 12  (critical 0, high 3, medium 7, low 2)
+Findings: 11  (critical 0, high 3, medium 7, low 1)
 
 HIGH    SQL built by string interpolation        src/services/user.ts:2   [observed]
 HIGH    Dynamic code or shell execution          src/services/user.ts:3   [observed]
@@ -87,18 +87,18 @@ Requires Node.js 20+.
 
 ```bash
 # Windows and npm: this version installs a command named archsutra-ai.
-npx --yes archsutra-ai@0.2.4 audit . --output docs/architecture
+npx --yes archsutra-ai@0.3.0 audit . --output docs/architecture
 # open docs/architecture/index.html
 
 # or from git (default branch has the same bin; the v0.1.2 tag does not):
 npx github:shahvatsalofficial/archsutra-ai audit . --output docs/architecture
 
 # install the skills into your project for your AI IDE (preview first)
-npx --yes archsutra-ai@0.2.4 install --host claude --target . --dry-run
-npx --yes archsutra-ai@0.2.4 install --host claude --target .
+npx --yes archsutra-ai@0.3.0 install --host claude --target . --dry-run
+npx --yes archsutra-ai@0.3.0 install --host claude --target .
 ```
 
-For anything beyond a first try, **pin a version** so the code cannot change under you. On npm, including Windows: `npx --yes archsutra-ai@0.2.4 audit . --output docs/architecture`. A full commit SHA is the tightest pin: `npx github:shahvatsalofficial/archsutra-ai#<40-char sha> audit .`.
+For anything beyond a first try, **pin a version** so the code cannot change under you. On npm, including Windows: `npx --yes archsutra-ai@0.3.0 audit . --output docs/architecture`. A full commit SHA is the tightest pin: `npx github:shahvatsalofficial/archsutra-ai#<40-char sha> audit .`.
 
 Without `--output`, `audit` and `map` print one format to the terminal (`--format md` or `--format html`) and write nothing. With `--output`, every report is written as both a Markdown file and an HTML page.
 
@@ -158,14 +158,14 @@ We published the 50% baseline, fixed the false positives it exposed (each has a 
 
 ### Not yet proven (we say so)
 
-Live behavior inside each AI IDE (layouts match vendor docs; [smoke-test protocol](docs/compatibility/smoke-tests/README.md) is open for results), an independent security review, a head-to-head comparison with other scanners (workflow ready, not yet run), trademark clearance for the name, and a lawyer's review of these documents. OpenSSF Scorecard scored this repository **5.7 / 10** on 2026-11-06 (Scorecard v5.6.0, commit `06c87c4`). That score is real and low: branch protection, code review, signed-releases (as Scorecard counts them), fuzzing, and the Best Practices badge are 0. Quote the score with those zeros, not as a pass.
+Live behavior inside each AI IDE (layouts match vendor docs; [smoke-test protocol](docs/compatibility/smoke-tests/README.md) is open for results), an independent security review, a head-to-head comparison with other scanners (workflow ready, not yet run), trademark clearance for the name, and a lawyer's review of these documents. OpenSSF Scorecard scored this repository **6.3 / 10** on 2026-12-07 (Scorecard v5.7.0, commit `3bc7429`). The earlier public score was **5.7 / 10** on 2026-11-06. Quote 6.3 with its zeros: Maintained, Contributors, and Code-Review are 0. It is not a 10.
 
 ## Sample output
 
 Abridged real output from the [`brownfield-monolith` fixture](fixtures/brownfield-monolith) ([full report](examples/brownfield-monolith/sample-output/audit-report.md)):
 
 ```text
-Findings: 12 (critical 0, high 3, medium 7, low 2)
+Findings: 11 (critical 0, high 3, medium 7, low 1)
 
 AS-SEC-004  high    Dynamic code or shell execution            src/services/user.ts:3
 AS-SEC-005  high    SQL built by string interpolation          src/services/user.ts:2
@@ -271,7 +271,7 @@ Also new: `--history` (secrets in git history), `--include`, `--exclude`, `.arch
 ## Use it in CI
 
 ```yaml
-- run: npx --yes archsutra-ai@0.2.4 audit . --fail-on high
+- run: npx --yes archsutra-ai@0.3.0 audit . --fail-on high
 ```
 
 One job, called from your own workflow. The audit stays offline. npm is contacted only because the workflow downloads the package.
@@ -279,10 +279,10 @@ One job, called from your own workflow. The audit stays offline. npm is contacte
 ```yaml
 jobs:
   audit:
-    uses: shahvatsalofficial/archsutra-ai/.github/workflows/archsutra-reusable.yml@v0.2.4
+    uses: shahvatsalofficial/archsutra-ai/.github/workflows/archsutra-reusable.yml@v0.3.0
     with:
       fail-on: high
-      version: "0.2.4"
+      version: "0.3.0"
 ```
 
 A Monday run lives in [examples/weekly-audit.yml](examples/weekly-audit.yml). If the audit fails, it opens one issue, or comments on the open one. It does not send telemetry.
@@ -328,7 +328,7 @@ When you use the skills, **your AI IDE's model provider** processes your prompts
 - Import graph covers JS/TS and Python, and matches import suffixes for Go, Java, Kotlin, C# and Rust. PHP, Ruby, Swift and Dart are detected and not graphed.
 - Reliability, performance, scalability, data integrity and cost are `not assessed` without runtime evidence.
 - Adapters are not yet verified in live hosts.
-- npm package `archsutra-ai` is published (latest `0.2.4`). The name `archsutra` (no `-ai`) is a different matter; always use `archsutra-ai`.
+- npm package `archsutra-ai` is published (latest `0.3.0`). The name `archsutra` (no `-ai`) is a different matter; always use `archsutra-ai`.
 
 ## FAQ
 
@@ -357,7 +357,7 @@ More: [glossary and FAQ](docs/handbook/11-glossary-and-faq.md).
 - [x] Suppression file and baseline gate (`.archsutra/suppress.json`, `baseline create`, `audit --fail-on-new`)
 - [ ] Independent security review; trademark clearance; legal review
 - [ ] Optional local-model and bring-your-own-key server mode, strictly opt-in
-- [x] npm package `archsutra-ai` published (latest `0.2.4`)
+- [x] npm package `archsutra-ai` published (latest `0.3.0`)
 - [ ] npm publish from GitHub Actions with provenance, one digest shared with the GitHub release (`v0.1.5`; `0.1.3` and `0.1.4` cannot be replaced)
 
 Full plan with acceptance tests: [roadmap](docs/handbook/09-compatibility-and-roadmap.md). Starter tasks: [good first issues](docs/community/good-first-issues.md).

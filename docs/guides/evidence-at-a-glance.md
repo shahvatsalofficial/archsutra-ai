@@ -28,7 +28,7 @@ The weak spots were exactly what you would expect from pattern matching: words l
 
 ## 3. What does one audit look like?
 
-![Horizontal bars: 3 high, 7 medium and 2 low findings in the sample audit](../assets/charts/sample-findings-by-severity.svg)
+![Horizontal bars: 3 high, 7 medium and 1 low finding in the sample audit](../assets/charts/sample-findings-by-severity.svg)
 
 That is the real output for the small sample monolith. Walk through it in [scenario 1](real-world-scenarios.md#1-day-one-on-a-legacy-monolith).
 

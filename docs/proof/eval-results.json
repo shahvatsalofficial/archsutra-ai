@@ -2,9 +2,9 @@
   "fixtures": [
     {
       "fixture": "brownfield-monolith",
-      "expected": 12,
-      "found": 12,
-      "truePositives": 12,
+      "expected": 11,
+      "found": 11,
+      "truePositives": 11,
       "missed": [],
       "unexpected": []
     },
@@ -18,7 +18,7 @@
     }
   ],
   "totals": {
-    "truePositives": 12,
+    "truePositives": 11,
     "falsePositives": 0,
     "falseNegatives": 0,
     "precision": 1,

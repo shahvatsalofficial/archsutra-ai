@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "ArchSutra AI",
-          "semanticVersion": "0.2.0",
+          "semanticVersion": "0.3.0",
           "informationUri": "https://github.com/shahvatsalofficial/archsutra-ai",
           "rules": [
             {
@@ -349,43 +349,6 @@
                   "developer-experience"
                 ]
               }
-            },
-            {
-              "id": "AS-SUP-003",
-              "name": "ContainerBaseImageNotPinned",
-              "shortDescription": {
-                "text": "Container base image not pinned"
-              },
-              "fullDescription": {
-                "text": "Pinning is a core supply-chain control."
-              },
-              "help": {
-                "text": "Pin to a specific version tag, ideally with a digest, and update via automated PRs."
-              },
-              "helpUri": "https://github.com/shahvatsalofficial/archsutra-ai/blob/main/docs/handbook/12-rule-catalog.md",
-              "defaultConfiguration": {
-                "level": "note"
-              },
-              "relationships": [
-                {
-                  "target": {
-                    "id": "1357",
-                    "toolComponent": {
-                      "name": "CWE"
-                    }
-                  },
-                  "kinds": [
-                    "superset"
-                  ]
-                }
-              ],
-              "properties": {
-                "precision": "medium",
-                "tags": [
-                  "supply-chain",
-                  "external/cwe/cwe-1357"
-                ]
-              }
             }
           ]
         }
@@ -643,7 +606,7 @@
                 },
                 "region": {
                   "startLine": 1,
-                  "endLine": 4
+                  "endLine": 5
                 }
               }
             }
@@ -722,30 +685,6 @@
           ],
           "partialFingerprints": {
             "archsutra/v1": "6d791d0b510e1f4b185211ef5a6503cf"
-          }
-        },
-        {
-          "ruleId": "AS-SUP-003",
-          "level": "note",
-          "message": {
-            "text": "Container base image not pinned. Builds are not reproducible and can silently pick up a compromised or breaking image."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "Dockerfile",
-                  "uriBaseId": "%SRCROOT%"
-                },
-                "region": {
-                  "startLine": 1,
-                  "endLine": 1
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "archsutra/v1": "f0fc85cdeae5abcd031c447d3e1970c6"
           }
         }
       ]
