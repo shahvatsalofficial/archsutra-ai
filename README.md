@@ -159,7 +159,7 @@ We published the 50% baseline, fixed the false positives it exposed (each has a 
 
 ### Not yet proven (we say so)
 
-Live behavior inside each AI IDE (layouts match vendor docs; [smoke-test protocol](docs/compatibility/smoke-tests/README.md) is open for results), an independent security review, a head-to-head comparison with other scanners (workflow ready, not yet run), trademark clearance for the name, and a lawyer's review of these documents. OpenSSF Scorecard scored this repository **6.3 / 10** on 2026-12-07 (Scorecard v5.7.0, commit `3bc7429`). The earlier public score was **5.7 / 10** on 2026-11-06. Quote 6.3 with its zeros: Maintained, Contributors, and Code-Review are 0. It is not a 10.
+Live behavior inside each AI IDE (layouts match vendor docs; [smoke-test protocol](docs/compatibility/smoke-tests/README.md) is open for results), an independent security review, a head-to-head comparison with other scanners (workflow ready, not yet run), trademark clearance for the name, and a lawyer's review of these documents. OpenSSF Scorecard scored this repository **7.2 / 10** on 2026-12-07 (Scorecard v5.7.0, commit `8dd6a08`). Earlier public scores were **6.3 / 10** on commit `3bc7429` and **5.7 / 10** on 2026-11-06. Quote 7.2 with its zeros: Maintained, Contributors, Code-Review, and Fuzzing are 0. It is not a 10.
 
 ## Sample output
 

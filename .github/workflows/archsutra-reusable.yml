@@ -38,4 +38,9 @@ jobs:
             *) echo "fail-on must be critical, high, medium, low, or info" >&2; exit 2 ;;
           esac
           printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "version must be digits and dots" >&2; exit 2; }
-          npx --yes "archsutra-ai@${VERSION}" audit . --fail-on "$FAIL_ON"
+          # npm on Linux runs the first bin name (archsutra), which is not on PATH:
+          # sh: 1: archsutra: not found (weekly run 47888977154, issue 26).
+          # The published file has a node shebang. Run that file. Keep the tarball out of the repo so the audit does not scan it.
+          npm pack "archsutra-ai@${VERSION}" --pack-destination "$RUNNER_TEMP"
+          tar -xzf "$RUNNER_TEMP/archsutra-ai-${VERSION}.tgz" -C "$RUNNER_TEMP"
+          node "$RUNNER_TEMP/package/dist/cli.js" audit . --fail-on "$FAIL_ON"
