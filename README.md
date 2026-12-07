@@ -18,6 +18,7 @@
 ![Runtime dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)
 ![Tests](https://img.shields.io/badge/tests-57%20passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-92%25%20lines-brightgreen)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17645/badge)](https://www.bestpractices.dev/en/projects/17645)
 
 [**Documentation site**](https://shahvatsalofficial.github.io/archsutra-ai/) &middot; [**Get started in 5 minutes**](docs/guides/getting-started.md) &middot; [Real-world scenarios](docs/guides/real-world-scenarios.md) &middot; [Cheat sheet](docs/guides/cheat-sheet.md) &middot; [Handbook](docs/handbook/README.md) &middot; [Trust register](docs/handbook/13-trust-and-assurance.md)
 
