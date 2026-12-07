@@ -7,7 +7,7 @@
 
 - Files scanned: 7
 - Stack observed: TypeScript, Node.js
-- Findings: 12 (critical 0, high 3, medium 7, low 2, info 0)
+- Findings: 11 (critical 0, high 3, medium 7, low 1, info 0)
 
 ## Scorecard
 
@@ -16,7 +16,7 @@
 | Security | weak | low | 4 finding(s): 0 critical, 3 high, 1 medium, 0 low. 19 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality. |
 | Maintainability | adequate | low | 3 finding(s): 0 critical, 0 high, 3 medium, 0 low. 5 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality. |
 | Operability | adequate | low | 1 finding(s): 0 critical, 0 high, 1 medium, 0 low. 2 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality. |
-| Supply chain | adequate | low | 3 finding(s): 0 critical, 0 high, 2 medium, 1 low. 3 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality. |
+| Supply chain | adequate | low | 2 finding(s): 0 critical, 0 high, 2 medium, 0 low. 3 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality. |
 | Developer experience | no findings | low | 1 finding(s): 0 critical, 0 high, 0 medium, 1 low. 2 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality. |
 | Reliability | not assessed | none | Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill; see the roadmap in docs/handbook/09-compatibility-and-roadmap.md. |
 | Performance | not assessed | none | Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill; see the roadmap in docs/handbook/09-compatibility-and-roadmap.md. |
@@ -199,7 +199,7 @@
 **Classification:** CWE-250, OWASP A05:2021
 
 **Evidence**
-- [observed] `Dockerfile:1-4` - `no USER instruction`
+- [observed] `Dockerfile:1-5` - `no USER instruction`
 
 **Impact:** A compromised process has root inside the container, easing escape and file tampering.
 
@@ -281,29 +281,6 @@
 **Acceptance:** README exists and setup steps were validated on a clean machine.
 
 **Caveats / false-positive notes:** None known.
-
-### AS-SUP-003#001 - Container base image not pinned
-
-| Severity | Confidence | Category | Effort | Owner |
-|---|---|---|---|---|
-| low | medium | supply-chain | S | DevOps |
-
-**Classification:** CWE-1357, OWASP A06:2021
-
-**Evidence**
-- [observed] `Dockerfile` - `base image not pinned to a version or digest`
-
-**Impact:** Builds are not reproducible and can silently pick up a compromised or breaking image.
-
-**Why it matters:** Pinning is a core supply-chain control.
-
-**Fix:** Pin to a specific version tag, ideally with a digest, and update via automated PRs.
-
-**Verify:** Rebuild twice and compare image digests.
-
-**Acceptance:** All FROM lines specify an explicit version or digest.
-
-**Caveats / false-positive notes:** Multi-stage references to earlier stages are not images.
 
 
 ## Scope and blind spots

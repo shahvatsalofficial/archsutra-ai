@@ -40,7 +40,7 @@ On Windows `npx archsutra-ai` works from version 0.1.3. The command reads your f
 ## Summary
 - Files scanned: 7
 - Stack observed: TypeScript, Node.js
-- Findings: 12 (critical 0, high 3, medium 7, low 2, info 0)
+- Findings: 11 (critical 0, high 3, medium 7, low 1, info 0)
 
 ## Scorecard
 | Category        | Rating       |

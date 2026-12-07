@@ -6,8 +6,3 @@ rules:
       # is not in a release. The weekly caller stays on the workspace-relative
       # path, which GitHub runs, until a released actionlint accepts $/.
       - weekly-audit.yml
-  adhoc-packages:
-    ignore:
-      # quality.yml installs the tarball that same job just packed. There is no
-      # registry version to put in the lockfile.
-      - quality.yml:56

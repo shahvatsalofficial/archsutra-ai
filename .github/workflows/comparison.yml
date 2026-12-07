@@ -26,8 +26,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Install Semgrep (pinned)
-        run: python3 -m pip install --user "semgrep==1.183.0"
+      - name: Install Semgrep (hash-pinned)
+        run: python3 -m pip install --user --require-hashes -r .github/semgrep-requirements.txt
       - name: Run both tools and compare
         env:
           BATCH: ${{ inputs.batch }}

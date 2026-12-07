@@ -2,11 +2,18 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.3.0 - 2026-12-07
+
+### Added
+- `fast-check` property test. OpenSSF Scorecard counts that library as fuzzing. `scripts/fuzz.mjs` still runs in CI.
+- The release workflow writes `archsutra-ai.intoto.jsonl` from the signed GitHub attestation and uploads it. Scorecard looks for that filename.
+- The manual comparison workflow installs Semgrep from `.github/semgrep-requirements.txt` with hashes.
 
 ### Changed
-- `fixtures/clean-service/Dockerfile` is pinned to a digest. The brownfield fixture stays `FROM node` so AS-SUP-003 still has a seeded case.
-- Trust page: releases from v0.2.0 publish npm with provenance, and CI enforces a coverage floor. The Scorecard 5.7 figure stays the 2026-11-06 measurement.
+- Install examples pin `archsutra-ai@0.3.0`.
+- `fixtures/brownfield-monolith` base image is digest-pinned. AS-SUP-003 stays covered by the unit test that builds a temp Dockerfile. The fixture's expected set is 11 rules.
+- The packed-install job records the tarball's sha512 integrity and runs `npm ci`.
+- Public Scorecard for commit `3bc7429` on 2026-12-07 is 6.3. Maintained, Contributors, and Code-Review are 0. This version does not turn on required approving reviews, and it does not claim a score of 10.
 
 ## 0.2.4 - 2026-12-07
 

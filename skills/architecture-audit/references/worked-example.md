@@ -1,10 +1,10 @@
 # Worked example (abridged)
 
-Input: a small layered Node.js monolith with a Postgres dependency. The CLI reported 12 findings. After verification the report keeps the ones below.
+Input: a small layered Node.js monolith with a Postgres dependency. The CLI reported 11 findings. After verification the report keeps the ones below.
 
 ## Summary
 
-12 findings: 0 critical, 3 high, 7 medium, 2 low. Security `weak`. Maintainability `adequate`. Reliability, performance, scalability, data integrity and cost: `not assessed` (no runtime evidence supplied).
+11 findings: 0 critical, 3 high, 7 medium, 1 low. Security `weak`. Maintainability `adequate`. Reliability, performance, scalability, data integrity and cost: `not assessed` (no runtime evidence supplied).
 
 ## Finding, as written for the reader
 

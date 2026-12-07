@@ -12,7 +12,7 @@ on:
         description: npm version to run. Digits and dots only.
         required: false
         type: string
-        default: "0.2.4"
+        default: "0.3.0"
 
 permissions:
   contents: read

@@ -1,5 +1,5 @@
 # npm test output
-# Captured: 2026-12-07  v24.15.0  Windows  archsutra-ai@0.2.4
+# Captured: 2026-12-07  v24.15.0  Windows  archsutra-ai@0.3.0
 ✔ redact masks secrets and never returns the value (15.659ms)
 ✔ safeJoin rejects traversal (0.9801ms)
 ✔ walk skips node_modules, respects file limit and flags truncation (90.4481ms)
@@ -54,11 +54,12 @@
 ✔ declared workspaces define module boundaries (78.5534ms)
 ✔ docs-lint catches a stale pin, an unknown command or option and a missing rule (10.0587ms)
 ✔ a hostile glob cannot stall the scan (25.9096ms)
+✔ fast-check: redaction never returns a planted access key (20.6249ms)
 ✔ reusable audit workflow is pinned, read-only, and rejects a bad version (3.1798ms)
 ✔ weekly audit calls the reusable workflow and updates one issue (1.3599ms)
-ℹ tests 56
+ℹ tests 57
 ℹ suites 0
-ℹ pass 56
+ℹ pass 57
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0

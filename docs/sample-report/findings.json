@@ -229,7 +229,7 @@
         {
           "path": "Dockerfile",
           "startLine": 1,
-          "endLine": 4,
+          "endLine": 5,
           "kind": "observed",
           "excerpt": "no USER instruction",
           "fingerprint": "33d0a482fbf87a1276926daa236c8875"
@@ -332,34 +332,6 @@
       "references": [],
       "id": "AS-DOC-001#001",
       "status": "open"
-    },
-    {
-      "rule": "AS-SUP-003",
-      "title": "Container base image not pinned",
-      "category": "supply-chain",
-      "severity": "low",
-      "confidence": "medium",
-      "evidence": [
-        {
-          "path": "Dockerfile",
-          "kind": "observed",
-          "excerpt": "base image not pinned to a version or digest",
-          "fingerprint": "f0fc85cdeae5abcd031c447d3e1970c6"
-        }
-      ],
-      "impact": "Builds are not reproducible and can silently pick up a compromised or breaking image.",
-      "whyItMatters": "Pinning is a core supply-chain control.",
-      "fix": "Pin to a specific version tag, ideally with a digest, and update via automated PRs.",
-      "verification": "Rebuild twice and compare image digests.",
-      "acceptanceCriteria": "All FROM lines specify an explicit version or digest.",
-      "effort": "S",
-      "ownerType": "DevOps",
-      "caveats": "Multi-stage references to earlier stages are not images.",
-      "references": [],
-      "cwe": "CWE-1357",
-      "owasp": "A06:2021",
-      "id": "AS-SUP-003#001",
-      "status": "open"
     }
   ],
   "scorecard": [
@@ -389,7 +361,7 @@
       "rating": "adequate",
       "rules": 3,
       "confidence": "low",
-      "basis": "3 finding(s): 0 critical, 0 high, 2 medium, 1 low. 3 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality."
+      "basis": "2 finding(s): 0 critical, 0 high, 2 medium, 0 low. 3 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality."
     },
     {
       "category": "Developer experience",

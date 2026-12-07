@@ -22,7 +22,7 @@ Seven situations teams actually face. Each one says **who you are**, **what you 
 
 ```mermaid
 flowchart LR
-  a["Hour 0: archsutra audit .<br/>12 findings, 3 high"] --> b["Hour 0.5: archsutra map .<br/>see modules and cycles"]
+  a["Hour 0: archsutra audit .<br/>11 findings, 3 high"] --> b["Hour 0.5: archsutra map .<br/>see modules and cycles"]
   b --> c["Hour 1: verify the 3 highs<br/>by opening each file and line"]
   c --> d["Hour 1.5: ask Prime for<br/>a phased roadmap"]
   d --> e["Hour 2: one-page plan<br/>for the CTO"]
@@ -48,10 +48,9 @@ AS-OPS-003  medium  Container runs as root                     Dockerfile:1
 AS-SUP-001  medium  Dependency manifest without lockfile       package.json
 AS-SUP-002  medium  Unpinned dependency range ("latest")       package.json
 AS-DOC-001  low     No README at repository root
-AS-SUP-003  low     Container base image not pinned            Dockerfile
 ```
 
-![Severity counts for the sample audit: 3 high, 7 medium, 2 low](../assets/charts/sample-findings-by-severity.svg)
+![Severity counts for the sample audit: 3 high, 7 medium, 1 low](../assets/charts/sample-findings-by-severity.svg)
 
 **Step 2: see the shape.** `archsutra map .` draws the modules and who depends on whom. Priya sees `src/api` and `src/db` import each other: a cycle.
 
