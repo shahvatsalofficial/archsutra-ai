@@ -17,7 +17,7 @@
 ![Node](https://img.shields.io/badge/node-%E2%89%A520-339933)
 ![Runtime dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)
 ![Tests](https://img.shields.io/badge/tests-57%20passing-brightgreen)
-![Coverage](https://img.shields.io/badge/coverage-92%25%20lines-brightgreen)
+![Coverage](https://img.shields.io/badge/coverage-88%25%20lines-brightgreen)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17645/badge)](https://www.bestpractices.dev/en/projects/17645)
 
 [**Documentation site**](https://shahvatsalofficial.github.io/archsutra-ai/) &middot; [**Get started in 5 minutes**](docs/guides/getting-started.md) &middot; [Real-world scenarios](docs/guides/real-world-scenarios.md) &middot; [Cheat sheet](docs/guides/cheat-sheet.md) &middot; [Handbook](docs/handbook/README.md) &middot; [Trust register](docs/handbook/13-trust-and-assurance.md)
@@ -149,7 +149,7 @@ We published the 50% baseline, fixed the false positives it exposed (each has a 
 | Evidence | Result |
 |---|---|
 | Automated tests (`npm test`) | **54 passed, 0 failed** on 2026-12-04, Node v24.15.0, Windows 11 ([output](docs/proof/test-results.txt)) |
-| Test coverage | 92% lines, 81% branches, 91% functions ([report](docs/proof/coverage.txt)) |
+| Test coverage | 88.46% lines, 84.45% branches, 90.55% functions over all of `dist/` ([report](docs/proof/coverage.txt)) |
 | CI matrix | Ubuntu and Windows x Node 20, 22, 24 plus Ubuntu on the newest Node ([Actions](https://github.com/shahvatsalofficial/archsutra-ai/actions)). macOS is not in CI: GitHub cancelled those jobs before a runner started, and there is no Mac available to re-check them |
 | Robustness | ReDoS guard, hostile file names, binary files, path traversal, symlinks, byte and file budgets, all tested |
 | Performance | median 1.2 s per real repository; bounded by file, size, byte and time limits ([benchmarks](docs/proof/benchmarks.md)) |
