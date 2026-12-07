@@ -2,6 +2,12 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+- `fixtures/clean-service/Dockerfile` is pinned to a digest. The brownfield fixture stays `FROM node` so AS-SUP-003 still has a seeded case.
+- Trust page: releases from v0.2.0 publish npm with provenance, and CI enforces a coverage floor. The Scorecard 5.7 figure stays the 2026-11-06 measurement.
+
 ## 0.2.4 - 2026-12-07
 
 ### Added
