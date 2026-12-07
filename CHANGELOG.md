@@ -10,6 +10,10 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 - Coverage quoted in the README and handbook is the full `dist/` run from 2026-12-08: 88.46% lines, 84.45% branches, 90.55% functions. The old 92.38% figure counted 10 files. The handbook facts table now says 30 rules and 57 tests.
+- The quoted public Scorecard is **7.2 / 10** on commit `8dd6a08` (2026-12-07T19:02:03Z). Maintained, Contributors, Code-Review, and Fuzzing are 0.
+
+### Fixed
+- The weekly audit no longer uses `npx`. On Linux, npm selected the bin name `archsutra` and exited 127 (issue 26, run 47888977154). The reusable workflow packs `archsutra-ai@<version>` and runs `dist/cli.js` with `node`.
 
 ## 0.3.0 - 2026-12-07
 
