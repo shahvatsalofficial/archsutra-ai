@@ -62,7 +62,7 @@ Adapters write only each host's documented frontmatter keys (Claude: `name`, `de
 
 ## 7. Code style
 
-- TypeScript strict; no `any` unless interfacing with parsed JSON.
+- TypeScript strict; no `any` unless interfacing with parsed JSON. `npm run lint` runs Biome `noExplicitAny` on `src/` and fails the quality workflow if that rule fires.
 - Prefer pure functions and explicit return types on exports.
 - Comments explain *why*; keep them sparse.
 - No network, no `child_process` in the CLI.
