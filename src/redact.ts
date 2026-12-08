@@ -55,7 +55,9 @@ export function redact(text: string): string {
 }
 
 export function excerpt(line: string, max = 160): string {
-  const r = redact(line.trim());
+  const r = redact(line.trim())
+    .replace(/\u001B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])/g, '')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
   return r.length > max ? `${r.slice(0, max)}...` : r;
 }
 

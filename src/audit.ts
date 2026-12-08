@@ -206,12 +206,8 @@ export async function runAudit(root: string, corpusIn?: Corpus, opts: AuditOptio
     const credential = CREDENTIAL_FILES[path.posix.basename(f.rel)];
     for (let i = 0; i < lines.length; i++) {
       const text = lines[i];
-      if (text.length > 2000) continue;
-      if (credential?.test(text) && !text.trimStart().startsWith('#')) {
-        push('AS-SEC-001', { path: f.rel, startLine: i + 1, endLine: i + 1, kind: 'observed', excerpt: `credential-file: ${path.posix.basename(f.rel)} holds a filled-in credential [REDACTED]` });
-        continue;
-      }
       // A leaked key is leaked in a comment, test or README too. Only the generic name=value guess skips tests and docs.
+      // Secret checks stay on for a long line. The line-rule expressions below do not: one huge line can hang a backtracking pattern.
       for (const hit of detectSecrets(text).slice(0, 1)) {
         if (hit.kind === 'private-key') {
           if (looksLikeRealKey(lines, i)) push('AS-SEC-002', ev(f, i + 1, '-----BEGIN PRIVATE KEY----- [REDACTED]'));
@@ -219,6 +215,11 @@ export async function runAudit(root: string, corpusIn?: Corpus, opts: AuditOptio
           const where = isTest ? ' (test file)' : isDoc ? ' (documentation)' : mask[i] ? ' (comment)' : '';
           push('AS-SEC-001', { ...ev(f, i + 1, text), excerpt: `${hit.kind}${where}: ${excerpt(text, 80)}` });
         }
+      }
+      if (text.length > 2000) continue;
+      if (credential?.test(text) && !text.trimStart().startsWith('#')) {
+        push('AS-SEC-001', { path: f.rel, startLine: i + 1, endLine: i + 1, kind: 'observed', excerpt: `credential-file: ${path.posix.basename(f.rel)} holds a filled-in credential [REDACTED]` });
+        continue;
       }
       for (const r of ALL_LINE_RULES) {
         if (r.codeOnly && !isCode && !r.exts?.has(f.ext)) continue;

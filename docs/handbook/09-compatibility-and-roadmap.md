@@ -72,7 +72,7 @@ Principles for all future work: default stays keyless and offline; every new cap
 - No `v0.1.3` or `v0.1.4` git tag. npm `0.1.3` and `0.1.4` have no provenance (`0.1.4` was published by hand from commit `2a27f6f`). Later tags publish from Actions only when the repository variable `NPM_PUBLISH` is `true`.
 - OpenSSF Scorecard **5.7 / 10** (2026-11-06) until branch protection and reviewed pull requests exist. A solo maintainer cannot satisfy Code-Review without a second account. Force-push can be disabled. Required approving reviews would block direct pushes.
 - macOS is not in CI.
-- HTML Mermaid loads from `cdn.jsdelivr.net`. Offline, the diagram source stays visible and is not drawn.
+- HTML Mermaid loads from `cdn.jsdelivr.net` unless `--offline` is set. With `--offline`, the page does not request that host. The diagram source stays visible and is not drawn.
 - Coverage is reported and not enforced as a CI threshold.
 - No screen-reader pass.
-- Formal trademark search and lawyer review are not done.
+- Formal trademark search and lawyer review are not done. `NOTICE` states the Apache-2.0 license and that the name ArchSutra is not a registered trademark.
