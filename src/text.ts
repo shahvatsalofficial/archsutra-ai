@@ -21,9 +21,15 @@ export function displayPath(rel: string): string {
   return stripUnsafe(rel.normalize('NFC'), '?');
 }
 
+function escaped(text: string, special: ReadonlySet<string>): string {
+  let out = '';
+  for (const ch of text) out += special.has(ch) ? `\\${ch}` : ch;
+  return out;
+}
+
 /** Inline code in Markdown that survives a backtick, a pipe or a newline in the text. */
 export function mdCode(text: string): string {
-  const clean = stripUnsafe(text, '?').replace(/\|/g, '\\|');
+  const clean = escaped(stripUnsafe(text, '?'), new Set(['\\', '|']));
   const longest = Math.max(0, ...(clean.match(/`+/g) ?? []).map((run) => run.length));
   const fence = '`'.repeat(longest + 1);
   const pad = clean.startsWith('`') || clean.endsWith('`') ? ' ' : '';
@@ -32,5 +38,5 @@ export function mdCode(text: string): string {
 
 /** Plain text in a Markdown table cell. */
 export function mdCell(text: string): string {
-  return stripUnsafe(text, '?').replace(/\|/g, '\\|').replace(/[<>[\]`*_]/g, (c) => `\\${c}`);
+  return escaped(stripUnsafe(text, '?'), new Set(['\\', '|', '<', '>', '[', ']', '`', '*', '_']));
 }
