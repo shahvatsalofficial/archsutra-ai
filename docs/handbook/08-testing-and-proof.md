@@ -10,7 +10,7 @@ Trust should be earned with evidence you can re-run. Everything below is reprodu
 git clone https://github.com/shahvatsalofficial/archsutra-ai
 cd archsutra-ai
 npm ci
-npm test                       # builds, then runs 66 tests
+npm test                       # builds, then runs 72 tests
 npm run coverage               # line, branch, function coverage
 node scripts/eval.mjs          # labeled-fixture precision / recall (regression suite)
 node dist/cli.js verify .      # validates skills, agents, links, diagrams
@@ -21,7 +21,7 @@ node scripts/contrast.mjs      # WCAG contrast of the docs site tokens
 
 ## 2. Automated test results
 
-The suite is 66 tests. An earlier capture (57 tests, 57 passed) stays in [`docs/proof/test-results.txt`](../proof/test-results.txt).
+The suite is 72 tests. An earlier capture (57 tests, 57 passed) stays in [`docs/proof/test-results.txt`](../proof/test-results.txt).
 
 Groups:
 

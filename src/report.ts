@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { mdCell, mdCode } from './text.js';
 import type { ArchMap, AuditResult, Finding } from './types.js';
 
 export const FINDINGS_SCHEMA_VERSION = '1.1.0';
@@ -28,7 +29,7 @@ export function mermaidContext(map: ArchMap): string {
 
 function evLine(e: { path: string; startLine?: number; endLine?: number; excerpt?: string; kind: string }): string {
   const loc = e.startLine ? `${e.path}:${e.startLine}${e.endLine && e.endLine !== e.startLine ? `-${e.endLine}` : ''}` : e.path;
-  return `- [${e.kind}] \`${loc}\`${e.excerpt ? ` - \`${e.excerpt.replace(/`/g, "'")}\`` : ''}`;
+  return `- [${e.kind}] ${mdCode(loc)}${e.excerpt ? ` - ${mdCode(e.excerpt)}` : ''}`;
 }
 
 export function renderFinding(f: Finding): string {
@@ -62,8 +63,8 @@ export function renderFinding(f: Finding): string {
 function coverageLines(c: ArchMap['coverage']): string[] {
   const partial = c.folders.filter((f) => f.scanned < f.total);
   return [
-    ...(partial.length ? ['### Folders not fully scanned', '', '| Folder | Scanned | Found |', '|---|---|---|', ...partial.slice(0, 40).map((f) => `| \`${f.name}\` | ${f.scanned} | ${f.total} |`), ''] : []),
-    ...(c.skippedPaths.length ? ['### Skipped paths', '', ...c.skippedPaths.slice(0, 30).map((p) => `- \`${p.path}\`: ${p.reason}`), ...(c.skippedPaths.length > 30 ? ['- ... more in findings.json'] : []), ''] : []),
+    ...(partial.length ? ['### Folders not fully scanned', '', '| Folder | Scanned | Found |', '|---|---|---|', ...partial.slice(0, 40).map((f) => `| ${mdCode(f.name)} | ${f.scanned} | ${f.total} |`), ''] : []),
+    ...(c.skippedPaths.length ? ['### Skipped paths', '', ...c.skippedPaths.slice(0, 30).map((p) => `- ${mdCode(p.path)}: ${p.reason}`), ...(c.skippedPaths.length > 30 ? ['- ... more in findings.json'] : []), ''] : []),
   ];
 }
 
@@ -116,7 +117,7 @@ export function renderCurrentState(map: ArchMap): string {
     `- Frameworks (from manifests): ${map.frameworks.join(', ') || 'none detected'}`,
     `- Datastores / messaging (from manifests): ${map.datastores.join(', ') || 'none detected'}`,
     `- Infrastructure files: ${map.infra.join(', ') || 'none detected'}`,
-    `- Entry points: ${map.entrypoints.map((e) => `\`${e}\``).join(', ') || 'none detected'}`,
+    `- Entry points: ${map.entrypoints.map((e) => mdCode(e)).join(', ') || 'none detected'}`,
     '',
     '## System context (C4 L1, inferred from manifests)',
     '',
@@ -132,11 +133,11 @@ export function renderCurrentState(map: ArchMap): string {
     '',
     '| Module | Files | Lines | Languages |',
     '|---|---|---|---|',
-    ...map.modules.slice(0, 40).map((m) => `| \`${m.name}\` | ${m.files} | ${m.lines} | ${m.ecosystems.join(', ')} |`),
+    ...map.modules.slice(0, 40).map((m) => `| ${mdCode(m.name)} | ${m.files} | ${m.lines} | ${mdCell(m.ecosystems.join(', '))} |`),
     '',
     '## Dependency cycles',
     '',
-    map.cycles.length ? map.cycles.map((c) => `- ${c.join(' <-> ')}`).join('\n') : '_None detected at module level._',
+    map.cycles.length ? map.cycles.map((c) => `- ${c.map((m) => mdCode(m)).join(' <-> ')}`).join('\n') : '_None detected at module level._',
     '',
     '## Blind spots',
     '',

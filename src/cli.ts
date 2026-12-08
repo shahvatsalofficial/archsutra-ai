@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
@@ -12,7 +13,8 @@ import { buildMap } from './map.js';
 import { markdownTitle, renderAuditHtml, renderCurrentStateHtml, renderMarkdownHtml, renderOverviewHtml, type HtmlOpts } from './html.js';
 import { CATALOG, catalogById } from './catalog.js';
 import { CLASSIFICATION } from './rules-extra.js';
-import { assertEd25519Private, signBytes, verifyEnvelope, type ReportEnvelope } from './sign.js';
+import { installOfflineGuard } from './offline.js';
+import { assertEd25519Private, buildStatement, signBytes, statementBytes, verifyEnvelope, type ReportEnvelope } from './sign.js';
 import { findingsJson, registerJson, renderAuditReport, renderCurrentState, renderOverview, renderSarif } from './report.js';
 import { diffFindings, renderDrift } from './drift.js';
 import { serveMcp } from './mcp.js';
@@ -76,7 +78,7 @@ Options:
   --max-bytes <n>    total bytes limit (default 125829120)
   --time-budget <s>  walk time limit in seconds (default 15)
   --root <dir>       mcp: only paths inside this directory (default: current directory)
-  --offline          HTML reports do not load Mermaid from cdn.jsdelivr.net
+  --offline          omit the Mermaid CDN, and refuse a later socket, DNS lookup, or fetch
   --sign <file>      audit and export: Ed25519-sign findings.json (private PEM). Needs --output
   --key <file>       PEM key for sign (private) or verify-report (public)
   --verbose          extra detail
@@ -181,10 +183,30 @@ function reportBundle(res: Awaited<ReturnType<typeof runAudit>>, html: HtmlOpts 
   return marked;
 }
 
-function attachSignature(files: ReportFile[], pem: string): ReportFile[] {
+function repoCommit(): Promise<string | null> {
+  return new Promise((resolve) => {
+    execFile('git', ['rev-parse', 'HEAD'], { timeout: 2000 }, (err, stdout) => {
+      resolve(err ? null : stdout.trim() || null);
+    });
+  });
+}
+
+async function attachSignature(files: ReportFile[], pem: string): Promise<ReportFile[]> {
   const findings = files.find((f) => f.path === 'findings.json');
   if (!findings) throw new UsageError('findings.json missing; nothing to sign.');
-  const envelope = signBytes(Buffer.from(findings.content, 'utf8'), pem);
+  const pkg = JSON.parse(await fs.readFile(path.join(packageRoot(), 'package.json'), 'utf8')) as { version: string };
+  const artifacts = files.filter((f) => f.path !== 'architecture-register.json').map((f) => ({
+    path: f.path,
+    sha256: createHash('sha256').update(f.content).digest('hex'),
+  }));
+  const statement = buildStatement({
+    toolVersion: pkg.version,
+    rules: CATALOG.map((rule) => ({ id: rule.id, title: rule.title })),
+    repoCommit: await repoCommit(),
+    generatedAt: new Date().toISOString(),
+    artifacts,
+  });
+  const envelope = signBytes(statementBytes(statement), pem);
   const body = files.filter((f) => f.path !== 'architecture-register.json');
   body.push({ path: 'findings.json.dsse.json', content: `${JSON.stringify(envelope, null, 2)}\n` });
   body.push({ path: 'architecture-register.json', content: JSON.stringify(registerJson(body), null, 2) });
@@ -226,6 +248,7 @@ function severityExit(findings: { severity: Severity }[], th: string | undefined
 
 async function main(): Promise<number> {
   const args = parse(process.argv.slice(2));
+  if (args.flags.offline || process.env.ARCHSUTRA_OFFLINE === '1') installOfflineGuard();
   const json = Boolean(args.flags.json);
   const dry = Boolean(args.flags['dry-run']);
   const verbose = Boolean(args.flags.verbose);
@@ -323,7 +346,7 @@ async function main(): Promise<number> {
       const exitReason = code === EXIT.findings ? (args.flags['fail-on-new'] ? 'new-findings' : 'findings') : code === EXIT.incomplete ? 'incomplete' : 'ok';
       if ('output' in args.flags) {
         const outDir = insideProject(target, String(args.flags.output), force);
-        const files = signPem ? attachSignature(reportBundle(res, pageOpts), signPem) : reportBundle(res, pageOpts);
+        const files = signPem ? await attachSignature(reportBundle(res, pageOpts), signPem) : reportBundle(res, pageOpts);
         await save(target, outDir, files);
         out(json, { dryRun: dry, outDir, files: files.map((f) => f.path), exitReason }, wroteLine(dry, outDir, files, 'Open index.html in a browser. Each report also has a Markdown file beside it.'));
       } else {
@@ -381,7 +404,7 @@ async function main(): Promise<number> {
     case 'export': {
       const outDir = insideProject(target, String(args.flags.output ?? 'docs/architecture'), force);
       const res = await scan(target);
-      const files = signPem ? attachSignature(reportBundle(res, pageOpts), signPem) : reportBundle(res, pageOpts);
+      const files = signPem ? await attachSignature(reportBundle(res, pageOpts), signPem) : reportBundle(res, pageOpts);
       await save(target, outDir, files);
       out(json, { dryRun: dry, outDir, files: files.map((f) => f.path) }, wroteLine(dry, outDir, files, 'Open index.html in a browser. Each report also has a Markdown file beside it.'));
       return EXIT.ok;
@@ -572,7 +595,17 @@ async function main(): Promise<number> {
         process.stderr.write(`signature mismatch for ${path.resolve(file)}\n`);
         return EXIT.verifyFailed;
       }
-      out(json, { ok: true, sha256: digest, payloadType: envelope.payloadType }, `ok ${digest}`);
+      let statement: Record<string, unknown> | undefined;
+      try {
+        const parsed = JSON.parse(result.payload.toString('utf8')) as Record<string, unknown>;
+        if (parsed.tool === 'archsutra-ai') statement = parsed;
+      } catch {
+        statement = undefined;
+      }
+      const text = statement
+        ? `ok ${digest}\nrule-set ${statement.ruleSetSha256}\nintel-bundle ${statement.intelBundle} ${statement.intelBundleSha256}\ntool ${statement.toolVersion}`
+        : `ok ${digest}`;
+      out(json, { ok: true, sha256: digest, payloadType: envelope.payloadType, ...(statement ? { statement } : {}) }, text);
       return EXIT.ok;
     }
     default: {

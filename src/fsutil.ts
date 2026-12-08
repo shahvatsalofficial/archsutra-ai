@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import { displayPath } from './text.js';
 import type { Corpus, SourceFile } from './types.js';
 
 const IGNORED_DIRS = new Set([
@@ -22,6 +23,13 @@ const BINARY_EXT = new Set([
   '.class', '.exe', '.dll', '.so', '.dylib', '.woff', '.woff2', '.ttf', '.eot', '.mp3', '.mp4', '.mov',
   '.bin', '.lock', '.map', '.wasm', '.pyc',
 ]);
+
+/** Windows refuses paths over 260 characters unless they carry the extended-length prefix. */
+export function fsPath(p: string): string {
+  if (process.platform !== 'win32' || p.length < 240 || p.startsWith('\\\\?\\')) return p;
+  const abs = path.resolve(p);
+  return abs.startsWith('\\\\') ? `\\\\?\\UNC\\${abs.slice(2)}` : `\\\\?\\${abs}`;
+}
 
 export interface WalkOptions {
   maxFiles?: number;
@@ -154,7 +162,7 @@ export async function walk(root: string, opts: WalkOptions = {}): Promise<Corpus
   async function list(dir: string): Promise<void> {
     let entries;
     try {
-      entries = await fs.readdir(dir, { withFileTypes: true });
+      entries = await fs.readdir(fsPath(dir), { withFileTypes: true });
     } catch {
       note(toPosix(path.relative(absRoot, dir)) || '.', 'unreadable directory');
       return;
@@ -167,7 +175,7 @@ export async function walk(root: string, opts: WalkOptions = {}): Promise<Corpus
         return;
       }
       const abs = path.join(dir, e.name);
-      const rel = toPosix(path.relative(absRoot, abs));
+      const rel = displayPath(toPosix(path.relative(absRoot, abs)));
       if (e.isSymbolicLink()) {
         skipped.symlinks++;
         note(rel, 'symbolic link');
@@ -226,7 +234,7 @@ export async function walk(root: string, opts: WalkOptions = {}): Promise<Corpus
       }
       let size: number;
       try {
-        size = (await fs.stat(f.abs)).size;
+        size = (await fs.stat(fsPath(f.abs))).size;
       } catch {
         note(f.rel, 'unreadable file');
         continue;
@@ -256,18 +264,51 @@ const textCache = new Map<string, string[] | null>();
 const CACHE_LIMIT_BYTES = 160 * 1024 * 1024;
 let cachedBytes = 0;
 
-/** Read a file as lines. Returns null for binary content (NUL byte) or read errors. */
+/** UTF-16 without a BOM: mostly ASCII, so one byte of each pair is zero. Anything else with a NUL stays binary. */
+function decodeBomless(buf: Buffer): string | null {
+  const pairs = Math.min(buf.length >> 1, 4096);
+  if (pairs < 4) return null;
+  let evenZero = 0;
+  let oddZero = 0;
+  for (let i = 0; i < pairs; i++) {
+    if (buf[2 * i] === 0) evenZero++;
+    if (buf[2 * i + 1] === 0) oddZero++;
+  }
+  const mostly = (n: number): boolean => n >= pairs * 0.5;
+  if (mostly(oddZero) && evenZero === 0) return buf.toString('utf16le');
+  if (mostly(evenZero) && oddZero === 0) return Buffer.from(buf.subarray(0, buf.length - (buf.length % 2))).swap16().toString('utf16le');
+  return null;
+}
+
+/** UTF-16 with a BOM becomes text. UTF-16 without a BOM is detected by decodeBomless. */
+function decodeText(buf: Buffer): string | null {
+  if (buf.length >= 2 && buf[0] === 0xff && buf[1] === 0xfe) {
+    const text = buf.toString('utf16le');
+    return text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
+  }
+  if (buf.length >= 2 && buf[0] === 0xfe && buf[1] === 0xff) {
+    const even = buf.length - (buf.length % 2);
+    const swapped = Buffer.allocUnsafe(even);
+    for (let i = 0; i + 1 < even; i += 2) {
+      swapped[i] = buf[i + 1];
+      swapped[i + 1] = buf[i];
+    }
+    const text = swapped.toString('utf16le');
+    return text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
+  }
+  if (buf.includes(0)) return decodeBomless(buf);
+  let text = buf.toString('utf8');
+  if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+  return text;
+}
+
+/** Read a file as lines. Returns null for binary content or read errors. UTF-16 text is not treated as binary. */
 export async function readLines(file: SourceFile): Promise<string[] | null> {
   if (textCache.has(file.abs)) return textCache.get(file.abs)!;
   let out: string[] | null = null;
   try {
-    const buf = await fs.readFile(file.abs);
-    if (buf.includes(0)) out = null;
-    else {
-      let text = buf.toString('utf8');
-      if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
-      out = text.split(/\r?\n/);
-    }
+    const text = decodeText(await fs.readFile(fsPath(file.abs)));
+    out = text === null ? null : text.split(/\r?\n/);
   } catch {
     out = null;
   }

@@ -3,6 +3,7 @@ import path from 'node:path';
 import type { Finding } from './types.js';
 
 import { compileGlob } from './fsutil.js';
+import { UsageError } from './write.js';
 
 export interface Suppression {
   rule?: string;
@@ -29,10 +30,10 @@ export async function readSuppressions(root: string): Promise<Suppression[]> {
   try {
     raw = JSON.parse(text);
   } catch {
-    throw new Error('.archsutra/suppress.json is not valid JSON.');
+    throw new UsageError('.archsutra/suppress.json is not valid JSON. Fix it or delete it; nothing was changed.');
   }
   const list = Array.isArray(raw) ? raw : (raw as { suppress?: unknown }).suppress;
-  if (!Array.isArray(list)) throw new Error('.archsutra/suppress.json must be an array, or an object with a suppress array.');
+  if (!Array.isArray(list)) throw new UsageError('.archsutra/suppress.json must be an array, or an object with a suppress array.');
   const text1 = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
   const out: Suppression[] = [];
   for (const item of list) {

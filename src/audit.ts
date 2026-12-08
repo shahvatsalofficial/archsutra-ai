@@ -136,6 +136,20 @@ const LINE_RULES: LineRule[] = [
 
 const ALL_LINE_RULES = [...LINE_RULES, ...EXTRA_RULES];
 
+/** Copies of the line-rule expressions, so a test can run them without moving lastIndex on the live ones. */
+export function lineRuleSources(): { id: string; source: string; flags: string }[] {
+  const out: { id: string; source: string; flags: string }[] = [];
+  for (const rule of ALL_LINE_RULES) {
+    out.push({ id: rule.rule, source: rule.re.source, flags: rule.re.flags });
+    if (rule.near) out.push({ id: `${rule.rule}-near`, source: rule.near.source, flags: rule.near.flags });
+  }
+  return out;
+}
+
+export function credentialPatternSources(): { id: string; source: string; flags: string }[] {
+  return Object.entries(CREDENTIAL_FILES).map(([id, re]) => ({ id, source: re.source, flags: re.flags }));
+}
+
 /** Files whose whole purpose is to hold a credential, and the line shape that shows one is filled in. */
 const CREDENTIAL_FILES: Record<string, RegExp> = {
   '.npmrc': /_(?:authToken|auth|password)\s*=\s*(?!\$)\S{8,}/,
@@ -167,6 +181,16 @@ function publicWebPort(lines: string[], i: number): boolean {
 
 /** Shell command assembled from a string with interpolation or concatenation (only when the file uses child_process). */
 const SHELL_EXEC = /\b(?:exec|execSync)\s*\(\s*[`"'][^`"']*(?:\$\{|["']\s*\+)/;
+
+export function extraScanSources(): { id: string; source: string; flags: string }[] {
+  return [
+    { id: 'sql-opener', source: SQL_OPENER.source, flags: SQL_OPENER.flags },
+    { id: 'sql-block', source: SQL_BLOCK.source, flags: SQL_BLOCK.flags },
+    { id: 'sql-keywords', source: String.raw`\b(select|insert|update|delete)\b[\s\S]*\b(from|into|set|where|values)\b`, flags: 'i' },
+    { id: 'shell-exec', source: SHELL_EXEC.source, flags: SHELL_EXEC.flags },
+    { id: 'llm-call', source: String.raw`\b(?:openai|anthropic|chat\.completions|messages\.create|generateContent|ChatCompletion)\b`, flags: 'i' },
+  ];
+}
 
 function layerOf(p: string): number {
   for (const l of LAYERS) if (l.re.test(p)) return l.layer;

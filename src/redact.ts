@@ -1,5 +1,6 @@
 import { plausibleSecretValue } from './heuristics.js';
 import { PROVIDER_PATTERNS } from './secret-patterns.js';
+import { stripUnsafe } from './text.js';
 
 const PATTERNS: { name: string; re: RegExp }[] = [
   ...PROVIDER_PATTERNS,
@@ -10,6 +11,13 @@ const PATTERNS: { name: string; re: RegExp }[] = [
     re: /\b(password|passwd|secret|api[_-]?key|token|access[_-]?key)\b(\s*[:=]\s*)(["'])([^"'\s]{8,})\3/gi,
   },
 ];
+
+export function secretPatternSources(): { id: string; source: string; flags: string }[] {
+  return [
+    ...PATTERNS.map((pattern) => ({ id: pattern.name, source: pattern.re.source, flags: pattern.re.flags })),
+    { id: 'any-other', source: ANY_OTHER.source, flags: ANY_OTHER.flags },
+  ];
+}
 
 export interface SecretHit {
   kind: string;
@@ -55,9 +63,7 @@ export function redact(text: string): string {
 }
 
 export function excerpt(line: string, max = 160): string {
-  const r = redact(line.trim())
-    .replace(/\u001B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])/g, '')
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
+  const r = stripUnsafe(redact(line.trim()).replace(/\t/g, ' '));
   return r.length > max ? `${r.slice(0, max)}...` : r;
 }
 

@@ -7,7 +7,7 @@ import { mkdtemp, mkdir, writeFile, readFile, readdir, rm, utimes } from 'node:f
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { generateKeyPairSync } from 'node:crypto';
+import { createHash, generateKeyPairSync } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 import { writeReports, UsageError } from '../dist/write.js';
@@ -15,7 +15,7 @@ import { readLines, walk, clearTextCache } from '../dist/fsutil.js';
 import { excerpt } from '../dist/redact.js';
 import { runAudit } from '../dist/audit.js';
 import { esc, renderMarkdownHtml } from '../dist/html.js';
-import { signBytes, verifyEnvelope } from '../dist/sign.js';
+import { buildStatement, intelBundleSha256, signBytes, statementBytes, verifyEnvelope } from '../dist/sign.js';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CLI = path.join(REPO, 'dist', 'cli.js');
@@ -168,6 +168,17 @@ test('sign and verify-report round-trip, and a bad key or a tampered envelope fa
   const unit = signBytes(Buffer.from('payload'), privatePem);
   assert.equal(verifyEnvelope(unit, publicPem).ok, true);
   assert.equal(verifyEnvelope(unit, other.publicPem).ok, false);
+  const statement = buildStatement({
+    toolVersion: '0.3.0',
+    rules: [{ id: 'AS-SEC-001', title: 'Possible hard-coded credential' }],
+    repoCommit: null,
+    generatedAt: '2026-12-09T00:00:00.000Z',
+    artifacts: [{ path: 'findings.json', sha256: 'ab' }],
+  });
+  assert.equal(statement.tool, 'archsutra-ai');
+  assert.equal(statement.intelBundle, 'not-shipped');
+  assert.equal(statement.intelBundleSha256, intelBundleSha256());
+  assert.equal(verifyEnvelope(signBytes(statementBytes(statement), privatePem), publicPem).ok, true);
   await rm(dir, { recursive: true, force: true });
 });
 
@@ -187,5 +198,19 @@ test('audit --offline omits the CDN and --sign writes a findings envelope', asyn
   assert.match(page, /connect-src 'none'/);
   const verified = run(['verify-report', 'out/findings.json.dsse.json', '--key', 'pub.pem'], dir);
   assert.equal(verified.status, 0, verified.stderr);
+  assert.match(verified.stdout, /^ok [0-9a-f]{64}/);
+  assert.match(verified.stdout, /rule-set [0-9a-f]{64}/);
+  assert.match(verified.stdout, /intel-bundle not-shipped [0-9a-f]{64}/);
+  const envelope = JSON.parse(await readFile(path.join(dir, 'out', 'findings.json.dsse.json'), 'utf8'));
+  const payload = JSON.parse(Buffer.from(envelope.payload, 'base64').toString('utf8'));
+  const pkg = JSON.parse(await readFile(path.join(REPO, 'package.json'), 'utf8'));
+  assert.equal(payload.tool, 'archsutra-ai');
+  assert.equal(payload.toolVersion, pkg.version);
+  assert.match(payload.ruleSetSha256, /^[0-9a-f]{64}$/);
+  assert.equal(payload.intelBundle, 'not-shipped');
+  assert.equal(payload.intelBundleSha256, createHash('sha256').update('not-shipped').digest('hex'));
+  const findings = await readFile(path.join(dir, 'out', 'findings.json'));
+  const listed = payload.artifacts.find((row) => row.path === 'findings.json');
+  assert.equal(listed.sha256, createHash('sha256').update(findings).digest('hex'));
   await rm(dir, { recursive: true, force: true });
 });
