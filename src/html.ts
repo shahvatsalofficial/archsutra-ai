@@ -49,14 +49,19 @@ const btns=[...document.querySelectorAll('.filters button')];
 btns.forEach(b=>b.addEventListener('click',()=>{const s=b.dataset.sev;btns.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
 document.querySelectorAll('details.finding').forEach(d=>{d.hidden=!(s==='all'||d.dataset.sev===s)})}));`;
 
-function page(title: string, nav: string, body: string, opts: { mermaid?: boolean; filter?: boolean } = {}): string {
-  const script = [opts.filter ? FILTER_JS : '', opts.mermaid ? MERMAID_JS : ''].filter(Boolean).join('\n');
+export interface HtmlOpts { offline?: boolean }
+
+function page(title: string, nav: string, body: string, opts: { mermaid?: boolean; filter?: boolean; offline?: boolean } = {}): string {
+  const script = [opts.filter ? FILTER_JS : '', opts.mermaid && !opts.offline ? MERMAID_JS : ''].filter(Boolean).join('\n');
+  const csp = opts.offline
+    ? "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'"
+    : "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; connect-src https://cdn.jsdelivr.net; img-src data:; base-uri 'none'; form-action 'none'";
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; connect-src https://cdn.jsdelivr.net; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="${csp}">
 <meta name="color-scheme" content="light dark">
 <script>try{if(localStorage.getItem("as-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
 <meta name="generator" content="ArchSutra AI">
@@ -105,7 +110,7 @@ function sevCounts(r: AuditResult): Record<string, number> {
   return c;
 }
 
-export function renderAuditHtml(r: AuditResult): string {
+export function renderAuditHtml(r: AuditResult, opts: HtmlOpts = {}): string {
   const c = sevCounts(r);
   const cards = [['Findings', r.findings.length, ''], ['Critical', c.critical, 'sev-critical'], ['High', c.high, 'sev-high'], ['Medium', c.medium, 'sev-medium'], ['Low', c.low, 'sev-low'], ['Info', c.info, 'sev-info']]
     .map(([l, n, k]) => `<div class="card"><b class="${k}">${n}</b><span>${l}</span></div>`).join('');
@@ -121,10 +126,10 @@ ${r.findings.length ? `<div class="filters" role="group" aria-label="Filter by s
 <ul>${r.map.blindSpots.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
 ${r.failedChecks.length ? `<h3>Failed checks</h3><ul>${r.failedChecks.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
 <p class="muted">Skipped: <code>${esc(JSON.stringify(r.map.coverage.skipped))}</code></p>`;
-  return page('Architecture Audit Report', NAV, body, { filter: r.findings.length > 0 });
+  return page('Architecture Audit Report', NAV, body, { filter: r.findings.length > 0, offline: opts.offline });
 }
 
-export function renderCurrentStateHtml(map: ArchMap): string {
+export function renderCurrentStateHtml(map: ArchMap, opts: HtmlOpts = {}): string {
   const row = (k: string, v: string): string => `<tr><th scope="row">${k}</th><td>${esc(v || 'none detected')}</td></tr>`;
   const body = `
 <h2 style="border-top:0;margin-top:0">Stack</h2>
@@ -138,7 +143,7 @@ ${diagram(mermaidContainers(map), 'Numbers on arrows are import counts.')}
 ${map.cycles.length ? `<ul>${map.cycles.map((cy) => `<li><code>${esc(cy.join(' <-> '))}</code></li>`).join('')}</ul>` : '<p class="muted">None detected at module level.</p>'}
 <h2>Blind spots</h2>
 <ul>${map.blindSpots.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>`;
-  return page('Current State (observed)', NAV, body, { mermaid: true });
+  return page('Current State (observed)', NAV, body, { mermaid: true, offline: opts.offline });
 }
 
 /** Safe subset of Markdown for narrative reports. Repository text is untrusted: no raw HTML. */
@@ -285,12 +290,12 @@ function markdownBody(markdown: string): { html: string; mermaid: boolean } {
   return { html: blocks.join('\n') || '<p class="notice">Empty report.</p>', mermaid };
 }
 
-export function renderMarkdownHtml(markdown: string, title: string): string {
+export function renderMarkdownHtml(markdown: string, title: string, opts: HtmlOpts = {}): string {
   const { html, mermaid } = markdownBody(markdown);
-  return page(title, '', html, { mermaid });
+  return page(title, '', html, { mermaid, offline: opts.offline });
 }
 
-export function renderOverviewHtml(r: AuditResult): string {
+export function renderOverviewHtml(r: AuditResult, opts: HtmlOpts = {}): string {
   const c = sevCounts(r);
   const body = `
 <h2 style="border-top:0;margin-top:0">Reports</h2>
@@ -300,5 +305,5 @@ export function renderOverviewHtml(r: AuditResult): string {
 <tr><td>Artifact register</td><td>SHA-256 of every generated file</td><td><a href="architecture-register.json">JSON</a></td></tr>
 </tbody></table></div>
 <p class="notice">Open the HTML files in a browser for a readable view; use the Markdown files in repositories and pull requests, and JSON or SARIF for tools. Use the <code>architecture-audit</code> skill in your AI IDE to add semantic analysis, ADRs and a roadmap on top of this evidence.</p>`;
-  return page('Architecture Documentation', NAV, body);
+  return page('Architecture Documentation', NAV, body, { offline: opts.offline });
 }

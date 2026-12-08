@@ -5,14 +5,19 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 ## Unreleased
 
 ### Added
+- Report writes use a temp file in the same directory, then rename, under an exclusive lock. A foreign file still stops the run before any write. A corrupt `architecture-register.json` still fails closed.
+- `--offline` writes HTML that does not load Mermaid from `cdn.jsdelivr.net`. The diagram source stays in the page. The default stays networked.
+- `rules list`, `rules show <id>`, and `rules test`. `rules test` checks the 30 shipped ids against `docs/handbook/12-rule-catalog.md`.
+- `sign <file> --key <private.pem>` and `verify-report <file.dsse.json> --key <public.pem>` write and check a local Ed25519 DSSE envelope. `audit --output <dir> --sign <private.pem>` and `export --sign <private.pem>` sign `findings.json`. This is not a Sigstore or release attestation. A missing or non-Ed25519 key exits 2.
 - Biome checks `src/` for `noExplicitAny` in the quality workflow (`npm run lint`).
 - `npm run repeat-build` compiles twice and requires the `dist/` bytes to match. Two local runs of `tsc` on 2026-12-08 produced the same hash.
 
 ### Changed
-- Coverage quoted in the README and handbook is the full `dist/` run from 2026-12-08: 88.46% lines, 84.45% branches, 90.55% functions. The old 92.38% figure counted 10 files. The handbook facts table now says 30 rules and 57 tests.
+- Coverage quoted in the README and handbook is the full `dist/` run from 2026-12-08: 88.46% lines, 84.45% branches, 90.55% functions. The old 92.38% figure counted 10 files. The handbook facts table now says 30 rules and 66 tests.
 - The quoted public Scorecard is **7.2 / 10** on commit `8dd6a08` (2026-12-07T19:02:03Z). Maintained, Contributors, Code-Review, and Fuzzing are 0.
 
 ### Fixed
+- UTF-8 BOM no longer shifts line 1. Walk paths stay forward-slash. A line longer than 2000 characters skips the line-rule regular expressions so a backtracking pattern cannot hang. Secret checks on that line still run. Report excerpts strip terminal control sequences. HTML text was already escaped.
 - The weekly audit no longer uses `npx`. On Linux, npm selected the bin name `archsutra` and exited 127 (issue 26, run 47888977154). The reusable workflow packs `archsutra-ai@<version>` and runs `dist/cli.js` with `node`.
 
 ## 0.3.0 - 2026-12-07

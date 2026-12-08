@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { HOSTS, detectHosts, doctor, install, packageRoot, planInstall, uninstall } from './adapters.js';
@@ -8,7 +9,10 @@ import { pathToFileURL } from 'node:url';
 import { UsageError, mark, writeReports, type ReportFile } from './write.js';
 import { isExpired, readSuppressions } from './suppress.js';
 import { buildMap } from './map.js';
-import { markdownTitle, renderAuditHtml, renderCurrentStateHtml, renderMarkdownHtml, renderOverviewHtml } from './html.js';
+import { markdownTitle, renderAuditHtml, renderCurrentStateHtml, renderMarkdownHtml, renderOverviewHtml, type HtmlOpts } from './html.js';
+import { CATALOG, catalogById } from './catalog.js';
+import { CLASSIFICATION } from './rules-extra.js';
+import { assertEd25519Private, signBytes, verifyEnvelope, type ReportEnvelope } from './sign.js';
 import { findingsJson, registerJson, renderAuditReport, renderCurrentState, renderOverview, renderSarif } from './report.js';
 import { diffFindings, renderDrift } from './drift.js';
 import { serveMcp } from './mcp.js';
@@ -43,6 +47,9 @@ Deterministic commands (no AI, no network, read-only unless noted):
   install            install skills/agents into a project (--host, --target)
   uninstall          remove files ArchSutra installed (--host, --target)
   hosts              list adapters and their support level
+  rules list|show|test  print the rule catalog, one rule, or check ids against the handbook
+  sign <file>        write an Ed25519 DSSE envelope next to a file (--key <private.pem>)
+  verify-report <file>  check that envelope (--key <public.pem>)
 
 Semantic judgment (options, STRIDE completion, spend) stays marked unknown.
 Run the matching skill in your IDE to fill those sections. No model API is called.
@@ -69,6 +76,9 @@ Options:
   --max-bytes <n>    total bytes limit (default 125829120)
   --time-budget <s>  walk time limit in seconds (default 15)
   --root <dir>       mcp: only paths inside this directory (default: current directory)
+  --offline          HTML reports do not load Mermaid from cdn.jsdelivr.net
+  --sign <file>      audit and export: Ed25519-sign findings.json (private PEM). Needs --output
+  --key <file>       PEM key for sign (private) or verify-report (public)
   --verbose          extra detail
   --version, --help
 
@@ -85,8 +95,8 @@ interface Args {
 function parse(argv: string[]): Args {
   const flags: Args['flags'] = {};
   const pos: string[] = [];
-  const withValue = ['output', 'host', 'target', 'fail-on', 'format', 'baseline', 'root', 'max-files', 'max-bytes', 'time-budget', 'include', 'exclude', 'history-limit'];
-  const switches = ['json', 'dry-run', 'force', 'verbose', 'version', 'help', 'strict', 'fail-on-new', 'no-score', 'history', 'respect-gitignore'];
+  const withValue = ['output', 'host', 'target', 'fail-on', 'format', 'baseline', 'root', 'max-files', 'max-bytes', 'time-budget', 'include', 'exclude', 'history-limit', 'sign', 'key'];
+  const switches = ['json', 'dry-run', 'force', 'verbose', 'version', 'help', 'strict', 'fail-on-new', 'no-score', 'history', 'respect-gitignore', 'offline'];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '-h') flags.help = true;
@@ -155,20 +165,44 @@ function insideProject(target: string, outputFlag: string, force = false): strin
   return outDir;
 }
 
-function reportBundle(res: Awaited<ReturnType<typeof runAudit>>): ReportFile[] {
+function reportBundle(res: Awaited<ReturnType<typeof runAudit>>, html: HtmlOpts = {}): ReportFile[] {
   const files: ReportFile[] = [
     { path: 'overview.md', content: renderOverview(res) },
-    { path: 'index.html', content: renderOverviewHtml(res) },
+    { path: 'index.html', content: renderOverviewHtml(res, html) },
     { path: 'current-state.md', content: renderCurrentState(res.map) },
-    { path: 'current-state.html', content: renderCurrentStateHtml(res.map) },
+    { path: 'current-state.html', content: renderCurrentStateHtml(res.map, html) },
     { path: 'audit-report.md', content: renderAuditReport(res) },
-    { path: 'audit-report.html', content: renderAuditHtml(res) },
+    { path: 'audit-report.html', content: renderAuditHtml(res, html) },
     { path: 'findings.json', content: JSON.stringify(findingsJson(res), null, 2) },
     { path: 'findings.sarif', content: JSON.stringify(renderSarif(res), null, 2) },
   ];
   const marked = mark(files);
   marked.push({ path: 'architecture-register.json', content: JSON.stringify(registerJson(marked), null, 2) });
   return marked;
+}
+
+function attachSignature(files: ReportFile[], pem: string): ReportFile[] {
+  const findings = files.find((f) => f.path === 'findings.json');
+  if (!findings) throw new UsageError('findings.json missing; nothing to sign.');
+  const envelope = signBytes(Buffer.from(findings.content, 'utf8'), pem);
+  const body = files.filter((f) => f.path !== 'architecture-register.json');
+  body.push({ path: 'findings.json.dsse.json', content: `${JSON.stringify(envelope, null, 2)}\n` });
+  body.push({ path: 'architecture-register.json', content: JSON.stringify(registerJson(body), null, 2) });
+  return body;
+}
+
+async function readSignKey(flags: Args['flags'], cmd: string | undefined): Promise<string | undefined> {
+  if (flags.sign === undefined) return undefined;
+  if (cmd !== 'audit' && cmd !== 'export') throw new UsageError('--sign works with audit and export.');
+  const keyFile = path.resolve(String(flags.sign));
+  let pem: string;
+  try {
+    pem = await fs.readFile(keyFile, 'utf8');
+  } catch {
+    throw new UsageError(`Cannot read signing key ${keyFile}`);
+  }
+  assertEd25519Private(pem);
+  return pem;
 }
 
 function wroteLine(dry: boolean, outDir: string, files: ReportFile[], hint: string): string {
@@ -214,6 +248,9 @@ async function main(): Promise<number> {
   const historyLimit = args.flags['history-limit'] === undefined ? undefined : Number(args.flags['history-limit']);
   if (historyLimit !== undefined && !(Number.isInteger(historyLimit) && historyLimit > 0)) throw new UsageError('--history-limit must be a positive whole number.');
   if (args.flags['fail-on-new'] && args.cmd !== 'audit') throw new UsageError('--fail-on-new works with audit. For two snapshots use drift --fail-on.');
+  const pageOpts: HtmlOpts = { offline: Boolean(args.flags.offline) };
+  const signPem = await readSignKey(args.flags, args.cmd);
+  if (signPem && args.cmd === 'audit' && !('output' in args.flags)) throw new UsageError('--sign needs --output so the signature can sit next to findings.json.');
   const scan = async (dir: string) => runAudit(dir, await walk(dir, limits), { history: Boolean(args.flags.history), historyLimit, noScore: Boolean(args.flags['no-score']) });
   const baselineOf = (dir: string) => path.resolve(String(args.flags.baseline ?? path.join(dir, '.archsutra', 'baseline.json')));
   const save = (root: string, outDir: string, files: ReportFile[]) =>
@@ -255,13 +292,13 @@ async function main(): Promise<number> {
         const outDir = insideProject(target, String(args.flags.output), force);
         const files = mark([
           { path: 'current-state.md', content: renderCurrentState(map) },
-          { path: 'current-state.html', content: renderCurrentStateHtml(map) },
+          { path: 'current-state.html', content: renderCurrentStateHtml(map, pageOpts) },
         ]);
         await save(target, outDir, files);
         out(json, { dryRun: dry, outDir, files: files.map((f) => f.path) }, wroteLine(dry, outDir, files, 'Open current-state.html in a browser. current-state.md is the same report in Markdown.'));
         return EXIT.ok;
       }
-      out(json, map, fmt === 'html' ? renderCurrentStateHtml(map) : renderCurrentState(map));
+      out(json, map, fmt === 'html' ? renderCurrentStateHtml(map, pageOpts) : renderCurrentState(map));
       return EXIT.ok;
     }
     case 'audit': {
@@ -286,11 +323,11 @@ async function main(): Promise<number> {
       const exitReason = code === EXIT.findings ? (args.flags['fail-on-new'] ? 'new-findings' : 'findings') : code === EXIT.incomplete ? 'incomplete' : 'ok';
       if ('output' in args.flags) {
         const outDir = insideProject(target, String(args.flags.output), force);
-        const files = reportBundle(res);
+        const files = signPem ? attachSignature(reportBundle(res, pageOpts), signPem) : reportBundle(res, pageOpts);
         await save(target, outDir, files);
         out(json, { dryRun: dry, outDir, files: files.map((f) => f.path), exitReason }, wroteLine(dry, outDir, files, 'Open index.html in a browser. Each report also has a Markdown file beside it.'));
       } else {
-        out(json, { ...findingsJson(res), exitReason, ...(fresh === undefined ? {} : { newLocations: fresh }) }, fmt === 'html' ? renderAuditHtml(res) : renderAuditReport(res));
+        out(json, { ...findingsJson(res), exitReason, ...(fresh === undefined ? {} : { newLocations: fresh }) }, fmt === 'html' ? renderAuditHtml(res, pageOpts) : renderAuditReport(res));
       }
       if (fresh !== undefined && !json) process.stderr.write(`${fresh} location(s) not in the baseline.\n`);
       return code;
@@ -331,7 +368,7 @@ async function main(): Promise<number> {
         return EXIT.usage;
       }
       const title = markdownTitle(md, path.basename(src, path.extname(src)));
-      const html = renderMarkdownHtml(md, title);
+      const html = renderMarkdownHtml(md, title, pageOpts);
       await save(path.dirname(src), path.dirname(dest), [{ path: path.basename(dest), content: html }]);
       out(json, { dryRun: dry, source: src, output: dest }, `${dry ? 'Would write' : 'Wrote'} ${dest}\nOpen it in a browser. The Markdown file stays beside it.`);
       return EXIT.ok;
@@ -344,7 +381,7 @@ async function main(): Promise<number> {
     case 'export': {
       const outDir = insideProject(target, String(args.flags.output ?? 'docs/architecture'), force);
       const res = await scan(target);
-      const files = reportBundle(res);
+      const files = signPem ? attachSignature(reportBundle(res, pageOpts), signPem) : reportBundle(res, pageOpts);
       await save(target, outDir, files);
       out(json, { dryRun: dry, outDir, files: files.map((f) => f.path) }, wroteLine(dry, outDir, files, 'Open index.html in a browser. Each report also has a Markdown file beside it.'));
       return EXIT.ok;
@@ -408,7 +445,7 @@ async function main(): Promise<number> {
         const outDir = insideProject(root, String(args.flags.output), force);
         const files = mark([
           { path: `${args.cmd}.md`, content: md },
-          { path: `${args.cmd}.html`, content: renderMarkdownHtml(md, title) },
+          { path: `${args.cmd}.html`, content: renderMarkdownHtml(md, title, pageOpts) },
         ]);
         await save(root, outDir, files);
       }
@@ -431,7 +468,7 @@ async function main(): Promise<number> {
         const outDir = insideProject(target, String(args.flags.output), force);
         const files = mark([
           { path: `${args.cmd}.md`, content: md },
-          { path: `${args.cmd}.html`, content: renderMarkdownHtml(md, args.cmd) },
+          { path: `${args.cmd}.html`, content: renderMarkdownHtml(md, args.cmd, pageOpts) },
         ]);
         await save(target, outDir, files);
         out(json, { dryRun: dry, command: args.cmd }, wroteLine(dry, outDir, files, 'Unknown sections stay unknown. The IDE skill fills those.'));
@@ -443,6 +480,99 @@ async function main(): Promise<number> {
         if (gate === EXIT.findings) return gate;
         return strictExit(args.flags, res) ?? EXIT.ok;
       }
+      return EXIT.ok;
+    }
+    case 'rules': {
+      const sub = args.pos[0] ?? 'list';
+      if (sub === 'list') {
+        const text = CATALOG.map((r) => `${r.id.padEnd(12)} ${r.severity.padEnd(10)} ${r.confidence.padEnd(8)} ${r.category.padEnd(22)} ${r.title}`).join('\n');
+        out(json, CATALOG, text);
+        return EXIT.ok;
+      }
+      if (sub === 'show') {
+        const id = args.pos[1];
+        if (!id) throw new UsageError('Use: archsutra rules show <id>');
+        const rule = catalogById(id);
+        if (!rule) throw new UsageError(`Unknown rule "${id}". See: archsutra rules list`);
+        const cls = CLASSIFICATION[rule.id];
+        const text = [`${rule.id}`, `Title: ${rule.title}`, `Severity: ${rule.severity}`, `Confidence: ${rule.confidence}`, `Category: ${rule.category}`, `CWE: ${cls?.[0] ?? '(none)'}`, `OWASP: ${cls?.[1] ?? '(none)'}`].join('\n');
+        out(json, { ...rule, cwe: cls?.[0] ?? null, owasp: cls?.[1] ?? null }, text);
+        return EXIT.ok;
+      }
+      if (sub === 'test') {
+        const handbook = path.join(packageRoot(), 'docs', 'handbook', '12-rule-catalog.md');
+        let text: string;
+        try {
+          text = await fs.readFile(handbook, 'utf8');
+        } catch {
+          throw new UsageError(`Rule catalog not found at ${handbook}`);
+        }
+        const documented = new Set([...text.matchAll(/^\| (AS-[A-Z]+-\d{3}) \|/gm)].map((m) => m[1]));
+        const shipped = CATALOG.map((r) => r.id);
+        const missing = shipped.filter((id) => !documented.has(id));
+        const extra = [...documented].filter((id) => !shipped.includes(id));
+        if (missing.length || extra.length) {
+          process.stderr.write(`rules test failed. missing from handbook: ${missing.join(', ') || 'none'}. handbook ids not in catalog: ${extra.join(', ') || 'none'}.\n`);
+          return EXIT.verifyFailed;
+        }
+        out(json, { ok: true, rules: shipped.length }, `${shipped.length} catalog ids match docs/handbook/12-rule-catalog.md`);
+        return EXIT.ok;
+      }
+      throw new UsageError('Use: archsutra rules list | show <id> | test');
+    }
+    case 'sign': {
+      const file = args.pos[0];
+      const keyPath = args.flags.key;
+      if (!file || typeof keyPath !== 'string') throw new UsageError('Use: archsutra sign <file> --key <private.pem>');
+      const abs = path.resolve(file);
+      let pem: string;
+      let bytes: Buffer;
+      try {
+        pem = await fs.readFile(path.resolve(keyPath), 'utf8');
+      } catch {
+        throw new UsageError(`Cannot read signing key ${keyPath}`);
+      }
+      try {
+        bytes = await fs.readFile(abs);
+      } catch {
+        throw new UsageError(`Cannot read ${abs}`);
+      }
+      const envelope = signBytes(bytes, pem);
+      const dest = args.flags.output ? path.resolve(String(args.flags.output)) : `${abs}.dsse.json`;
+      if (!dest.toLowerCase().endsWith('.json')) throw new UsageError('--output for sign must be a .json file.');
+      await save(path.dirname(abs), path.dirname(dest), [{ path: path.basename(dest), content: `${JSON.stringify(envelope, null, 2)}\n` }]);
+      out(json, { dryRun: dry, output: dest }, `${dry ? 'Would write' : 'Wrote'} ${dest}`);
+      return EXIT.ok;
+    }
+    case 'verify-report': {
+      const file = args.pos[0];
+      const keyPath = args.flags.key;
+      if (!file || typeof keyPath !== 'string') throw new UsageError('Use: archsutra verify-report <file.dsse.json> --key <public.pem>');
+      let pem: string;
+      let raw: string;
+      try {
+        pem = await fs.readFile(path.resolve(keyPath), 'utf8');
+      } catch {
+        throw new UsageError(`Cannot read verify key ${keyPath}`);
+      }
+      try {
+        raw = await fs.readFile(path.resolve(file), 'utf8');
+      } catch {
+        throw new UsageError(`Cannot read ${file}`);
+      }
+      let envelope: ReportEnvelope;
+      try {
+        envelope = JSON.parse(raw) as ReportEnvelope;
+      } catch {
+        throw new UsageError(`${file} is not a JSON DSSE envelope.`);
+      }
+      const result = verifyEnvelope(envelope, pem);
+      const digest = createHash('sha256').update(result.payload).digest('hex');
+      if (!result.ok) {
+        process.stderr.write(`signature mismatch for ${path.resolve(file)}\n`);
+        return EXIT.verifyFailed;
+      }
+      out(json, { ok: true, sha256: digest, payloadType: envelope.payloadType }, `ok ${digest}`);
       return EXIT.ok;
     }
     default: {

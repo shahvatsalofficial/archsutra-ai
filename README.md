@@ -228,7 +228,11 @@ archsutra html <file.md>
 archsutra mcp
 archsutra install|uninstall --host <claude|cursor|codex|copilot|gemini> [--target dir] [--dry-run] [--force]
 archsutra hosts
+archsutra rules list|show <id>|test
+archsutra sign <file> --key <private.pem>
+archsutra verify-report <file.dsse.json> --key <public.pem>
 Flags: --json  --format <md|html>  --dry-run  --output <dir>  --baseline <file>  --fail-on <critical|high|medium|low>  --verbose  --version  --help
+       --offline  --sign <private.pem>  --key <pem>
 ```
 
 Exit codes: `0` ok, `1` findings at or above `--fail-on` / install conflict / failed doctor, `2` usage error, `3` reserved, `4` verification failed, `5` internal error.

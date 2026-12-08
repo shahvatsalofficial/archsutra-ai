@@ -262,7 +262,12 @@ export async function readLines(file: SourceFile): Promise<string[] | null> {
   let out: string[] | null = null;
   try {
     const buf = await fs.readFile(file.abs);
-    out = buf.includes(0) ? null : buf.toString('utf8').split(/\r?\n/);
+    if (buf.includes(0)) out = null;
+    else {
+      let text = buf.toString('utf8');
+      if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+      out = text.split(/\r?\n/);
+    }
   } catch {
     out = null;
   }

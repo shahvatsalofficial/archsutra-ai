@@ -33,6 +33,11 @@ archsutra <command> [path] [options]
 | `baseline create\|update [path]` | yes (`.archsutra/baseline.json`) | no | Record current findings for `audit --fail-on-new`. `create` refuses to overwrite |
 | `suppressions [path]` | no | no | List suppressions and mark expired ones |
 | `mcp` | no | no | MCP server on stdio. Tools: `archsutra_audit`, `archsutra_map`, `archsutra_drift` |
+| `rules list` | no | no | Print the 30 shipped rules |
+| `rules show <id>` | no | no | One rule, plus CWE and OWASP when the rule has them |
+| `rules test` | no | no | Check shipped ids against `docs/handbook/12-rule-catalog.md`. Exit 4 on a mismatch |
+| `sign <file>` | yes | no | Write `<file>.dsse.json`, an Ed25519 DSSE envelope. Needs `--key <private.pem>`. Not a Sigstore attestation |
+| `verify-report <file.dsse.json>` | no | no | Check that envelope with `--key <public.pem>`. Exit 4 on a mismatch |
 
 ## Options
 
@@ -55,6 +60,9 @@ archsutra <command> [path] [options]
 | `--include`, `--exclude <globs>` | scan commands | Comma-separated globs; `.archsutraignore` works too |
 | `--respect-gitignore` | scan commands | Skip what git ignores |
 | `--root <dir>` | `mcp` | Only paths inside this directory are readable (default: current directory) |
+| `--offline` | report HTML | Do not load Mermaid from `cdn.jsdelivr.net`. Diagram source stays in the page |
+| `--sign <private.pem>` | `audit`, `export` | Ed25519-sign `findings.json` into `findings.json.dsse.json`. `audit` also needs `--output`. Missing or non-Ed25519 key exits 2 |
+| `--key <pem>` | `sign`, `verify-report` | Private key for `sign`, public key for `verify-report` |
 | `--fail-on <sev>` | `audit` | Exit 1 if any finding is at or above `critical`, `high`, `medium` or `low` |
 | `--verbose` | all | Extra detail; stack trace on internal error |
 | `--version`, `--help` | all | |
@@ -82,6 +90,9 @@ archsutra <command> [path] [options]
 | `findings.json` | JSON, schema 1.1.0 | Findings, scorecard, coverage, blind spots, failed checks |
 | `findings.sarif` | SARIF 2.1.0 | One result per evidence location |
 | `architecture-register.json` | JSON | Artifact list with SHA-256 hashes and timestamp |
+| `findings.json.dsse.json` | JSON | Present only with `--sign`. Local Ed25519 signature of the `findings.json` bytes |
+
+Each report file is written to a temporary file in the same directory and renamed into place. A lock stops two runs from interleaving. A file ArchSutra did not create still stops the run before any write.
 
 Real examples: [`examples/brownfield-monolith/sample-output/`](../../examples/brownfield-monolith/sample-output/audit-report.md).
 
@@ -98,6 +109,10 @@ archsutra install --host copilot --target . --dry-run
 archsutra install --host codex --target .
 archsutra uninstall --host codex --target .
 archsutra verify .
+archsutra rules list
+archsutra rules show AS-SEC-001
+archsutra rules test
+archsutra export . --output docs/architecture --offline
 ```
 
 ## Environment
