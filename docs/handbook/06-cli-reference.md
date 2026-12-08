@@ -117,7 +117,48 @@ archsutra export . --output docs/architecture --offline
 
 ## Environment
 
-None required. The CLI reads no environment variables and sends no data anywhere.
+None required. `ARCHSUTRA_OFFLINE=1` is the same socket refusal as `--offline`. The CLI sends no data anywhere.
+
+## Network
+
+No command opens a socket. `--offline` (or `ARCHSUTRA_OFFLINE=1`) throws if this process later calls a socket, DNS, or `fetch`. There is no intel-sync command, so nothing is exempt. The Quality job `Air-gapped audit` runs `audit --offline` inside a network namespace on Ubuntu. macOS is not in that job.
+
+| Command | Opens a socket |
+|---|---|
+| `init` | no |
+| `doctor` | no |
+| `map` | no |
+| `audit` | no |
+| `review` | no |
+| `design` | no |
+| `threat-model` | no |
+| `modernize` | no |
+| `cost` | no |
+| `drift` | no |
+| `compare` | no |
+| `baseline` | no |
+| `suppressions` | no |
+| `verify` | no |
+| `export` | no |
+| `html` | no |
+| `mcp` | no |
+| `install` | no |
+| `uninstall` | no |
+| `hosts` | no |
+| `rules` | no |
+| `sign` | no |
+| `verify-report` | no |
+| `help` | no |
+| `version` | no |
+
+An air-gapped install uses the packed tarball only. `archsutra-ai` has no runtime dependencies.
+
+```bash
+npm pack
+npm install ./archsutra-ai-*.tgz --omit=dev --offline --ignore-scripts
+```
+
+`audit --sign` and `export --sign` write `findings.json.dsse.json`. The signed bytes are a statement: tool version, rule-set SHA-256, `intelBundle` `not-shipped` and that string's SHA-256, repo commit when git is available, time, and the SHA-256 of each report file. There is no intel bundle in this package. `sign <file>` still signs the raw file. This is not a Sigstore attestation.
 
 ## Files created in your project
 

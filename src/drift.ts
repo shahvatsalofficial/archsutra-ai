@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { mdCode } from './text.js';
 import type { Evidence, Finding, Severity } from './types.js';
 
 /**
@@ -65,7 +66,7 @@ export function diffFindings(before: Finding[], after: Finding[]): DriftReport {
 }
 
 export function renderDrift(report: DriftReport, title: string): string {
-  const line = (r: DriftRow) => `- ${r.rule} ${r.path}${r.before ? ` ${r.before}` : ''}${r.before && r.after ? ' ->' : ''} ${r.after ?? ''}`.replace(/\s+/g, ' ').trim();
+  const line = (r: DriftRow) => `- ${r.rule} ${mdCode(r.path)}${r.before ? ` ${r.before}` : ''}${r.before && r.after ? ' ->' : ''} ${r.after ?? ''}`.replace(/\s+/g, ' ').trim();
   return [
     `# ${title}`,
     '',

@@ -5,6 +5,8 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 ## Unreleased
 
 ### Added
+- `--offline` and `ARCHSUTRA_OFFLINE=1` refuse a later socket, DNS lookup, HTTP request, or `fetch`. The Quality job `Air-gapped audit` runs `audit --offline` inside a network namespace. The handbook lists every command as opening no socket. An air-gapped install is the packed tarball with `npm install --offline`.
+- `audit --sign` and `export --sign` sign a statement: tool version, rule-set SHA-256, intel bundle `not-shipped` and its SHA-256, repo commit when git answers, time, and the SHA-256 of each report file. `verify-report` prints those fingerprints. `sign <file>` still signs the raw file bytes. This is not a Sigstore attestation.
 - Report writes use a temp file in the same directory, then rename, under an exclusive lock. A foreign file still stops the run before any write. A corrupt `architecture-register.json` still fails closed.
 - `--offline` writes HTML that does not load Mermaid from `cdn.jsdelivr.net`. The diagram source stays in the page. The default stays networked.
 - `rules list`, `rules show <id>`, and `rules test`. `rules test` checks the 30 shipped ids against `docs/handbook/12-rule-catalog.md`.
@@ -13,11 +15,11 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 - `npm run repeat-build` compiles twice and requires the `dist/` bytes to match. Two local runs of `tsc` on 2026-12-08 produced the same hash.
 
 ### Changed
-- Coverage quoted in the README and handbook is the full `dist/` run from 2026-12-08: 88.46% lines, 84.45% branches, 90.55% functions. The old 92.38% figure counted 10 files. The handbook facts table now says 30 rules and 66 tests.
+- Coverage quoted in the README and handbook is the full `dist/` run from 2026-12-08: 88.46% lines, 84.45% branches, 90.55% functions. The old 92.38% figure counted 10 files. The handbook facts table now says 30 rules and 72 tests.
 - The quoted public Scorecard is **7.2 / 10** on commit `8dd6a08` (2026-12-07T19:02:03Z). Maintained, Contributors, Code-Review, and Fuzzing are 0.
 
 ### Fixed
-- UTF-8 BOM no longer shifts line 1. Walk paths stay forward-slash. A line longer than 2000 characters skips the line-rule regular expressions so a backtracking pattern cannot hang. Secret checks on that line still run. Report excerpts strip terminal control sequences. HTML text was already escaped.
+- UTF-8 BOM no longer shifts line 1. UTF-16 text is scanned with a BOM and without one when the bytes are UTF-16. A NUL that is not UTF-16 stays binary. Walk paths stay forward-slash, including a path longer than 260 characters when the operating system allows the file. On a case-insensitive disk, `Readme.md` and `README.md` are one file. A line longer than 2000 characters skips the line-rule regular expressions so a backtracking pattern cannot hang. Secret checks on that line still run. Every shipped line, secret, credential, SQL, and shell pattern is tested against a 1 MB line. Report excerpts strip terminal control sequences. HTML text was already escaped.
 - The weekly audit no longer uses `npx`. On Linux, npm selected the bin name `archsutra` and exited 127 (issue 26, run 47888977154). The reusable workflow packs `archsutra-ai@<version>` and runs `dist/cli.js` with `node`.
 
 ## 0.3.0 - 2026-12-07
