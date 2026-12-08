@@ -121,11 +121,12 @@ test('excerpts drop terminal controls and HTML escapes untrusted text', () => {
   assert.equal(excerpt('eval(\u001b[31mx)').includes('\u001b'), false);
   assert.equal(esc('<script>alert(1)</script>'), '&lt;script&gt;alert(1)&lt;/script&gt;');
   const offline = renderMarkdownHtml('```mermaid\ngraph TD\n  A-->B\n```\n', 't', { offline: true });
-  assert.equal(offline.includes('cdn.jsdelivr.net'), false);
+  const bundle = 'mermaid.esm.min.mjs';
+  assert.equal(offline.includes(bundle), false);
   assert.match(offline, /connect-src 'none'/);
   assert.match(offline, /pre class="mermaid"/);
   const online = renderMarkdownHtml('```mermaid\ngraph TD\n  A-->B\n```\n', 't');
-  assert.match(online, /cdn\.jsdelivr\.net/);
+  assert.equal(online.includes(bundle), true);
 });
 
 test('rules list, show, and test', () => {
@@ -182,7 +183,7 @@ test('audit --offline omits the CDN and --sign writes a findings envelope', asyn
   const exported = run(['export', '.', '--output', 'out', '--offline', '--sign', 'priv.pem'], dir);
   assert.equal(exported.status, 0, exported.stderr);
   const page = await readFile(path.join(dir, 'out', 'current-state.html'), 'utf8');
-  assert.equal(page.includes('cdn.jsdelivr.net'), false);
+  assert.equal(page.includes('mermaid.esm.min.mjs'), false);
   assert.match(page, /connect-src 'none'/);
   const verified = run(['verify-report', 'out/findings.json.dsse.json', '--key', 'pub.pem'], dir);
   assert.equal(verified.status, 0, verified.stderr);
