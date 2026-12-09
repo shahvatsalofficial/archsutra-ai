@@ -37,7 +37,7 @@ Use the [false-positive template](https://github.com/shahvatsalofficial/archsutr
 
 ## Pull requests
 
-Small, focused PRs. Run `npm test` and `npm run verify`. Describe what changed and how you verified it.
+Small, focused PRs. Run `npm test`, `npm run verify`, and for redaction or heuristic changes also `npm run mutation`. Describe what changed and how you verified it. Mutation score must stay at or above 70% on the ranges in `stryker.config.json`. Release candidates also run `npm run canary` (list + broken-rule self-check); a full 100-repo scan is `npm run canary:run`.
 
 ## Good first issues
 

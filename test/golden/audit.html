@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<script>try{if(localStorage.getItem("as-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<meta name="generator" content="ArchSutra AI">
+<title>Architecture Audit Report</title>
+<style>
+:root{--bg:#fbfbfd;--card:#fff;--soft:#f2f3f8;--text:#15181e;--muted:#565e6e;--line:#e1e4ec;--accent:#4338ca;--crit:#b42318;--high:#c2410c;--med:#8a5a00;--low:#1d4ed8;--info:#565e6e;--ok:#17794a;color-scheme:light}
+html[data-theme=dark]{--bg:#0c0f14;--card:#131820;--soft:#1a202a;--text:#e8ebf2;--muted:#a2abbb;--line:#262e3b;--accent:#a5a8ff;--crit:#ff8a80;--high:#ffab70;--med:#f0c36a;--low:#8fb4ff;--info:#a2abbb;--ok:#5fd39a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+:not(pre)>code{background:var(--soft);border:1px solid var(--line);padding:.1em .35em;border-radius:6px;overflow-wrap:anywhere}
+.wrap{max-width:1000px;margin:0 auto;padding:24px 20px 56px}
+header.top{border-bottom:1px solid var(--line);background:var(--card)}header.top .wrap{padding-block:18px}
+h1{font-size:clamp(1.6rem,3vw,2.2rem);letter-spacing:-.02em;margin:.1em 0}h2{font-size:1.35rem;margin:2em 0 .6em;padding-top:1em;border-top:1px solid var(--line)}h3{margin:0;font-size:1.02rem}
+.muted{color:var(--muted)}.nav a{margin-right:14px}.lede{color:var(--muted);margin:.2em 0 0}
+.notice{margin:16px 0;padding:12px 16px;border:1px solid var(--line);background:var(--soft);border-radius:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:16px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.card b{display:block;font-size:1.8rem;line-height:1.1}.card span{color:var(--muted);font-size:.85rem}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:12px 0}table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;vertical-align:top;padding:9px 13px;border-bottom:1px solid var(--line)}th{background:var(--soft)}tr:last-child td{border-bottom:0}
+.badge{display:inline-block;padding:1px 9px;border-radius:999px;border:1px solid currentColor;font-size:.78rem;font-weight:650;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+.sev-critical{color:var(--crit)}.sev-high{color:var(--high)}.sev-medium{color:var(--med)}.sev-low{color:var(--low)}.sev-info{color:var(--info)}
+.r-strong{color:var(--ok)}.r-adequate{color:var(--med)}.r-weak{color:var(--high)}.r-critical{color:var(--crit)}.r-no,.r-not{color:var(--muted)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.filters button{font:inherit;font-size:.88rem;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+details.finding{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:4px 16px}
+details.finding summary{cursor:pointer;padding:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.fid{font-family:ui-monospace,monospace;font-size:.82rem;color:var(--muted)}
+.fbody{padding:4px 0 14px}.fbody dt{font-weight:650;margin-top:.8em}.fbody dd{margin:.15em 0 0}.ev{list-style:none;padding:0;margin:.2em 0}.ev li{margin:.2em 0}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow:auto}
+figure.diagram{margin:12px 0;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow-x:auto}pre.mermaid{background:transparent;border:0;padding:0;text-align:center}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.tt{float:right;font:inherit;font-size:.85rem;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
+@media print{.tt{display:none}.filters,.nav{display:none}details.finding{break-inside:avoid}details.finding:not([open])>*{display:block}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><button class="tt" type="button" aria-label="Toggle light and dark theme" onclick="var d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';if(n==='dark')d.dataset.theme='dark';else delete d.dataset.theme;try{localStorage.setItem('as-theme',n)}catch(e){}if(document.querySelector('pre.mermaid'))location.reload()">Theme</button><nav class="nav" aria-label="Report pages"><a href="index.html">Overview</a><a href="audit-report.html">Audit report</a><a href="current-state.html">Current state</a></nav><h1>Architecture Audit Report</h1><p class="lede">Generated <stamp></p></div></header>
+<main class="wrap">
+
+<h2 style="border-top:0;margin-top:0">Summary</h2>
+<div class="cards"><div class="card"><b class="">3</b><span>Findings</span></div><div class="card"><b class="sev-critical">0</b><span>Critical</span></div><div class="card"><b class="sev-high">1</b><span>High</span></div><div class="card"><b class="sev-medium">2</b><span>Medium</span></div><div class="card"><b class="sev-low">0</b><span>Low</span></div><div class="card"><b class="sev-info">0</b><span>Info</span></div></div>
+<p>Files scanned: <b>2</b>. Stack observed: JavaScript.</p>
+<h2>Scorecard</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Category</th><th scope="col">Rating</th><th scope="col">Confidence</th><th scope="col">Basis</th></tr></thead><tbody><tr><td>Security</td><td><span class="badge r-weak">weak</span></td><td>low</td><td>1 finding(s): 0 critical, 1 high, 0 medium, 0 low. 19 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality.</td></tr><tr><td>Maintainability</td><td><span class="badge r-adequate">adequate</span></td><td>low</td><td>1 finding(s): 0 critical, 0 high, 1 medium, 0 low. 5 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality.</td></tr><tr><td>Operability</td><td><span class="badge r-adequate">adequate</span></td><td>low</td><td>1 finding(s): 0 critical, 0 high, 1 medium, 0 low. 2 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality.</td></tr><tr><td>Supply chain</td><td><span class="badge r-no">no findings</span></td><td>low</td><td>0 finding(s): 0 critical, 0 high, 0 medium, 0 low. 3 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality.</td></tr><tr><td>Developer experience</td><td><span class="badge r-no">no findings</span></td><td>low</td><td>0 finding(s): 0 critical, 0 high, 0 medium, 0 low. 2 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality.</td></tr><tr><td>Reliability</td><td><span class="badge r-not">not assessed</span></td><td>none</td><td>Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill; see the roadmap in docs/handbook/09-compatibility-and-roadmap.md.</td></tr><tr><td>Performance</td><td><span class="badge r-not">not assessed</span></td><td>none</td><td>Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill; see the roadmap in docs/handbook/09-compatibility-and-roadmap.md.</td></tr><tr><td>Scalability</td><td><span class="badge r-not">not assessed</span></td><td>none</td><td>Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill; see the roadmap in docs/handbook/09-compatibility-and-roadmap.md.</td></tr><tr><td>Data integrity</td><td><span class="badge r-not">not assessed</span></td><td>none</td><td>Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill; see the roadmap in docs/handbook/09-compatibility-and-roadmap.md.</td></tr><tr><td>Cost</td><td><span class="badge r-not">not assessed</span></td><td>none</td><td>Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill; see the roadmap in docs/handbook/09-compatibility-and-roadmap.md.</td></tr></tbody></table></div>
+<h2>Findings</h2>
+<div class="filters" role="group" aria-label="Filter by severity"><button type="button" data-sev="all" aria-pressed="true">All (3)</button><button type="button" data-sev="high" aria-pressed="false">high (1)</button><button type="button" data-sev="medium" aria-pressed="false">medium (2)</button></div><details class="finding sev-high" data-sev="high" open>
+<summary><span class="badge sev-high">high</span><h3>Dynamic code or shell execution</h3><span class="fid">AS-SEC-004#001</span><span class="muted">confidence: medium</span></summary>
+<div class="fbody"><p class="muted">Category: security</p><p><b>Evidence</b></p><ul class="ev"><li><span class="badge" style="color:var(--muted)">observed</span> <code>src/a.js:1</code> <code>eval(userInput);</code></li></ul>
+<dl><dt>Impact</dt><dd>If any input reaches these calls, an attacker can execute arbitrary code or commands.</dd><dt>Why it matters</dt><dd>Injection (OWASP A03) frequently starts at eval/exec style sinks.</dd><dt>Fix</dt><dd>Replace with a safe API (argument arrays, parsers, allowlists). Never build commands or code from strings that include external input.</dd><dt>How to verify</dt><dd>Trace data flow into each call; add a unit test with hostile input.</dd><dt>Acceptance criteria</dt><dd>No eval/Function/shell-string execution remains, or each remaining use is documented with a proven constant input.</dd><dt>Effort / owner</dt><dd>M / application developer</dd><dt>Caveats and false-positive notes</dt><dd>Pattern match only. The call may only receive constants; confirm by data-flow review.</dd><dt>References</dt><dd><a href="https://owasp.org/Top10/" rel="noopener noreferrer">https://owasp.org/Top10/</a></dd></dl></div>
+</details>
+<details class="finding sev-medium" data-sev="medium">
+<summary><span class="badge sev-medium">medium</span><h3>No CI pipeline configuration found</h3><span class="fid">AS-OPS-001#001</span><span class="muted">confidence: medium</span></summary>
+<div class="fbody"><p class="muted">Category: operability</p><p><b>Evidence</b></p><ul class="ev"><li><span class="badge" style="color:var(--muted)">unknown</span> <code>.</code> <code>No GitHub Actions, GitLab CI, Azure Pipelines, Jenkins or CircleCI files found</code></li></ul>
+<dl><dt>Impact</dt><dd>Regressions and architecture drift are not caught automatically.</dd><dt>Why it matters</dt><dd>Automated gates are the cheapest enforcement of architectural rules.</dd><dt>Fix</dt><dd>Add CI that builds, tests, lints and runs dependency/secret scans on every pull request.</dd><dt>How to verify</dt><dd>Open a PR and confirm the pipeline runs.</dd><dt>Acceptance criteria</dt><dd>A required status check runs build + tests on every PR.</dd><dt>Effort / owner</dt><dd>S / DevOps</dd><dt>Caveats and false-positive notes</dt><dd>CI may live outside this repository.</dd></dl></div>
+</details>
+<details class="finding sev-medium" data-sev="medium">
+<summary><span class="badge sev-medium">medium</span><h3>No test files found</h3><span class="fid">AS-OPS-002#001</span><span class="muted">confidence: medium</span></summary>
+<div class="fbody"><p class="muted">Category: maintainability</p><p><b>Evidence</b></p><ul class="ev"><li><span class="badge" style="color:var(--muted)">unknown</span> <code>.</code> <code>No test/, tests/, __tests__, *.test.*, *.spec.* or *_test.* files found</code></li></ul>
+<dl><dt>Impact</dt><dd>Refactoring and modernization are high-risk without a safety net.</dd><dt>Why it matters</dt><dd>Tests are the precondition for safe evolution.</dd><dt>Fix</dt><dd>Add characterization tests around critical paths before changing them.</dd><dt>How to verify</dt><dd>Run the suite in CI and track coverage trend.</dd><dt>Acceptance criteria</dt><dd>Critical user journeys have automated tests that run in CI.</dd><dt>Effort / owner</dt><dd>L / application developer</dd><dt>Caveats and false-positive notes</dt><dd>Tests may live in another repository.</dd></dl></div>
+</details>
+<h2>Scope and blind spots</h2>
+<ul><li>Runtime behaviour, deployed topology, and data volumes are not observable from source alone.</li><li>Dependency edges are module-level. JS/TS uses relative imports. Python uses the top package name. Go, Java, Kotlin, C#, and Rust match an import suffix to a module path. Dynamic imports, path aliases, and DI wiring may be missed. PHP, Ruby, Swift, and Dart are detected and not graphed.</li></ul>
+
+<p class="muted">Skipped: <code>{&quot;ignoredDirs&quot;:0,&quot;tooLarge&quot;:0,&quot;binary&quot;:0,&quot;symlinks&quot;:0,&quot;overBudget&quot;:0,&quot;excluded&quot;:0}</code></p>
+<footer>Review aid only. Not a certification, compliance attestation, security guarantee or legal advice. Findings marked <code>inferred</code> or <code>unknown</code> are hypotheses; absence of findings does not prove absence of problems. Secrets are redacted.</footer>
+</main>
+<script type="module">
+const btns=[...document.querySelectorAll('.filters button')];
+btns.forEach(b=>b.addEventListener('click',()=>{const s=b.dataset.sev;btns.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+document.querySelectorAll('details.finding').forEach(d=>{d.hidden=!(s==='all'||d.dataset.sev===s)})}));</script>
+</body>
+</html>

@@ -68,12 +68,20 @@
     "docs": "node scripts/build-charts.mjs && node scripts/build-docs.mjs",
     "charts": "node scripts/build-charts.mjs",
     "lint": "biome check src",
-    "repeat-build": "node scripts/repeat-build.mjs"
+    "repeat-build": "node scripts/repeat-build.mjs",
+    "mutation": "npm run build && node scripts/run-mutation.mjs",
+    "canary": "npm run build && node scripts/canary.mjs --list && node scripts/canary.mjs --self-check",
+    "canary:run": "npm run build && node scripts/canary.mjs --run"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
+    "@stryker-mutator/core": "^9.2.0",
     "@types/node": "^26.6.6",
     "fast-check": "^4.5.3",
     "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "minimatch": "^10.1.1",
+    "zod": "^4.1.12"
   }
 }
