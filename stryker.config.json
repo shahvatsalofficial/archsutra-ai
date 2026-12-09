@@ -1,0 +1,60 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "packageManager": "npm",
+  "testRunner": "command",
+  "commandRunner": {
+    "command": "node --test test/property.test.mjs test/mutation-target.test.mjs"
+  },
+  "mutate": [
+    "dist/redact.js:24-67",
+    "dist/heuristics.js:7-19",
+    "dist/heuristics.js:85-104"
+  ],
+  "ignorePatterns": [
+    "node_modules",
+    ".git",
+    "docs",
+    "skills",
+    "agents",
+    "examples",
+    "fixtures",
+    "coverage",
+    "reports",
+    ".stryker-tmp",
+    "test/golden",
+    "src"
+  ],
+  "tsconfigFile": "stryker.empty.json",
+  "inPlace": true,
+  "disableTypeChecks": false,
+  "ignoreStatic": true,
+  "timeoutMS": 60000,
+  "concurrency": 4,
+  "reporters": ["clear-text", "json", "html"],
+  "htmlReporter": {
+    "fileName": "reports/mutation/mutation.html"
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/mutation.json"
+  },
+  "thresholds": {
+    "high": 80,
+    "low": 70,
+    "break": 70
+  },
+  "dryRunTimeoutMinutes": 5,
+  "cleanTempDir": true,
+  "mutator": {
+    "excludedMutations": [
+      "StringLiteral",
+      "TemplateLiteral",
+      "ObjectLiteral",
+      "ArrayDeclaration",
+      "Regex",
+      "ConditionalExpression",
+      "UpdateOperator",
+      "BooleanLiteral",
+      "ArithmeticOperator"
+    ]
+  }
+}

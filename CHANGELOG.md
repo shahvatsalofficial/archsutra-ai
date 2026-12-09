@@ -5,6 +5,7 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 ## Unreleased
 
 ### Added
+- Stryker mutation testing on the tested ranges of `dist/redact.js` and `dist/heuristics.js` with a break threshold of 70% (local run scored 95.83%). Quality job `Mutation score floor` enforces it. Property tests cover redaction, `safeJoin`, and `compileGlob`. Golden snapshots cover findings JSON, SARIF, Markdown, and HTML. A 100-repo canary list lives in `docs/proof/canary/repos.txt`. `npm run canary` checks the list and proves a deliberately broken `AS-SEC-004` fails the finding-delta gate. macOS stays out of CI.
 - `--offline` and `ARCHSUTRA_OFFLINE=1` refuse a later socket, DNS lookup, HTTP request, or `fetch`. The Quality job `Air-gapped audit` runs `audit --offline` inside a network namespace. The handbook lists every command as opening no socket. An air-gapped install is the packed tarball with `npm install --offline`.
 - `audit --sign` and `export --sign` sign a statement: tool version, rule-set SHA-256, intel bundle `not-shipped` and its SHA-256, repo commit when git answers, time, and the SHA-256 of each report file. `verify-report` prints those fingerprints. `sign <file>` still signs the raw file bytes. This is not a Sigstore attestation.
 - Report writes use a temp file in the same directory, then rename, under an exclusive lock. A foreign file still stops the run before any write. A corrupt `architecture-register.json` still fails closed.
@@ -15,7 +16,7 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 - `npm run repeat-build` compiles twice and requires the `dist/` bytes to match. Two local runs of `tsc` on 2026-12-08 produced the same hash.
 
 ### Changed
-- Coverage quoted in the README and handbook is the full `dist/` run from 2026-12-08: 88.46% lines, 84.45% branches, 90.55% functions. The old 92.38% figure counted 10 files. The handbook facts table now says 30 rules and 72 tests.
+- Coverage quoted in the README and handbook is the full `dist/` run from 2026-12-08: 88.46% lines, 84.45% branches, 90.55% functions. The old 92.38% figure counted 10 files. The handbook facts table now says 30 rules and 87 tests.
 - The quoted public Scorecard is **7.2 / 10** on commit `8dd6a08` (2026-12-07T19:02:03Z). Maintained, Contributors, Code-Review, and Fuzzing are 0.
 
 ### Fixed

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.1.0",
+  "findings": [
+    {
+      "rule": "AS-OPS-001",
+      "severity": "medium",
+      "evidence": [
+        {
+          "path": ".",
+          "startLine": null,
+          "kind": "unknown"
+        }
+      ]
+    },
+    {
+      "rule": "AS-OPS-002",
+      "severity": "medium",
+      "evidence": [
+        {
+          "path": ".",
+          "startLine": null,
+          "kind": "unknown"
+        }
+      ]
+    },
+    {
+      "rule": "AS-SEC-004",
+      "severity": "high",
+      "evidence": [
+        {
+          "path": "src/a.js",
+          "startLine": 1,
+          "kind": "observed"
+        }
+      ]
+    }
+  ]
+}

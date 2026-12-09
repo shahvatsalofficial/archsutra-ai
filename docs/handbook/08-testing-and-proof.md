@@ -10,24 +10,31 @@ Trust should be earned with evidence you can re-run. Everything below is reprodu
 git clone https://github.com/shahvatsalofficial/archsutra-ai
 cd archsutra-ai
 npm ci
-npm test                       # builds, then runs 72 tests
+npm test                       # builds, then runs 87 tests
 npm run coverage               # line, branch, function coverage
 node scripts/eval.mjs          # labeled-fixture precision / recall (regression suite)
 node dist/cli.js verify .      # validates skills, agents, links, diagrams
 node dist/cli.js audit .       # the tool audits itself
 node scripts/bench.mjs         # synthetic performance benchmark
 node scripts/contrast.mjs      # WCAG contrast of the docs site tokens
+npm run mutation               # Stryker on redact and heuristics (break under 70%)
+npm run canary                 # 100-repo list + broken-rule self-check
 ```
+
+Mutation score target: **70%** break threshold on the tested ranges of `dist/redact.js` (`detectSecrets`, `redact`, `excerpt`) and `dist/heuristics.js` (`isVendoredPath`, `isMinified`, `plausibleSecretValue`) in `stryker.config.json`. The Quality job `Mutation score floor` enforces it. Canary list: [`docs/proof/canary/repos.txt`](../proof/canary/repos.txt) (100 repos). macOS is not in CI.
 
 ## 2. Automated test results
 
-The suite is 72 tests. An earlier capture (57 tests, 57 passed) stays in [`docs/proof/test-results.txt`](../proof/test-results.txt).
+The suite is 87 tests. An earlier capture (57 tests, 57 passed) stays in [`docs/proof/test-results.txt`](../proof/test-results.txt).
 
 Groups:
 
 | Group | What it covers |
 |---|---|
 | Safety | secret redaction, path traversal, symlinks not followed, hostile file names, binary files, byte and file budgets, pathological long lines (ReDoS guard) |
+| Mutation targets | focused redact and heuristics cases for Stryker |
+| Golden snapshots | findings JSON, SARIF, Markdown, HTML for a planted `eval` fixture |
+| Property | `fast-check` on redaction, `safeJoin`, and `compileGlob` |
 | Analysis | module map, cycles, stack detection, seeded findings with evidence, clean project has no high findings |
 | Precision regressions | each class of false positive found in the real-world evaluation has a test (comments, docstrings, dummy credentials, vendored files, shell vs SQL, public web ports, JWT `verify=False`, dev-tooling Dockerfiles) |
 | Installer | idempotent install and uninstall for all hosts, conflict protection, backups, user-edited files kept, documented frontmatter only (Claude, Cursor, Copilot) |

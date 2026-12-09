@@ -23,15 +23,31 @@
 ## Release procedure
 
 1. Update `CHANGELOG.md` and the version in `package.json`, `CITATION.cff`, `llms.txt` and the docs (`node scripts/build-docs.mjs` reads the version).
-2. Run `npm test`, `npm run verify`, `node scripts/eval.mjs`, `node scripts/labeled-recall.mjs <workdir>`, `node scripts/bench.mjs`, `node scripts/build-docs.mjs`.
-3. Commit with sign-off (`git commit -s`), push, wait for the CI matrix and CodeQL.
-4. Tag and push the tag:
+2. Run `npm test`, `npm run verify`, `npm run mutation`, `npm run canary`, `node scripts/eval.mjs`, `node scripts/labeled-recall.mjs <workdir>`, `node scripts/bench.mjs`, `node scripts/build-docs.mjs`.
+3. For a release candidate, run `npm run canary:run` (shallow-clones the 100 repos in `docs/proof/canary/repos.txt` and audits each). Compare the new findings digests with the previous release baseline using `node scripts/canary.mjs --compare old.json new.json`. Any unexpected delta blocks the release.
+4. Commit with sign-off (`git commit -s`), push, wait for the CI matrix, Quality (including mutation and canary self-check), and CodeQL.
+5. Tag and push the tag:
    ```bash
    git tag -s vX.Y.Z -m "ArchSutra AI vX.Y.Z"   # or an unsigned annotated tag: git tag -a
    git push origin vX.Y.Z
    ```
-5. The `Release` workflow runs tests again, then publishes the release with the tarball, `sbom-production.cdx.json`, `sbom-full.cdx.json`, `SHA256SUMS` and the attestation.
-6. Verify (see below) and update `docs/handbook/13-trust-and-assurance.md`.
+6. The `Release` workflow runs tests again, then publishes the release with the tarball, `sbom-production.cdx.json`, `sbom-full.cdx.json`, `SHA256SUMS` and the attestation.
+7. Verify (see below) and update `docs/handbook/13-trust-and-assurance.md`.
+
+## Rollback
+
+If a published version is wrong:
+
+1. Do not delete the git tag or the npm version. Published versions stay forever.
+2. Publish a fixed version as soon as it is ready.
+3. Deprecate the bad npm version so installs warn:
+
+```bash
+npm deprecate archsutra-ai@X.Y.Z "Broken release. Use Y.Y.Z."
+```
+
+4. Open a GitHub Security Advisory when the break is a security issue.
+5. Note the deprecate and the fixed version in `CHANGELOG.md` and the Trust centre.
 
 ## Verify a release
 

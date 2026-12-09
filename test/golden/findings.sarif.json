@@ -1,0 +1,34 @@
+{
+  "results": [
+    {
+      "ruleId": "AS-OPS-001",
+      "level": "warning",
+      "locations": [
+        {
+          "uri": "README.md",
+          "startLine": 1
+        }
+      ]
+    },
+    {
+      "ruleId": "AS-OPS-002",
+      "level": "warning",
+      "locations": [
+        {
+          "uri": "README.md",
+          "startLine": 1
+        }
+      ]
+    },
+    {
+      "ruleId": "AS-SEC-004",
+      "level": "error",
+      "locations": [
+        {
+          "uri": "src/a.js",
+          "startLine": 1
+        }
+      ]
+    }
+  ]
+}
