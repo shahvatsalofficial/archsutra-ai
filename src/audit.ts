@@ -9,6 +9,9 @@ import { scanHistory } from './history.js';
 import { CLASSIFICATION, EXTRA_RULES, SQL_BLOCK, SQL_OPENER, type Draft, type LineRule } from './rules-extra.js';
 import type { AuditResult, Corpus, Evidence, Finding, ScoreEntry, Severity, SourceFile } from './types.js';
 import { CICD_CLASSIFICATION, CICD_RULE_IDS, cicdDrafts, isCicdFile, scanCicd } from './pack-cicd.js';
+import { CLOUD_CLASSIFICATION, CLOUD_RULE_IDS, cloudDrafts, isCloudFile, scanCloud } from './pack-cloud.js';
+import { DB_CLASSIFICATION, DB_RULE_IDS, dbDrafts, isDbFile, scanDb } from './pack-db.js';
+import { parseAllowlist, scanSecretsV2, secretV2Drafts } from './pack-secrets-v2.js';
 import { collectPackages, hygieneDrafts, intelDrafts } from './intel-analyze.js';
 import type { LoadResult } from './intel-bundle.js';
 import { eolDrafts, evaluateEol, inventory } from './intel-inventory.js';
@@ -19,7 +22,7 @@ const INTEL_CLASSIFICATION: Record<string, [string, string]> = {
   'AS-SUP-005': ['CWE-829', 'A08:2021'], 'AS-SUP-006': ['CWE-1357', 'A06:2021'], 'AS-EOL-001': ['CWE-1104', 'A06:2021'],
   'AS-LIC-001': ['CWE-1357', 'A06:2021'],
 };
-const ALL_CLASSIFICATION: Record<string, [string, string]> = { ...CLASSIFICATION, ...CICD_CLASSIFICATION, ...INTEL_CLASSIFICATION };
+const ALL_CLASSIFICATION: Record<string, [string, string]> = { ...CLASSIFICATION, ...CICD_CLASSIFICATION, ...DB_CLASSIFICATION, ...CLOUD_CLASSIFICATION, ...INTEL_CLASSIFICATION, 'AS-SEC-018': ['CWE-798', 'A07:2021'] };
 
 
 const CODE_EXT = new Set([
@@ -249,6 +252,32 @@ export async function runAudit(root: string, corpusIn?: Corpus, opts: AuditOptio
       const ignore = /(?:^|\/)Dockerfile(?:\.[\w.-]+)?$|\.dockerfile$/i.test(f.rel) ? corpus.files.find((x) => x.rel === (dir === '.' ? '.dockerignore' : `${dir}/.dockerignore`)) : undefined;
       for (const h of scanCicd(f.rel, lines, { dockerignore: ignore ? ((await readLines(ignore)) ?? undefined) : undefined })) {
         push(h.rule, { path: f.rel, startLine: h.line, endLine: h.line, kind: 'observed', excerpt: excerpt(h.excerpt, 120) });
+      }
+    }
+    if (isDbFile(f.rel) && !isTest && !vendored && !DEV_TOOLING_PATH.test(f.rel)) {
+      for (const h of scanDb(f.rel, lines)) push(h.rule, { path: f.rel, startLine: h.line, endLine: h.line, kind: 'observed', excerpt: excerpt(h.excerpt, 120) });
+    }
+    if (isCloudFile(f.rel) && !isTest && !vendored && !DEV_TOOLING_PATH.test(f.rel)) {
+      for (const h of scanCloud(f.rel, lines)) push(h.rule, { path: f.rel, startLine: h.line, endLine: h.line, kind: 'observed', excerpt: excerpt(h.excerpt, 120) });
+    }
+    if (!isTest && !isDoc && !vendored) {
+      const allowFile = corpus.files.find((x) => x.rel === '.archsutra/secret-allowlist.json');
+      const allow = allowFile ? parseAllowlist(((await readLines(allowFile)) ?? []).join('\n')) : [];
+      for (const h of scanSecretsV2(f.rel, lines, allow, opts.now ?? new Date())) {
+        push('AS-SEC-018', { path: f.rel, startLine: h.line, endLine: h.line, kind: 'observed', excerpt: excerpt(h.excerpt, 120) });
+      }
+    }
+    if (isDbFile(f.rel) && !isTest && !vendored && !DEV_TOOLING_PATH.test(f.rel)) {
+      for (const h of scanDb(f.rel, lines)) push(h.rule, { path: f.rel, startLine: h.line, endLine: h.line, kind: 'observed', excerpt: excerpt(h.excerpt, 120) });
+    }
+    if (isCloudFile(f.rel) && !isTest && !vendored && !DEV_TOOLING_PATH.test(f.rel)) {
+      for (const h of scanCloud(f.rel, lines)) push(h.rule, { path: f.rel, startLine: h.line, endLine: h.line, kind: 'observed', excerpt: excerpt(h.excerpt, 120) });
+    }
+    if (!isTest && !isDoc && !vendored) {
+      const allowFile = corpus.files.find((x) => x.rel === '.archsutra/secret-allowlist.json');
+      const allow = allowFile ? parseAllowlist(((await readLines(allowFile)) ?? []).join('\n')) : [];
+      for (const h of scanSecretsV2(f.rel, lines, allow, opts.now ?? new Date())) {
+        push('AS-SEC-018', { path: f.rel, startLine: h.line, endLine: h.line, kind: 'observed', excerpt: excerpt(h.excerpt, 120) });
       }
     }
     for (let i = 0; i < lines.length; i++) {
@@ -535,6 +564,12 @@ export async function runAudit(root: string, corpusIn?: Corpus, opts: AuditOptio
   }
 
   drafts.push(...cicdDrafts(byRule));
+  drafts.push(...dbDrafts(byRule));
+  drafts.push(...cloudDrafts(byRule));
+  drafts.push(...secretV2Drafts(byRule.get('AS-SEC-018') ?? []));
+  drafts.push(...dbDrafts(byRule));
+  drafts.push(...cloudDrafts(byRule));
+  drafts.push(...secretV2Drafts(byRule.get('AS-SEC-018') ?? []));
 
   // ---- Dependency intel, end-of-life and licences ----------------------
   const scan = await collectPackages(corpus);
@@ -622,7 +657,7 @@ export async function runAudit(root: string, corpusIn?: Corpus, opts: AuditOptio
 }
 
 /** Rules that can lower each rating. */
-const RULES_PER_CATEGORY: Record<string, number> = { Security: 19 + CICD_RULE_IDS.length, Maintainability: 5, Operability: 2, 'Supply chain': 6, 'Developer experience': 2 };
+const RULES_PER_CATEGORY: Record<string, number> = { Security: 19 + CICD_RULE_IDS.length + DB_RULE_IDS.length + CLOUD_RULE_IDS.length + 1, Maintainability: 5, Operability: 2, 'Supply chain': 6, 'Developer experience': 2 };
 
 function scorecard(findings: Finding[], codeCount: number, coverage: AuditResult['map']['coverage']): ScoreEntry[] {
   const cats: Record<string, string[]> = {

@@ -53,7 +53,7 @@ Also: [Live smoke tests](../compatibility/smoke-tests/README.md), [Accessibility
 | Language / runtime | TypeScript (strict, ESM), Node.js 20+ |
 | Runtime dependencies | 0 |
 | Skills / agents | 5 skills, 12 agent roles |
-| Audit rules | 69 |
+| Audit rules | 86 |
 | Automated tests | 109 |
 | Test coverage | 93.38% lines, 87.46% branches, 92.86% functions (all of `dist/`, 2026-12-10) |
 | CI | Ubuntu and Windows (Node 20, 22, 24), Ubuntu on newest Node; CodeQL; DCO check. macOS is not in CI |

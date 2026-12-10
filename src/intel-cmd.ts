@@ -3,7 +3,14 @@
 
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { collectPackages } from './intel-analyze.js';
+import { collectPackages, importHints } from './intel-analyze.js';
+import { runAudit } from './audit.js';
+import { answerQuestion } from './intel-ask.js';
+import { matchPackages } from './intel-match.js';
+import { runPublishCheck } from './intel-response.js';
+import { buildOpenVex } from './intel-vex.js';
+import { buildBrief, recordTrend, renderBriefMarkdown } from './intel-watch.js';
+import type { Finding } from './types.js';
 import { DEFAULT_MAX_AGE_DAYS, loadBundle, signBundle, type LoadResult } from './intel-bundle.js';
 import { evaluateEol, inventory, renderIcs } from './intel-inventory.js';
 import { evaluateLicences, parsePolicy, renderNotice, type LicenceRow } from './intel-licence.js';
@@ -197,4 +204,63 @@ export async function noticeCommand(ctx: Ctx): Promise<Result> {
   const outDir = path.resolve(ctx.target, String(ctx.flags.output));
   await ctx.save(ctx.target, outDir, [{ path: 'NOTICE', content: body }]);
   return { code: OK, data: { file: path.join(outDir, 'NOTICE'), packages: rows.length }, text: `${ctx.dry ? 'Would write' : 'Wrote'} ${path.join(outDir, 'NOTICE')} (${rows.length} packages)` };
+}
+
+export async function publishCheckCommand(ctx: Ctx): Promise<Result> {
+  const corpus = await walk(ctx.target, ctx.limits);
+  const res = await runPublishCheck(corpus);
+  const lines = res.ok
+    ? [`OK: checked ${res.checkedFiles} publishable file(s); no secrets or sensitive files found.`]
+    : [`FAIL: ${res.issues.length} issue(s) across ${res.checkedFiles} file(s):`, ...res.issues.map((i) => `  ${i.path}${i.line ? `:${i.line}` : ''} - ${i.reason}`), '', ...res.checklist];
+  return { code: res.ok ? OK : FINDINGS, data: res, text: lines.join('\n') };
+}
+
+export async function briefCommand(ctx: Ctx): Promise<Result> {
+  const corpus = await walk(ctx.target, ctx.limits);
+  const intel = await loadIntelFlag(ctx.flags, ctx.now);
+  const audit = await runAudit(ctx.target, corpus, { intel, now: ctx.now });
+  const prevPath = path.resolve(ctx.target, String(ctx.flags.baseline ?? path.join('.archsutra', 'last-audit.json')));
+  let prev: Finding[] = [];
+  try {
+    const raw = JSON.parse(await fs.readFile(prevPath, 'utf8')) as { findings?: Finding[] } | Finding[];
+    prev = Array.isArray(raw) ? raw : raw.findings ?? [];
+  } catch {
+    prev = [];
+  }
+  const digest = buildBrief(audit.findings, prev, ctx.now);
+  if (!ctx.dry) await recordTrend(ctx.target, audit.findings, digest);
+  const md = renderBriefMarkdown(digest);
+  return { code: OK, data: digest, text: md.trimEnd() };
+}
+
+export async function vexCommand(ctx: Ctx): Promise<Result> {
+  const { corpus, scan } = await packages(ctx);
+  const intel = await loadIntelFlag(ctx.flags, ctx.now);
+  const matched = intel?.ok && intel.bundle ? matchPackages(scan.pkgs, intel.bundle).matches : [];
+  const hints = await importHints(corpus, matched);
+  const doc = buildOpenVex(path.basename(ctx.target) || 'project', matched, hints, ctx.now);
+  const body = `${JSON.stringify(doc, null, 2)}\n`;
+  if (ctx.flags.output === undefined) return { code: OK, data: doc, text: body.trimEnd() };
+  const outDir = path.resolve(ctx.target, String(ctx.flags.output));
+  await ctx.save(ctx.target, outDir, [{ path: 'vex.openvex.json', content: body }]);
+  return { code: OK, data: { file: path.join(outDir, 'vex.openvex.json'), statements: doc.statements.length }, text: `${ctx.dry ? 'Would write' : 'Wrote'} ${path.join(outDir, 'vex.openvex.json')} (${doc.statements.length} statements)` };
+}
+
+export async function askCommand(ctx: Ctx): Promise<Result> {
+  const question = ctx.pos.join(' ').trim();
+  if (!question) throw new UsageError('Use: archsutra ask "<question>" [--target <dir>] [--intel <bundle>]');
+  const root = ctx.flags.target ? path.resolve(String(ctx.flags.target)) : path.resolve('.');
+  const corpus = await walk(root, ctx.limits);
+  const intel = await loadIntelFlag(ctx.flags, ctx.now);
+  const audit = await runAudit(root, corpus, { intel, now: ctx.now });
+  const scan = await collectPackages(corpus);
+  const stack = await inventory(corpus);
+  const ans = answerQuestion(question, { findings: audit.findings, pkgs: scan.pkgs, stack });
+  const lines = [
+    ans.summary,
+    ...ans.matchedFindings.map((f) => `  [${f.severity}] ${f.rule} ${f.title}${f.path ? ` (${f.path})` : ''}`),
+    ...ans.matchedPackages.map((p) => `  pkg: ${p.ecosystem} ${p.name}@${p.version}${p.licence ? ` (${p.licence})` : ''}`),
+    ...ans.matchedStack.map((s) => `  stack: ${s.product} ${s.version} (${s.path})`),
+  ];
+  return { code: OK, data: ans, text: lines.join('\n') };
 }

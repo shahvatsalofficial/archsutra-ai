@@ -33,7 +33,7 @@ archsutra <command> [path] [options]
 | `baseline create\|update [path]` | yes (`.archsutra/baseline.json`) | no | Record current findings for `audit --fail-on-new`. `create` refuses to overwrite |
 | `suppressions [path]` | no | no | List suppressions and mark expired ones |
 | `mcp` | no | no | MCP server on stdio. Tools: `archsutra_audit`, `archsutra_map`, `archsutra_drift` |
-| `rules list` | no | no | Print the 69 shipped rules |
+| `rules list` | no | no | Print the 86 shipped rules |
 | `rules show <id>` | no | no | One rule, plus CWE and OWASP when the rule has them |
 | `rules test` | no | no | Check shipped ids against `docs/handbook/12-rule-catalog.md`. Exit 4 on a mismatch |
 | `sign <file>` | yes | no | Write `<file>.dsse.json`, an Ed25519 DSSE envelope. Needs `--key <private.pem>`. Not a Sigstore attestation |
@@ -165,6 +165,10 @@ Only `intel-sync` opens a socket, and only when you run it. It prints every URL 
 | `inventory` | no |
 | `licenses` | no |
 | `notice` | no |
+| `publish-check` | no |
+| `brief` | no |
+| `vex` | no |
+| `ask` | no |
 | `help` | no |
 | `version` | no |
 

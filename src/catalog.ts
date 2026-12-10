@@ -80,6 +80,23 @@ export const CATALOG: readonly CatalogRule[] = [
   { id: 'AS-DC-002', title: 'Compose service shares the host network or process namespace', severity: 'medium', confidence: 'high', category: 'security' },
   { id: 'AS-DC-003', title: 'Database port published on every interface', severity: 'high', confidence: 'high', category: 'security' },
   { id: 'AS-DC-004', title: 'Compose service uses a default or empty database password', severity: 'high', confidence: 'high', category: 'security' },
+  { id: 'AS-SEC-018', title: 'Provider API token detected (v2 pattern)', severity: 'critical', confidence: 'high', category: 'security' },
+  { id: 'AS-DB-001', title: 'Database connection disables TLS', severity: 'high', confidence: 'high', category: 'security' },
+  { id: 'AS-DB-002', title: 'Database or cache config disables authentication or binds all interfaces', severity: 'high', confidence: 'high', category: 'security' },
+  { id: 'AS-DB-003', title: 'PostgreSQL pg_hba.conf allows trust or md5 authentication', severity: 'high', confidence: 'high', category: 'security' },
+  { id: 'AS-DB-004', title: 'Managed database is publicly accessible', severity: 'high', confidence: 'high', category: 'security' },
+  { id: 'AS-DB-005', title: 'Database storage encryption is disabled', severity: 'medium', confidence: 'high', category: 'security' },
+  { id: 'AS-DB-006', title: 'Database automated backups are disabled', severity: 'medium', confidence: 'high', category: 'security' },
+  { id: 'AS-DB-007', title: 'Database connection URI contains inline password', severity: 'critical', confidence: 'high', category: 'security' },
+  { id: 'AS-DB-008', title: 'Streaming, graph or vector database disables access control', severity: 'high', confidence: 'high', category: 'security' },
+  { id: 'AS-CLD-001', title: 'Cloud IAM policy grants wildcard action or resource', severity: 'high', confidence: 'high', category: 'infrastructure' },
+  { id: 'AS-CLD-002', title: 'Cloud object storage allows public access', severity: 'high', confidence: 'high', category: 'infrastructure' },
+  { id: 'AS-CLD-003', title: 'Cloud firewall opens sensitive port to 0.0.0.0/0', severity: 'high', confidence: 'high', category: 'infrastructure' },
+  { id: 'AS-CLD-004', title: 'Kubernetes workload runs privileged, as root or on host namespace', severity: 'high', confidence: 'high', category: 'infrastructure' },
+  { id: 'AS-CLD-005', title: 'Kubernetes workload mounts host docker.sock or sensitive hostPath', severity: 'high', confidence: 'high', category: 'infrastructure' },
+  { id: 'AS-CLD-006', title: 'Cloud storage or transport disables encryption or HTTPS', severity: 'medium', confidence: 'high', category: 'infrastructure' },
+  { id: 'AS-CLD-007', title: 'EC2 instance metadata service allows IMDSv1', severity: 'medium', confidence: 'high', category: 'infrastructure' },
+  { id: 'AS-CLD-008', title: 'Cloud audit logging is disabled', severity: 'medium', confidence: 'high', category: 'infrastructure' },
 ];
 
 export function catalogById(id: string): CatalogRule | undefined {

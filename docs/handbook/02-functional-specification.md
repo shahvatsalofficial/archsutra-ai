@@ -40,7 +40,7 @@ IDs are stable. "Status" is implemented and tested (**T**), implemented not live
 
 | ID | Requirement | Status |
 |---|---|---|
-| F-10 | Evaluate 69 rules (see [rule catalog](12-rule-catalog.md)) and emit findings | T |
+| F-10 | Evaluate 86 rules (see [rule catalog](12-rule-catalog.md)) and emit findings | T |
 | F-11 | Each finding has stable ID, title, category, severity, confidence, evidence (path, line, kind, redacted excerpt), impact, why it matters, fix, verification, acceptance criteria, effort, owner type, caveats, references | T |
 | F-12 | Never include secret values in any output | T |
 | F-13 | Produce a scorecard; categories without evidence are `not assessed` | T |

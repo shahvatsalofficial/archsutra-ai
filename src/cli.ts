@@ -21,7 +21,7 @@ import { serveMcp } from './mcp.js';
 import { renderCost, renderDesign, renderModernize, renderReview, renderThreatModel } from './scaffold.js';
 import type { Finding, Severity } from './types.js';
 import { verifyProject } from './verify.js';
-import { intelSync, intelVerify, inventoryCommand, licensesCommand, loadIntelFlag, noticeCommand, sbomCommand, type Ctx as IntelCtx, type Result as IntelResult } from './intel-cmd.js';
+import { askCommand, briefCommand, intelSync, intelVerify, inventoryCommand, licensesCommand, loadIntelFlag, noticeCommand, publishCheckCommand, sbomCommand, vexCommand, type Ctx as IntelCtx, type Result as IntelResult } from './intel-cmd.js';
 
 const EXIT = { ok: 0, findings: 1, usage: 2, needsModel: 3, verifyFailed: 4, error: 5, incomplete: 6 } as const;
 
@@ -60,6 +60,14 @@ Deterministic commands (no AI, no network, read-only unless noted):
   inventory [path]   runtimes, databases, base images, frameworks and their end-of-life (--intel, --ics)
   licenses [path]    licence classes and policy verdicts (--policy <file>)
   notice [path]      THIRD_PARTY_NOTICES text from lockfile licences
+  publish-check [path]  check publishable files for secrets and sensitive files
+  brief [path]       new/resolved findings since last run and trend log (.archsutra/history.jsonl)
+  vex [path]         OpenVEX 0.2.0 statements from intel matches (--intel)
+  ask <question>     query local findings, packages, and stack offline (--target, --intel)
+  publish-check [path]  check publishable files for secrets and sensitive files
+  brief [path]       new/resolved findings since last run and trend log (.archsutra/history.jsonl)
+  vex [path]         OpenVEX 0.2.0 statements from intel matches (--intel)
+  ask <question>     query local findings, packages, and stack offline (--target, --intel)
 
 Semantic judgment (options, STRIDE completion, spend) stays marked unknown.
 Run the matching skill in your IDE to fill those sections. No model API is called.
@@ -275,7 +283,7 @@ async function main(): Promise<number> {
   const limits = limitsFrom(args.flags);
   const th = args.flags['fail-on'] as string | undefined;
   if (th && !['critical', 'high', 'medium', 'low', 'info'].includes(th)) throw new UsageError(`Invalid --fail-on "${th}" (critical, high, medium, low, info).`);
-  if (['init', 'doctor', 'map', 'audit', 'verify', 'export', 'review', 'design', 'threat-model', 'modernize', 'cost', 'suppressions', 'sbom', 'inventory', 'licenses', 'notice', 'intel-sync'].includes(args.cmd) || (['drift', 'compare'].includes(args.cmd) && args.flags.baseline)) await requireDir(target);
+  if (['init', 'doctor', 'map', 'audit', 'verify', 'export', 'review', 'design', 'threat-model', 'modernize', 'cost', 'suppressions', 'sbom', 'inventory', 'licenses', 'notice', 'intel-sync', 'publish-check', 'brief', 'vex'].includes(args.cmd) || (['drift', 'compare'].includes(args.cmd) && args.flags.baseline)) await requireDir(target);
   const historyLimit = args.flags['history-limit'] === undefined ? undefined : Number(args.flags['history-limit']);
   if (historyLimit !== undefined && !(Number.isInteger(historyLimit) && historyLimit > 0)) throw new UsageError('--history-limit must be a positive whole number.');
   if (args.flags['fail-on-new'] && args.cmd !== 'audit') throw new UsageError('--fail-on-new works with audit. For two snapshots use drift --fail-on.');
@@ -581,7 +589,11 @@ async function main(): Promise<number> {
     case 'sbom':
     case 'inventory':
     case 'licenses':
-    case 'notice': {
+    case 'notice':
+    case 'publish-check':
+    case 'brief':
+    case 'vex':
+    case 'ask': {
       const pkgJson = JSON.parse(await fs.readFile(path.join(packageRoot(), 'package.json'), 'utf8')) as { version: string };
       const ctx: IntelCtx = { flags: args.flags, pos: args.pos, target, limits, dry, toolVersion: pkgJson.version, now: new Date(), save, log: (line) => process.stderr.write(`${line}\n`) };
       const run: Record<string, () => Promise<IntelResult>> = {
@@ -592,6 +604,10 @@ async function main(): Promise<number> {
         inventory: () => inventoryCommand(ctx),
         licenses: () => licensesCommand(ctx),
         notice: () => noticeCommand(ctx),
+        'publish-check': () => publishCheckCommand(ctx),
+        brief: () => briefCommand(ctx),
+        vex: () => vexCommand(ctx),
+        ask: () => askCommand(ctx),
       };
       const res = await run[args.cmd]();
       out(json, res.data, res.text);

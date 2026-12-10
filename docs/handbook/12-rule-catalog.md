@@ -1,6 +1,6 @@
 # Audit rule catalog
 
-<!-- summary: All 69 audit rules: what each detects, severity, confidence, false-positive notes and how to fix. -->
+<!-- summary: All 86 audit rules: what each detects, severity, confidence, false-positive notes and how to fix. -->
 
 Severity and confidence are the defaults emitted by the rule. IDs are stable; the `#NNN` suffix counts findings within one rule. Each evidence location also carries a `fingerprint` that survives line moves.
 
@@ -75,6 +75,23 @@ Severity and confidence are the defaults emitted by the rule. IDs are stable; th
 | AS-DC-002 | Compose service shares the host network or process namespace | medium | high | security |
 | AS-DC-003 | Database port published on every interface | high | high | security |
 | AS-DC-004 | Compose service uses a default or empty database password | high | high | security |
+| AS-SEC-018 | Provider API token detected (v2 pattern) | critical | high | security |
+| AS-DB-001 | Database connection disables TLS | high | high | security |
+| AS-DB-002 | Database or cache config disables authentication or binds all interfaces | high | high | security |
+| AS-DB-003 | PostgreSQL pg_hba.conf allows trust or md5 authentication | high | high | security |
+| AS-DB-004 | Managed database is publicly accessible | high | high | security |
+| AS-DB-005 | Database storage encryption is disabled | medium | high | security |
+| AS-DB-006 | Database automated backups are disabled | medium | high | security |
+| AS-DB-007 | Database connection URI contains inline password | critical | high | security |
+| AS-DB-008 | Streaming, graph or vector database disables access control | high | high | security |
+| AS-CLD-001 | Cloud IAM policy grants wildcard action or resource | high | high | infrastructure |
+| AS-CLD-002 | Cloud object storage allows public access | high | high | infrastructure |
+| AS-CLD-003 | Cloud firewall opens sensitive port to 0.0.0.0/0 | high | high | infrastructure |
+| AS-CLD-004 | Kubernetes workload runs privileged, as root or on host namespace | high | high | infrastructure |
+| AS-CLD-005 | Kubernetes workload mounts host docker.sock or sensitive hostPath | high | high | infrastructure |
+| AS-CLD-006 | Cloud storage or transport disables encryption or HTTPS | medium | high | infrastructure |
+| AS-CLD-007 | EC2 instance metadata service allows IMDSv1 | medium | high | infrastructure |
+| AS-CLD-008 | Cloud audit logging is disabled | medium | high | infrastructure |
 
 ## Details
 
