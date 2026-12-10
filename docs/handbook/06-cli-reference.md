@@ -33,11 +33,18 @@ archsutra <command> [path] [options]
 | `baseline create\|update [path]` | yes (`.archsutra/baseline.json`) | no | Record current findings for `audit --fail-on-new`. `create` refuses to overwrite |
 | `suppressions [path]` | no | no | List suppressions and mark expired ones |
 | `mcp` | no | no | MCP server on stdio. Tools: `archsutra_audit`, `archsutra_map`, `archsutra_drift` |
-| `rules list` | no | no | Print the 30 shipped rules |
+| `rules list` | no | no | Print the 69 shipped rules |
 | `rules show <id>` | no | no | One rule, plus CWE and OWASP when the rule has them |
 | `rules test` | no | no | Check shipped ids against `docs/handbook/12-rule-catalog.md`. Exit 4 on a mismatch |
 | `sign <file>` | yes | no | Write `<file>.dsse.json`, an Ed25519 DSSE envelope. Needs `--key <private.pem>`. Not a Sigstore attestation |
 | `verify-report <file.dsse.json>` | no | no | Check that envelope with `--key <public.pem>`. Exit 4 on a mismatch |
+| `intel-verify <bundle>` | no | no | Check an intel bundle: DSSE signature with `--key`, SHA-256, age (`--max-age`, default 7 days warns, expiry fails), replay (`--min-sequence`). Exit 4 on failure |
+| `intel-status <bundle>` | no | no | Same report, never fails on trust. Use it to see what a bundle holds |
+| `intel-sync [path]` | yes (`.archsutra/intel` or `--output`) | **yes** | Build a bundle for this project from OSV, CISA KEV, FIRST EPSS and endoflife.date. `--sign <private.pem>` signs it. `--max-advisories <n>` caps the pull |
+| `sbom [path]` | with `--output` | no | CycloneDX 1.6 (default) or SPDX 2.3 from lockfiles. `--sbom-format cyclonedx\|spdx` |
+| `inventory [path]` | with `--output` | no | Runtimes, databases, base images and frameworks with end-of-life status. Without `--intel` the status is `unknown`. `--ics` emits a calendar |
+| `licenses [path]` | no | no | Licence class and verdict per package. `--policy <file>` (default `.archsutra/licences.json`). Exit 1 when a package is denied |
+| `notice [path]` | with `--output` | no | Third-party notice text from lockfile licences |
 
 ## Options
 
@@ -61,7 +68,10 @@ archsutra <command> [path] [options]
 | `--respect-gitignore` | scan commands | Skip what git ignores |
 | `--root <dir>` | `mcp` | Only paths inside this directory are readable (default: current directory) |
 | `--offline` | report HTML | Do not load Mermaid from `cdn.jsdelivr.net`. Diagram source stays in the page |
-| `--sign <private.pem>` | `audit`, `export` | Ed25519-sign `findings.json` into `findings.json.dsse.json`. `audit` also needs `--output`. Missing or non-Ed25519 key exits 2 |
+| `--intel <bundle>` | `audit`, `inventory` | Read an intel bundle (or `ARCHSUTRA_INTEL`). Adds vulnerable-dependency, malicious-package and end-of-life findings. A bad bundle adds one info finding and nothing else |
+| `--intel-key <public.pem>` | `audit`, `inventory` | Public key that must have signed the bundle |
+| `--max-age <days>`, `--min-sequence <n>` | bundle readers | Staleness window and replay floor |
+| `--sign <private.pem>` | `audit`, `export`, `intel-sync` | Ed25519-sign `findings.json` into `findings.json.dsse.json`. `audit` also needs `--output`. Missing or non-Ed25519 key exits 2 |
 | `--key <pem>` | `sign`, `verify-report` | Private key for `sign`, public key for `verify-report` |
 | `--fail-on <sev>` | `audit` | Exit 1 if any finding is at or above `critical`, `high`, `medium` or `low` |
 | `--verbose` | all | Extra detail; stack trace on internal error |
@@ -121,7 +131,7 @@ None required. `ARCHSUTRA_OFFLINE=1` is the same socket refusal as `--offline`. 
 
 ## Network
 
-No command opens a socket. `--offline` (or `ARCHSUTRA_OFFLINE=1`) throws if this process later calls a socket, DNS, or `fetch`. There is no intel-sync command, so nothing is exempt. The Quality job `Air-gapped audit` runs `audit --offline` inside a network namespace on Ubuntu. macOS is not in that job.
+Only `intel-sync` opens a socket, and only when you run it. It prints every URL before contacting it and sends package names and versions to `api.osv.dev`. `audit`, `inventory`, `sbom`, `licenses` and every other command stay offline and read a bundle file you pass with `--intel`. `--offline` (or `ARCHSUTRA_OFFLINE=1`) throws if this process later calls a socket, DNS, or `fetch`, so `intel-sync --offline` fails by design. Nothing is exempt. The Quality job `Air-gapped audit` runs `audit --offline` inside a network namespace on Ubuntu. macOS is not in that job.
 
 | Command | Opens a socket |
 |---|---|
@@ -148,6 +158,13 @@ No command opens a socket. `--offline` (or `ARCHSUTRA_OFFLINE=1`) throws if this
 | `rules` | no |
 | `sign` | no |
 | `verify-report` | no |
+| `intel-verify` | no |
+| `intel-status` | no |
+| `intel-sync` | yes, only when you run it. `--offline` refuses it |
+| `sbom` | no |
+| `inventory` | no |
+| `licenses` | no |
+| `notice` | no |
 | `help` | no |
 | `version` | no |
 

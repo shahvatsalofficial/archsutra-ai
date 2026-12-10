@@ -6,7 +6,7 @@ import http from 'node:http';
 import https from 'node:https';
 import net from 'node:net';
 
-const REFUSED = 'archsutra --offline refused a network call. No command opens a socket.';
+const REFUSED = 'archsutra --offline refused a network call. Only intel-sync opens a socket, and --offline refuses it.';
 
 function refuse(): never {
   throw new Error(REFUSED);
@@ -16,7 +16,7 @@ let installed = false;
 
 /**
  * Fail a later socket, DNS lookup, or fetch in this process.
- * No current command opens one. There is no intel-sync command, so there is no exception.
+ * Only intel-sync opens one, so --offline refuses that command too. Nothing is exempt.
  */
 export function installOfflineGuard(): void {
   if (installed) return;
@@ -31,7 +31,7 @@ export function installOfflineGuard(): void {
   globalThis.fetch = (() => Promise.reject(new Error(REFUSED))) as typeof fetch;
 }
 
-/** Every command. The value is `no` because none of them open a socket. */
+/** Every command. "no" means no socket. "yes" is intel-sync, the one command that talks to the network, and only when run. */
 export const COMMAND_NETWORK = {
   init: 'no',
   doctor: 'no',
@@ -56,6 +56,13 @@ export const COMMAND_NETWORK = {
   rules: 'no',
   sign: 'no',
   'verify-report': 'no',
+  'intel-verify': 'no',
+  'intel-status': 'no',
+  'intel-sync': 'yes',
+  sbom: 'no',
+  inventory: 'no',
+  licenses: 'no',
+  notice: 'no',
   help: 'no',
   version: 'no',
 } as const;

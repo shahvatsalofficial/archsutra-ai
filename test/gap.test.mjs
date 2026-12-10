@@ -77,10 +77,10 @@ console.log('refused 3');
 test('every command is listed as opening no socket, and macOS stays out of CI', async () => {
   const help = run(['--help']).stdout;
   const commands = [...help.matchAll(/^  ([a-z][a-z-]+)\s/gm)].map((m) => m[1]).concat('help', 'version');
-  for (const command of commands) assert.equal(COMMAND_NETWORK[command], 'no', command);
+  for (const command of commands) assert.equal(COMMAND_NETWORK[command], command === 'intel-sync' ? 'yes' : 'no', command);
   for (const command of Object.keys(COMMAND_NETWORK)) assert.equal(commands.includes(command), true, command);
   const handbook = await readFile(path.join(REPO, 'docs', 'handbook', '06-cli-reference.md'), 'utf8');
-  for (const command of commands) assert.match(handbook, new RegExp(`\\| \`${command}\` \\| no \\|`));
+  for (const command of commands) assert.match(handbook, new RegExp(`\\| \`${command}\` \\| ${command === 'intel-sync' ? 'yes' : 'no'}`));
   assert.match(handbook, /npm pack/);
   assert.match(handbook, /network namespace/);
   const ci = await readFile(path.join(REPO, '.github', 'workflows', 'ci.yml'), 'utf8');

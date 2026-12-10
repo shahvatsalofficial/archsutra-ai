@@ -8,6 +8,18 @@ import { detectSecrets, excerpt, looksLikeRealKey } from './redact.js';
 import { scanHistory } from './history.js';
 import { CLASSIFICATION, EXTRA_RULES, SQL_BLOCK, SQL_OPENER, type Draft, type LineRule } from './rules-extra.js';
 import type { AuditResult, Corpus, Evidence, Finding, ScoreEntry, Severity, SourceFile } from './types.js';
+import { CICD_CLASSIFICATION, CICD_RULE_IDS, cicdDrafts, isCicdFile, scanCicd } from './pack-cicd.js';
+import { collectPackages, hygieneDrafts, intelDrafts } from './intel-analyze.js';
+import type { LoadResult } from './intel-bundle.js';
+import { eolDrafts, evaluateEol, inventory } from './intel-inventory.js';
+import { evaluateLicences, licenceDrafts, parsePolicy } from './intel-licence.js';
+
+const INTEL_CLASSIFICATION: Record<string, [string, string]> = {
+  'AS-INT-001': ['CWE-1395', 'A06:2021'], 'AS-INT-002': ['CWE-506', 'A08:2021'], 'AS-SUP-004': ['CWE-494', 'A08:2021'],
+  'AS-SUP-005': ['CWE-829', 'A08:2021'], 'AS-SUP-006': ['CWE-1357', 'A06:2021'], 'AS-EOL-001': ['CWE-1104', 'A06:2021'],
+  'AS-LIC-001': ['CWE-1357', 'A06:2021'],
+};
+const ALL_CLASSIFICATION: Record<string, [string, string]> = { ...CLASSIFICATION, ...CICD_CLASSIFICATION, ...INTEL_CLASSIFICATION };
 
 
 const CODE_EXT = new Set([
@@ -163,6 +175,10 @@ export interface AuditOptions {
   history?: boolean;
   historyLimit?: number;
   noScore?: boolean;
+  /** A bundle read from disk. Without it the audit makes no advisory or end-of-life claim. */
+  intel?: LoadResult;
+  /** Reference time for end-of-life maths. Tests pin it. */
+  now?: Date;
 }
 
 const LAYERS = [
@@ -228,6 +244,13 @@ export async function runAudit(root: string, corpusIn?: Corpus, opts: AuditOptio
     if (isCode && lines.length > 1000 && !isTest && !vendored && !isDataLike(lines)) push('AS-ARC-003', { path: f.rel, startLine: 1, endLine: lines.length, kind: 'observed', excerpt: `${lines.length} lines` });
 
     const credential = CREDENTIAL_FILES[path.posix.basename(f.rel)];
+    if (isCicdFile(f.rel) && !isTest && !vendored && !DEV_TOOLING_PATH.test(f.rel)) {
+      const dir = path.posix.dirname(f.rel);
+      const ignore = /(?:^|\/)Dockerfile(?:\.[\w.-]+)?$|\.dockerfile$/i.test(f.rel) ? corpus.files.find((x) => x.rel === (dir === '.' ? '.dockerignore' : `${dir}/.dockerignore`)) : undefined;
+      for (const h of scanCicd(f.rel, lines, { dockerignore: ignore ? ((await readLines(ignore)) ?? undefined) : undefined })) {
+        push(h.rule, { path: f.rel, startLine: h.line, endLine: h.line, kind: 'observed', excerpt: excerpt(h.excerpt, 120) });
+      }
+    }
     for (let i = 0; i < lines.length; i++) {
       const text = lines[i];
       // A leaked key is leaked in a comment, test or README too. Only the generic name=value guess skips tests and docs.
@@ -511,6 +534,23 @@ export async function runAudit(root: string, corpusIn?: Corpus, opts: AuditOptio
     });
   }
 
+  drafts.push(...cicdDrafts(byRule));
+
+  // ---- Dependency intel, end-of-life and licences ----------------------
+  const scan = await collectPackages(corpus);
+  failedChecks.push(...scan.failed);
+  drafts.push(...hygieneDrafts(scan.pkgs));
+  if (opts.intel) {
+    drafts.push(...(await intelDrafts(corpus, scan, opts.intel)));
+    if (opts.intel.ok && opts.intel.bundle) drafts.push(...eolDrafts(evaluateEol(await inventory(corpus), opts.intel.bundle, opts.now ?? new Date())));
+  }
+  const policyFile = corpus.files.find((x) => x.rel === '.archsutra/licences.json');
+  if (policyFile) {
+    const parsed = parsePolicy(((await readLines(policyFile)) ?? []).join('\n'));
+    failedChecks.push(...parsed.errors.map((e) => `.archsutra/licences.json: ${e}`));
+    drafts.push(...licenceDrafts(evaluateLicences(scan.pkgs, parsed.policy)));
+  }
+
   // ---- AI / agent risks -------------------------------------------------
   if (llmFiles.length && dangerFiles.size) {
     const both = llmFiles.filter((l) => dangerFiles.has(l.f.rel));
@@ -563,7 +603,7 @@ export async function runAudit(root: string, corpusIn?: Corpus, opts: AuditOptio
   // Fingerprints come first, so suppressing one location never changes the identity of another.
   const stamped = drafts.map((d) => {
     const prints = fingerprints(d.rule, d.evidence.map((e) => ({ ...e, fingerprint: undefined })));
-    const [cwe, owasp] = CLASSIFICATION[d.rule] ?? [];
+    const [cwe, owasp] = ALL_CLASSIFICATION[d.rule] ?? [];
     return { ...d, ...(cwe ? { cwe, owasp } : {}), evidence: d.evidence.map((e, i) => ({ ...e, fingerprint: prints[i] })) };
   });
   const { visible, hidden } = applySuppressions(stamped, await loadSuppressions(root));
@@ -582,7 +622,7 @@ export async function runAudit(root: string, corpusIn?: Corpus, opts: AuditOptio
 }
 
 /** Rules that can lower each rating. */
-const RULES_PER_CATEGORY: Record<string, number> = { Security: 19, Maintainability: 5, Operability: 2, 'Supply chain': 3, 'Developer experience': 2 };
+const RULES_PER_CATEGORY: Record<string, number> = { Security: 19 + CICD_RULE_IDS.length, Maintainability: 5, Operability: 2, 'Supply chain': 6, 'Developer experience': 2 };
 
 function scorecard(findings: Finding[], codeCount: number, coverage: AuditResult['map']['coverage']): ScoreEntry[] {
   const cats: Record<string, string[]> = {

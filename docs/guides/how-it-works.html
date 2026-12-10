@@ -62,7 +62,7 @@
 <figure class="diagram"><pre class="mermaid">flowchart TB
   subgraph L1[&quot;Layer 1: Evidence (deterministic)&quot;]
     direction LR
-    w[&quot;Walk files&lt;br/&gt;bounded, no symlinks&quot;] --&gt; m[&quot;Map modules&lt;br/&gt;and imports&quot;] --&gt; r[&quot;Apply 30 rules&lt;br/&gt;with redaction&quot;]
+    w[&quot;Walk files&lt;br/&gt;bounded, no symlinks&quot;] --&gt; m[&quot;Map modules&lt;br/&gt;and imports&quot;] --&gt; r[&quot;Apply 69 rules&lt;br/&gt;with redaction&quot;]
   end
   subgraph L2[&quot;Layer 2: Reasoning (your IDE model)&quot;]
     direction LR
@@ -98,7 +98,7 @@
   F--&gt;&gt;C: Files (symlinks skipped, truncation flagged)
   C-&gt;&gt;M: Build module graph from imports
   M--&gt;&gt;C: Modules, edges, cycles
-  C-&gt;&gt;R: Run 30 rules (comments, tests, vendored code masked)
+  C-&gt;&gt;R: Run 69 rules (comments, tests, vendored code masked)
   R--&gt;&gt;C: Findings with redacted excerpts
   C-&gt;&gt;C: Apply .archsutra/suppress.json (needs a reason)
   C-&gt;&gt;O: Write HTML, Markdown, JSON, SARIF
@@ -116,7 +116,7 @@
   c2 -- No --&gt; c3{&quot;Any medium finding?&quot;}
   c3 -- Yes --&gt; adq[&quot;adequate&quot;]
   c3 -- No --&gt; strong[&quot;no findings&lt;br/&gt;(from the rules we have)&quot;]</pre><figcaption>Diagram (Mermaid). If it does not render, the source is shown above.</figcaption></figure>
-<p>Reliability, performance, scalability, data integrity and cost are <strong>always</strong> <code>not assessed</code> from a static scan: they need traffic, incidents, data volumes or billing. A <code>no findings</code> rating means &quot;no findings from these 30 rules&quot;, which is not the same as &quot;no problems&quot;.</p>
+<p>Reliability, performance, scalability, data integrity and cost are <strong>always</strong> <code>not assessed</code> from a static scan: they need traffic, incidents, data volumes or billing. A <code>no findings</code> rating means &quot;no findings from these 69 rules&quot;, which is not the same as &quot;no problems&quot;.</p>
 <h2 id="6-install-lifecycle-safe-reversible-never-destructive">6. Install lifecycle: safe, reversible, never destructive<a class="anchor" href="#6-install-lifecycle-safe-reversible-never-destructive" aria-label="Link to this section">#</a></h2>
 <figure class="diagram"><pre class="mermaid">stateDiagram-v2
   [*] --&gt; Planned: install --dry-run
