@@ -40,7 +40,7 @@ for (const abs of files) {
   }
 }
 const counts = (re) => files.filter((f) => re.test(f)).length;
-console.log(`Scanned ${files.length} files (${counts(/\.github[\\/]/)} workflow/action, ${counts(/ockerfile|\.dockerfile$/i)} Dockerfile, ${counts(/compose/)} compose, ${counts(/gitlab|azure|Jenkins|circleci|bitbucket|travis/)} other CI).`);
+console.log(`Scanned ${files.length} files (${counts(/\.github[\\/]/)} workflow/action, ${counts(/(?:^|[\\/])Dockerfile(?:\.[\w.-]+)?$|\.dockerfile$/i)} Dockerfile, ${counts(/compose/)} compose, ${counts(/gitlab|azure|Jenkins|circleci|bitbucket|travis/)} other CI).`);
 for (const id of Object.keys(CICD_RULES)) {
   const hits = byRule.get(id) ?? [];
   console.log(`\n${id}  ${CICD_RULES[id].title}\n  hits ${hits.length} in ${filesWithHit.get(id)?.size ?? 0} file(s)`);

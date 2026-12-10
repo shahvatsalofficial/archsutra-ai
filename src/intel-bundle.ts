@@ -140,10 +140,15 @@ function fail(trust: TrustState, errors: string[], extra: Partial<LoadResult> = 
 export async function loadBundle(file: string, opts: LoadOptions = {}): Promise<LoadResult> {
   let raw: Buffer;
   try {
-    const stat = await fs.stat(file);
-    if (!stat.isFile()) return fail('unsigned', [`${file} is not a file`]);
-    if (stat.size > MAX_BUNDLE_BYTES) return fail('unsigned', [`${file} is larger than ${MAX_BUNDLE_BYTES} bytes`]);
-    raw = await fs.readFile(file);
+    const fh = await fs.open(file, 'r');
+    try {
+      const stat = await fh.stat();
+      if (!stat.isFile()) return fail('unsigned', [`${file} is not a file`]);
+      if (stat.size > MAX_BUNDLE_BYTES) return fail('unsigned', [`${file} is larger than ${MAX_BUNDLE_BYTES} bytes`]);
+      raw = await fh.readFile();
+    } finally {
+      await fh.close();
+    }
   } catch {
     return fail('unsigned', [`Cannot read the intel bundle at ${file}`]);
   }

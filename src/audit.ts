@@ -246,7 +246,7 @@ export async function runAudit(root: string, corpusIn?: Corpus, opts: AuditOptio
     const credential = CREDENTIAL_FILES[path.posix.basename(f.rel)];
     if (isCicdFile(f.rel) && !isTest && !vendored && !DEV_TOOLING_PATH.test(f.rel)) {
       const dir = path.posix.dirname(f.rel);
-      const ignore = /Dockerfile|\.dockerfile$/i.test(f.rel) ? corpus.files.find((x) => x.rel === (dir === '.' ? '.dockerignore' : `${dir}/.dockerignore`)) : undefined;
+      const ignore = /(?:^|\/)Dockerfile(?:\.[\w.-]+)?$|\.dockerfile$/i.test(f.rel) ? corpus.files.find((x) => x.rel === (dir === '.' ? '.dockerignore' : `${dir}/.dockerignore`)) : undefined;
       for (const h of scanCicd(f.rel, lines, { dockerignore: ignore ? ((await readLines(ignore)) ?? undefined) : undefined })) {
         push(h.rule, { path: f.rel, startLine: h.line, endLine: h.line, kind: 'observed', excerpt: excerpt(h.excerpt, 120) });
       }

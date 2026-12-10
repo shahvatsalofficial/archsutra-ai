@@ -50,7 +50,7 @@ export const SUPPORTED_FILES: readonly { pattern: RegExp; ecosystem: Ecosystem; 
 
 export function purlFor(ecosystem: Ecosystem, name: string, version: string): string {
   const v = encodeURIComponent(version).replace(/%2B/g, '+');
-  const enc = (s: string): string => s.split('/').map((p) => encodeURIComponent(p).replace(/%40/g, '%40')).join('/');
+  const enc = (s: string): string => s.split('/').map((p) => encodeURIComponent(p)).join('/');
   switch (ecosystem) {
     case 'npm': return `pkg:npm/${enc(name)}@${v}`;
     case 'PyPI': return `pkg:pypi/${enc(name.toLowerCase().replace(/_/g, '-'))}@${v}`;
@@ -281,7 +281,12 @@ export function parsePom(text: string, file: string): ParseResult {
   for (const m of text.matchAll(/<properties>([\s\S]*?)<\/properties>/g)) {
     for (const p of m[1].matchAll(/<([\w.-]+)>([^<]+)<\/\1>/g)) props.set(p[1], p[2].trim());
   }
-  const body = text.replace(/<dependencyManagement>[\s\S]*?<\/dependencyManagement>/g, '').replace(/<!--[\s\S]*?-->/g, '');
+  let body = text.replace(/<dependencyManagement>[\s\S]*?<\/dependencyManagement>/g, '');
+  let prev: string;
+  do {
+    prev = body;
+    body = body.replace(/<!--[\s\S]*?-->/g, '');
+  } while (body !== prev);
   for (const m of body.matchAll(/<dependency>([\s\S]*?)<\/dependency>/g)) {
     const tag = (t: string): string | undefined => new RegExp(`<${t}>\\s*([^<]+?)\\s*</${t}>`).exec(m[1])?.[1];
     const group = tag('groupId');

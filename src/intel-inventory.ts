@@ -34,7 +34,6 @@ const IMAGE_PRODUCT: Record<string, [string, StackKind]> = {
 
 const TOOL_PRODUCT: Record<string, string> = { nodejs: 'nodejs', node: 'nodejs', python: 'python', ruby: 'ruby', golang: 'go', java: 'eclipse-temurin', php: 'php' };
 const LAMBDA: [RegExp, string][] = [[/^nodejs(\d+)\.x$/, 'nodejs'], [/^python(\d+\.\d+)$/, 'python'], [/^java(\d+)$/, 'eclipse-temurin'], [/^dotnet(\d+)$/, 'dotnet'], [/^ruby(\d+\.\d+)$/, 'ruby']];
-const KINDS: Record<string, StackKind> = { nodejs: 'runtime', python: 'runtime', go: 'runtime', php: 'runtime', ruby: 'runtime', 'eclipse-temurin': 'runtime', dotnet: 'runtime', 'spring-boot': 'framework' };
 
 function item(product: string, version: string, kind: StackKind, path: string, line: number, exact: boolean): StackItem {
   const v = encodeURIComponent(version);
