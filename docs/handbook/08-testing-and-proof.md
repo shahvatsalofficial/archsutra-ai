@@ -10,7 +10,7 @@ Trust should be earned with evidence you can re-run. Everything below is reprodu
 git clone https://github.com/shahvatsalofficial/archsutra-ai
 cd archsutra-ai
 npm ci
-npm test                       # builds, then runs 87 tests
+npm test                       # builds, then runs 116 tests
 npm run coverage               # line, branch, function coverage
 node scripts/eval.mjs          # labeled-fixture precision / recall (regression suite)
 node dist/cli.js verify .      # validates skills, agents, links, diagrams
@@ -25,7 +25,7 @@ Mutation score target: **70%** break threshold on the tested ranges of `dist/red
 
 ## 2. Automated test results
 
-The suite is 87 tests. An earlier capture (57 tests, 57 passed) stays in [`docs/proof/test-results.txt`](../proof/test-results.txt).
+The suite is 116 tests. An earlier capture (57 tests, 57 passed) stays in [`docs/proof/test-results.txt`](../proof/test-results.txt).
 
 Groups:
 
@@ -45,7 +45,7 @@ The symlink test returns early (passes without asserting) on systems where creat
 
 ## 3. Coverage
 
-`node --test --experimental-test-coverage --test-coverage-include=dist/**` on 2026-12-08: **88.46% lines, 84.45% branches, 90.55% functions** over all of `dist/` ([report](../proof/coverage.txt)). Details and weak spots: [Performance and quality metrics](16-performance-and-quality-metrics.md).
+`node --test --experimental-test-coverage --test-coverage-include=dist/**` on 2026-12-10: **93.69% lines, 87.58% branches, 92.50% functions** over all of `dist/` ([report](../proof/coverage.txt)). Details and weak spots: [Performance and quality metrics](16-performance-and-quality-metrics.md).
 
 ## 4. Continuous integration
 

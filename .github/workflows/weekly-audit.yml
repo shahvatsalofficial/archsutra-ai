@@ -16,7 +16,7 @@ jobs:
     uses: ./.github/workflows/archsutra-reusable.yml
     with:
       fail-on: high
-      version: "0.3.0"
+      version: "0.4.0"
   track:
     needs: audit
     if: always() && needs.audit.result == 'failure'

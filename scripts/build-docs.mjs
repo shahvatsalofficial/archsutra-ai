@@ -400,7 +400,7 @@ Security <span class="bad">weak</span> &middot; Reliability <span class="m">not 
   <p class="section-lede">Two parts, two jobs. The offline CLI is a measuring tool that always gives the same answer. The skills tell your IDE's own model how to reason from that evidence without guessing.</p>
   <figure class="figure">${pair('pipeline', 'ArchSutra pipeline: repository, CLI, evidence, skills and your IDE model, report')}</figure>
   <div class="steps">
-    <article><span class="stepno">1</span><h3>Measure</h3><p>Walks your files read-only, maps modules and imports, applies 30 rules and redacts secrets. Same input, same output.</p></article>
+    <article><span class="stepno">1</span><h3>Measure</h3><p>Walks your files read-only, maps modules and imports, applies 86 rules and redacts secrets. Same input, same output.</p></article>
     <article><span class="stepno">2</span><h3>Reason</h3><p>In your IDE, Prime and eleven specialists open each cited line, drop what they cannot reproduce, and judge impact and trade-offs.</p></article>
     <article><span class="stepno">3</span><h3>Deliver</h3><p>One report as HTML for people, Markdown for pull requests, JSON and SARIF for tools, every claim labeled.</p></article>
   </div>

@@ -128,7 +128,7 @@ THEME = t;
   if (m) {
     const rows = [['Lines', +m[1]], ['Branches', +m[2]], ['Functions', +m[3]]];
     const W = 760, H = 250, L = 110, T = 84, rowH = 44, pw = W - L - 110;
-    let g = `<text x="24" y="34" class="t">Test coverage of the compiled CLI</text><text x="24" y="54" class="s m">Node's built-in coverage over dist/. Reported in CI; not yet enforced as a threshold.</text>`;
+    let g = `<text x="24" y="34" class="t">Test coverage of the compiled CLI</text><text x="24" y="54" class="s m">Node's built-in coverage over dist/. Enforced in CI as a floor: 85% lines, 78% branches, 85% functions.</text>`;
     rows.forEach(([k, v], i) => {
       const y = T + i * rowH;
       g += `<text x="${L - 12}" y="${y + 22}" text-anchor="end" class="l">${k}</text><rect x="${L}" y="${y + 4}" width="${pw}" height="24" rx="5" fill="var(--line)" opacity=".5"/><rect x="${L}" y="${y + 4}" width="${(pw * v) / 100}" height="24" rx="5" fill="var(--ok)"/><text x="${L + (pw * v) / 100 + 10}" y="${y + 22}" class="n">${v.toFixed(1)}%</text>`;
@@ -146,7 +146,7 @@ THEME = t;
 <text x="24" y="34" class="t">How ArchSutra turns your repository into a trustworthy report</text>
 <text x="24" y="54" class="s m">The CLI measures (offline, read-only). Your IDE's own model reasons. The skills keep the model honest.</text>`;
   g += box(24, 96, 160, 82, 'Your repository', 'read-only, never executed', 'var(--mute)');
-  g += box(236, 80, 250, 114, 'archsutra CLI', 'walk, map, 30 rules, redact', 'var(--a)');
+  g += box(236, 80, 250, 114, 'archsutra CLI', 'walk, map, 86 rules, redact', 'var(--a)');
   g += box(540, 80, 170, 114, 'Evidence', 'findings.json, SARIF, maps', 'var(--b)');
   g += box(540, 226, 170, 82, 'Skills + Prime', '5 skills, 12 agents', 'var(--c)');
   g += box(236, 226, 250, 82, 'Your AI IDE model', 'reasons, verifies, writes', 'var(--c)');

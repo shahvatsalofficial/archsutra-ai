@@ -79,7 +79,7 @@ See the [contributor guide](10-contributor-guide.md).
 [Testing and proof](08-testing-and-proof.md) and `docs/proof/`.
 
 **Is it on npm?**
-Yes. The package name is `archsutra-ai`; the latest version is 0.3.0. Use `npx --yes archsutra-ai@0.3.0`. The name `archsutra` without `-ai` was still unclaimed on 2026-11-06.
+Yes. The package name is `archsutra-ai`; the latest version is 0.4.0. Use `npx --yes archsutra-ai@0.4.0`. The name `archsutra` without `-ai` was still unclaimed on 2026-11-06.
 
 **Where is the logo?**
 In [Brand](../brand/overview.md). Light pages use the colour logo. Dark pages use the on-dark logo. Do not recolour it.
@@ -90,7 +90,7 @@ Call the reusable workflow. Five lines:
 ```yaml
 jobs:
   audit:
-    uses: shahvatsalofficial/archsutra-ai/.github/workflows/archsutra-reusable.yml@v0.3.0
+    uses: shahvatsalofficial/archsutra-ai/.github/workflows/archsutra-reusable.yml@v0.4.0
     with:
       fail-on: high
 ```

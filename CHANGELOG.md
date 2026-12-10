@@ -2,26 +2,29 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.4.0 - 2026-12-10
 
 ### Added
 - Intel core ([ADR-0002](docs/decisions/ADR-0002-signed-offline-intel-bundles.md)). `intel-sync` builds a bundle from OSV, CISA KEV, FIRST EPSS and endoflife.date for your own lockfiles and stack. It is the only command that opens a socket, prints every URL first, and `--offline` refuses it. `--sign` writes a DSSE envelope. `intel-verify` and `intel-status` check signature, SHA-256, age, expiry and replay. `audit --intel`, `inventory --intel` read the file offline. A bad bundle yields one info finding (`AS-INT-003`), never a clean result.
 - Dependency matching for npm (package-lock, yarn, pnpm), PyPI (requirements, Pipfile.lock, poetry/uv), Go, Cargo, RubyGems, Composer, NuGet, Maven and GitHub Actions `uses:`. Findings `AS-INT-001` (known vulnerable, KEV and EPSS aware), `AS-INT-002` (known malicious), `AS-INT-004` (could not be matched), `AS-SUP-004` (no integrity or non-registry source), `AS-SUP-005` (install scripts), `AS-SUP-006` (near-miss of a popular name).
 - `sbom` (CycloneDX 1.6, SPDX 2.3), `licenses` (class and policy verdicts, exit 1 on deny), `notice`, and `inventory` (runtimes, databases, base images, frameworks, end-of-life status, ICS calendar). `AS-EOL-001` reports a pinned version past end-of-life, and only from a bundle.
 - CI/CD and container pack: 26 rules (16 `AS-CI-*`, 6 `AS-DK-*`, 4 `AS-DC-*`) for workflows, Dockerfiles and compose files. `scripts/measure-cicd.mjs` prints fire counts on real files so false positives can be read, not guessed.
-- Rule catalog now lists 69 rules and `rules test` checks all of them against the handbook.
+- Database pack (`AS-DB-001`..`008`) and cloud pack (`AS-CLD-001`..`008`) for SQL, connection strings and cloud configuration. Secrets v2 (`AS-SEC-018`) checks 15 provider token formats offline, redacts every match, scans `.ipynb` files, and reads `.archsutra/secret-allowlist.json`. Each allowlist entry must carry a reason.
+- `publish-check` lists publishable files that hold secrets or sensitive file names and prints a revoke guide per provider. `brief` lists new and resolved findings since the last run and appends `.archsutra/history.jsonl`. `vex` writes OpenVEX 0.2.0 statements from intel matches. `ask` answers from local findings, packages and stack without a network call.
+- The rule catalog lists all 86 rules.
 - Stryker mutation testing on the tested ranges of `dist/redact.js` and `dist/heuristics.js` with a break threshold of 70% (local run scored 95.83%). Quality job `Mutation score floor` enforces it. Property tests cover redaction, `safeJoin`, and `compileGlob`. Golden snapshots cover findings JSON, SARIF, Markdown, and HTML. A 100-repo canary list lives in `docs/proof/canary/repos.txt`. `npm run canary` checks the list and proves a deliberately broken `AS-SEC-004` fails the finding-delta gate. macOS stays out of CI.
 - `--offline` and `ARCHSUTRA_OFFLINE=1` refuse a later socket, DNS lookup, HTTP request, or `fetch`. The Quality job `Air-gapped audit` runs `audit --offline` inside a network namespace. The handbook lists every command as opening no socket. An air-gapped install is the packed tarball with `npm install --offline`.
 - `audit --sign` and `export --sign` sign a statement: tool version, rule-set SHA-256, intel bundle `not-shipped` and its SHA-256, repo commit when git answers, time, and the SHA-256 of each report file. `verify-report` prints those fingerprints. `sign <file>` still signs the raw file bytes. This is not a Sigstore attestation.
 - Report writes use a temp file in the same directory, then rename, under an exclusive lock. A foreign file still stops the run before any write. A corrupt `architecture-register.json` still fails closed.
 - `--offline` writes HTML that does not load Mermaid from `cdn.jsdelivr.net`. The diagram source stays in the page. The default stays networked.
-- `rules list`, `rules show <id>`, and `rules test`. `rules test` checks the 30 shipped ids against `docs/handbook/12-rule-catalog.md`.
+- `rules list`, `rules show <id>`, and `rules test`. `rules test` checks every shipped id against `docs/handbook/12-rule-catalog.md` in both directions and fails on any gap.
 - `sign <file> --key <private.pem>` and `verify-report <file.dsse.json> --key <public.pem>` write and check a local Ed25519 DSSE envelope. `audit --output <dir> --sign <private.pem>` and `export --sign <private.pem>` sign `findings.json`. This is not a Sigstore or release attestation. A missing or non-Ed25519 key exits 2.
 - Biome checks `src/` for `noExplicitAny` in the quality workflow (`npm run lint`).
 - `npm run repeat-build` compiles twice and requires the `dist/` bytes to match. Two local runs of `tsc` on 2026-12-08 produced the same hash.
 
 ### Changed
-- Coverage quoted in the README and handbook is the full `dist/` run from 2026-12-08: 88.46% lines, 84.45% branches, 90.55% functions. The old 92.38% figure counted 10 files. The handbook facts table now says 30 rules and 87 tests.
+- Coverage quoted in the README and handbook is the full `dist/` run from 2026-12-10: 93.69% lines, 87.58% branches, 92.50% functions, 116 tests passing. The handbook facts table says 86 rules and 116 tests.
+- Install examples pin `archsutra-ai@0.4.0`.
 - The quoted public Scorecard is **7.2 / 10** on commit `8dd6a08` (2026-12-07T19:02:03Z). Maintained, Contributors, Code-Review, and Fuzzing are 0.
 
 ### Fixed
