@@ -38,9 +38,9 @@ Node's built-in coverage over `dist/` (report: [`docs/proof/coverage.txt`](../pr
 
 | Metric | Value |
 |---|---|
-| Lines | 88.46% |
-| Branches | 84.45% |
-| Functions | 90.55% |
+| Lines | 93.69% |
+| Branches | 87.58% |
+| Functions | 92.50% |
 
 Measured 2026-12-08 over every file in `dist/` (Node 24, Windows). Lowest line coverage: `mcp.js` 21.88%, `scaffold.js` 28.74%, `imports.js` 64.29%, `html.js` 73.04%. CLI branches are 60.68% and `verify` branches are 57.97%. The quality workflow fails under 85% lines, 78% branches, or 85% functions.
 
@@ -57,4 +57,4 @@ Measured 2026-12-08 over every file in `dist/` (Node 24, Windows). Lowest line c
 
 ## Quality gates in CI
 
-Typecheck (strict TypeScript), 87 tests on Ubuntu and Windows across Node 20, 22 and 24 (plus Ubuntu on the newest Node), structural verification of skills, agents, links and diagrams, a self-audit with `--fail-on high`, a production-dependency check, CodeQL (JavaScript and workflows, security-and-quality queries), and (on pull requests) the DCO check. Security runs dependency review, npm audit and registry signatures, an OSV scan, actionlint, zizmor and a secret scan of the full git history. Quality holds a coverage floor (85% lines, 78% branches, 85% functions), runs Biome `noExplicitAny` on `src/`, compiles twice and fails if `dist/` bytes differ, installs the packed package on Ubuntu and Windows, runs `audit --offline` inside a network namespace, enforces a Stryker mutation score floor of 70% on redact and heuristics, runs the 100-repo canary list plus broken-rule self-check, and fuzzes the functions that read untrusted text. macOS is not in CI.
+Typecheck (strict TypeScript), 116 tests on Ubuntu and Windows across Node 20, 22 and 24 (plus Ubuntu on the newest Node), structural verification of skills, agents, links and diagrams, a self-audit with `--fail-on high`, a production-dependency check, CodeQL (JavaScript and workflows, security-and-quality queries), and (on pull requests) the DCO check. Security runs dependency review, npm audit and registry signatures, an OSV scan, actionlint, zizmor and a secret scan of the full git history. Quality holds a coverage floor (85% lines, 78% branches, 85% functions), runs Biome `noExplicitAny` on `src/`, compiles twice and fails if `dist/` bytes differ, installs the packed package on Ubuntu and Windows, runs `audit --offline` inside a network namespace, enforces a Stryker mutation score floor of 70% on redact and heuristics, runs the 100-repo canary list plus broken-rule self-check, and fuzzes the functions that read untrusted text. macOS is not in CI.
