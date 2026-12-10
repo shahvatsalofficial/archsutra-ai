@@ -21,6 +21,7 @@ import { serveMcp } from './mcp.js';
 import { renderCost, renderDesign, renderModernize, renderReview, renderThreatModel } from './scaffold.js';
 import type { Finding, Severity } from './types.js';
 import { verifyProject } from './verify.js';
+import { intelSync, intelVerify, inventoryCommand, licensesCommand, loadIntelFlag, noticeCommand, sbomCommand, type Ctx as IntelCtx, type Result as IntelResult } from './intel-cmd.js';
 
 const EXIT = { ok: 0, findings: 1, usage: 2, needsModel: 3, verifyFailed: 4, error: 5, incomplete: 6 } as const;
 
@@ -52,6 +53,13 @@ Deterministic commands (no AI, no network, read-only unless noted):
   rules list|show|test  print the rule catalog, one rule, or check ids against the handbook
   sign <file>        write an Ed25519 DSSE envelope next to a file (--key <private.pem>)
   verify-report <file>  check that envelope (--key <public.pem>)
+  intel-verify <bundle>  check an intel bundle: signature, hash, age, replay (--key, --max-age, --min-sequence)
+  intel-status <bundle>  print what an intel bundle holds; never fails on trust
+  intel-sync [path]  build an intel bundle from OSV, CISA KEV, EPSS, endoflife.date. The only command that opens a socket
+  sbom [path]        CycloneDX 1.6 or SPDX 2.3 from lockfiles (--sbom-format cyclonedx|spdx)
+  inventory [path]   runtimes, databases, base images, frameworks and their end-of-life (--intel, --ics)
+  licenses [path]    licence classes and policy verdicts (--policy <file>)
+  notice [path]      THIRD_PARTY_NOTICES text from lockfile licences
 
 Semantic judgment (options, STRIDE completion, spend) stays marked unknown.
 Run the matching skill in your IDE to fill those sections. No model API is called.
@@ -97,8 +105,8 @@ interface Args {
 function parse(argv: string[]): Args {
   const flags: Args['flags'] = {};
   const pos: string[] = [];
-  const withValue = ['output', 'host', 'target', 'fail-on', 'format', 'baseline', 'root', 'max-files', 'max-bytes', 'time-budget', 'include', 'exclude', 'history-limit', 'sign', 'key'];
-  const switches = ['json', 'dry-run', 'force', 'verbose', 'version', 'help', 'strict', 'fail-on-new', 'no-score', 'history', 'respect-gitignore', 'offline'];
+  const withValue = ['output', 'host', 'target', 'fail-on', 'format', 'baseline', 'root', 'max-files', 'max-bytes', 'time-budget', 'include', 'exclude', 'history-limit', 'sign', 'key', 'intel', 'intel-key', 'max-age', 'min-sequence', 'max-advisories', 'sbom-format', 'policy'];
+  const switches = ['json', 'dry-run', 'force', 'verbose', 'version', 'help', 'strict', 'fail-on-new', 'no-score', 'history', 'respect-gitignore', 'offline', 'ics'];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '-h') flags.help = true;
@@ -215,7 +223,7 @@ async function attachSignature(files: ReportFile[], pem: string): Promise<Report
 
 async function readSignKey(flags: Args['flags'], cmd: string | undefined): Promise<string | undefined> {
   if (flags.sign === undefined) return undefined;
-  if (cmd !== 'audit' && cmd !== 'export') throw new UsageError('--sign works with audit and export.');
+  if (cmd !== 'audit' && cmd !== 'export' && cmd !== 'intel-sync') throw new UsageError('--sign works with audit, export and intel-sync.');
   const keyFile = path.resolve(String(flags.sign));
   let pem: string;
   try {
@@ -267,14 +275,14 @@ async function main(): Promise<number> {
   const limits = limitsFrom(args.flags);
   const th = args.flags['fail-on'] as string | undefined;
   if (th && !['critical', 'high', 'medium', 'low', 'info'].includes(th)) throw new UsageError(`Invalid --fail-on "${th}" (critical, high, medium, low, info).`);
-  if (['init', 'doctor', 'map', 'audit', 'verify', 'export', 'review', 'design', 'threat-model', 'modernize', 'cost', 'suppressions'].includes(args.cmd) || (['drift', 'compare'].includes(args.cmd) && args.flags.baseline)) await requireDir(target);
+  if (['init', 'doctor', 'map', 'audit', 'verify', 'export', 'review', 'design', 'threat-model', 'modernize', 'cost', 'suppressions', 'sbom', 'inventory', 'licenses', 'notice', 'intel-sync'].includes(args.cmd) || (['drift', 'compare'].includes(args.cmd) && args.flags.baseline)) await requireDir(target);
   const historyLimit = args.flags['history-limit'] === undefined ? undefined : Number(args.flags['history-limit']);
   if (historyLimit !== undefined && !(Number.isInteger(historyLimit) && historyLimit > 0)) throw new UsageError('--history-limit must be a positive whole number.');
   if (args.flags['fail-on-new'] && args.cmd !== 'audit') throw new UsageError('--fail-on-new works with audit. For two snapshots use drift --fail-on.');
   const pageOpts: HtmlOpts = { offline: Boolean(args.flags.offline) };
   const signPem = await readSignKey(args.flags, args.cmd);
   if (signPem && args.cmd === 'audit' && !('output' in args.flags)) throw new UsageError('--sign needs --output so the signature can sit next to findings.json.');
-  const scan = async (dir: string) => runAudit(dir, await walk(dir, limits), { history: Boolean(args.flags.history), historyLimit, noScore: Boolean(args.flags['no-score']) });
+  const scan = async (dir: string) => runAudit(dir, await walk(dir, limits), { history: Boolean(args.flags.history), historyLimit, noScore: Boolean(args.flags['no-score']), intel: await loadIntelFlag(args.flags) });
   const baselineOf = (dir: string) => path.resolve(String(args.flags.baseline ?? path.join(dir, '.archsutra', 'baseline.json')));
   const save = (root: string, outDir: string, files: ReportFile[]) =>
     writeReports(outDir, files, { dry, force, backupDir: path.join(root, '.archsutra', 'backup', new Date().toISOString().replace(/[:.]/g, '-')) });
@@ -566,6 +574,28 @@ async function main(): Promise<number> {
       await save(path.dirname(abs), path.dirname(dest), [{ path: path.basename(dest), content: `${JSON.stringify(envelope, null, 2)}\n` }]);
       out(json, { dryRun: dry, output: dest }, `${dry ? 'Would write' : 'Wrote'} ${dest}`);
       return EXIT.ok;
+    }
+    case 'intel-verify':
+    case 'intel-status':
+    case 'intel-sync':
+    case 'sbom':
+    case 'inventory':
+    case 'licenses':
+    case 'notice': {
+      const pkgJson = JSON.parse(await fs.readFile(path.join(packageRoot(), 'package.json'), 'utf8')) as { version: string };
+      const ctx: IntelCtx = { flags: args.flags, pos: args.pos, target, limits, dry, toolVersion: pkgJson.version, now: new Date(), save, log: (line) => process.stderr.write(`${line}\n`) };
+      const run: Record<string, () => Promise<IntelResult>> = {
+        'intel-verify': () => intelVerify(ctx, false),
+        'intel-status': () => intelVerify(ctx, true),
+        'intel-sync': () => intelSync(ctx),
+        sbom: () => sbomCommand(ctx),
+        inventory: () => inventoryCommand(ctx),
+        licenses: () => licensesCommand(ctx),
+        notice: () => noticeCommand(ctx),
+      };
+      const res = await run[args.cmd]();
+      out(json, res.data, res.text);
+      return res.code;
     }
     case 'verify-report': {
       const file = args.pos[0];

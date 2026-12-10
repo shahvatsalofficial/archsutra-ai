@@ -53,9 +53,9 @@ Also: [Live smoke tests](../compatibility/smoke-tests/README.md), [Accessibility
 | Language / runtime | TypeScript (strict, ESM), Node.js 20+ |
 | Runtime dependencies | 0 |
 | Skills / agents | 5 skills, 12 agent roles |
-| Audit rules | 30 |
-| Automated tests | 57 |
-| Test coverage | 88.46% lines, 84.45% branches, 90.55% functions (all of `dist/`, 2026-12-08) |
+| Audit rules | 69 |
+| Automated tests | 109 |
+| Test coverage | 93.38% lines, 87.46% branches, 92.86% functions (all of `dist/`, 2026-12-10) |
 | CI | Ubuntu and Windows (Node 20, 22, 24), Ubuntu on newest Node; CodeQL; DCO check. macOS is not in CI |
 | Real-world evaluation | 52 repositories, 98 labeled findings; precision 50% (baseline), 69% and 95% (unseen batches) |
 | Network use by the CLI | none |

@@ -277,7 +277,7 @@ Cost                not assessed
 
 "A static review of the code found three high-severity issues, all in one service, all with known fixes (about two engineer-days). It did not assess reliability, performance or cost; those need load tests and billing data we have not supplied. This is a review aid, not a certification. We will re-run it on every pull request and report any new high finding."
 
-> **Warning.** Never write "the audit found no problems" or "we are secure" from this tool. Zero findings means zero findings from 30 rules.
+> **Warning.** Never write "the audit found no problems" or "we are secure" from this tool. Zero findings means zero findings from 69 rules.
 
 **What she decided:** share the HTML report with the board pack as an appendix, name an owner and a date for each high finding, and commit to a CI gate so the answer stays true.
 

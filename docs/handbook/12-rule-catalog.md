@@ -1,6 +1,6 @@
 # Audit rule catalog
 
-<!-- summary: All 30 audit rules: what each detects, severity, confidence, false-positive notes and how to fix. -->
+<!-- summary: All 69 audit rules: what each detects, severity, confidence, false-positive notes and how to fix. -->
 
 Severity and confidence are the defaults emitted by the rule. IDs are stable; the `#NNN` suffix counts findings within one rule. Each evidence location also carries a `fingerprint` that survives line moves.
 
@@ -36,6 +36,45 @@ Severity and confidence are the defaults emitted by the rule. IDs are stable; th
 | AS-AI-001 | LLM call co-located with dynamic code execution | info | low | ai-security |
 | AS-DOC-001 | No README at repository root | low | high | developer-experience |
 | AS-DOC-002 | No architecture decision records (only if more than 200 source files) | info | medium | governance |
+| AS-SUP-004 | Dependency fetched without integrity or from a non-registry source | medium | high | supply-chain |
+| AS-SUP-005 | Dependencies run install scripts | info | high | supply-chain |
+| AS-SUP-006 | Dependency name is one edit away from a popular package | low | low | supply-chain |
+| AS-INT-001 | Dependency has a known vulnerability | varies by advisory | high | supply-chain |
+| AS-INT-002 | Dependency is a known malicious package | critical | high | supply-chain |
+| AS-INT-003 | Intel bundle unusable, unsigned or out of date | info | high | supply-chain |
+| AS-INT-004 | Dependencies that could not be matched against advisories | info | high | supply-chain |
+| AS-EOL-001 | Runtime, database or base image is past end-of-life | varies | high | supply-chain |
+| AS-EOL-002 | Support ends within 180 days | low | high | supply-chain |
+| AS-EOL-003 | Declared minimum version is past end-of-life | info | medium | supply-chain |
+| AS-LIC-001 | Dependency licence is denied by policy | high | high | supply-chain |
+| AS-LIC-002 | Dependency under a copyleft or source-available licence | medium | medium | supply-chain |
+| AS-LIC-003 | Dependency licence is missing from the lockfile | low | medium | supply-chain |
+| AS-CI-001 | pull_request_target workflow checks out the pull request head | critical | high | security |
+| AS-CI-002 | Untrusted GitHub event text used inside a script | high | high | security |
+| AS-CI-003 | Workflow grants write-all token permissions | high | high | security |
+| AS-CI-004 | Workflow does not set token permissions | medium | medium | security |
+| AS-CI-005 | Action pinned to a branch | high | high | security |
+| AS-CI-006 | Action pinned to a tag, not a commit | low | high | security |
+| AS-CI-007 | Reusable workflow receives every secret | medium | high | security |
+| AS-CI-008 | Self-hosted runner on a pull request workflow | medium | low | security |
+| AS-CI-009 | Remote script piped into a shell | high | high | security |
+| AS-CI-010 | workflow_run workflow uses artifacts or code from the triggering run | medium | medium | security |
+| AS-CI-011 | Dependency cache shared with an untrusted trigger | medium | medium | security |
+| AS-CI-012 | Package publish without provenance | medium | medium | security |
+| AS-CI-013 | Long-lived registry token used to publish | low | medium | security |
+| AS-CI-020 | CI job image is not pinned | medium | high | security |
+| AS-CI-021 | Secret set as a literal value in a CI file | high | medium | security |
+| AS-CI-022 | Docker-in-Docker with a privileged or unencrypted daemon | high | high | security |
+| AS-DK-001 | Dockerfile fetches a remote URL with ADD | medium | high | security |
+| AS-DK-002 | Secret baked into the image through ENV or ARG | high | medium | security |
+| AS-DK-003 | Dockerfile copies the whole build context without an ignore file | medium | low | security |
+| AS-DK-004 | Dockerfile installs packages without pinned versions | info | low | security |
+| AS-DK-005 | Dockerfile has no HEALTHCHECK | info | low | security |
+| AS-DK-006 | CMD or ENTRYPOINT uses shell form | info | medium | security |
+| AS-DC-001 | Compose service mounts the Docker socket | high | high | security |
+| AS-DC-002 | Compose service shares the host network or process namespace | medium | high | security |
+| AS-DC-003 | Database port published on every interface | high | high | security |
+| AS-DC-004 | Compose service uses a default or empty database password | high | high | security |
 
 ## Details
 
@@ -155,6 +194,127 @@ Severity and confidence are the defaults emitted by the rule. IDs are stable; th
 
 ### AS-DOC-001 / AS-DOC-002 Documentation gaps
 - **Detects:** missing README; missing ADR directory in large codebases.
+
+### AS-INT-001 / AS-INT-002 Known vulnerable or malicious dependency
+- **Detects:** a lockfile package version inside an advisory range of the intel bundle you pass with `--intel`. Malicious-package advisories (OSV `MAL-`) are critical. KEV and EPSS raise the priority.
+- **Fix:** upgrade to the fixed version named in the finding, or remove the package. Rotate secrets that were reachable by a malicious package.
+- **Not detected:** anything absent from the bundle. No bundle means no finding and one `AS-INT-003` info note, never a clean bill.
+
+### AS-INT-003 / AS-INT-004 Intel bundle state and coverage gaps
+- **Detects:** a bundle that is unsigned, stale, expired, replayed or unreadable; lockfile entries that cannot be matched (git, path or unversioned sources).
+- **Fix:** run `archsutra intel-sync`, sign the result, pass `--intel-key`.
+
+### AS-SUP-004 / AS-SUP-005 / AS-SUP-006 Dependency hygiene
+- **Detects:** lockfile entries fetched from a git or URL source or missing an integrity hash; packages with install scripts; names one edit from a popular package.
+- **Fix:** use registry packages with integrity hashes, review install scripts, check the name against the one you meant.
+
+### AS-EOL-001 End-of-life runtime, database or base image
+- **Detects:** a pinned runtime, database, base image or framework version whose cycle is past end-of-life in the intel bundle.
+- **Fix:** upgrade to a supported cycle named in the finding.
+
+### AS-CI-001 pull_request_target workflow checks out the pull request head
+- **Detects:** Code from an untrusted fork runs with a write token and repository secrets.
+- **Fix:** Use `pull_request` for builds of fork code. If `pull_request_target` is needed, never check out or run the head; label-gate it and keep it read-only.
+
+### AS-CI-002 Untrusted GitHub event text used inside a script
+- **Detects:** A pull request title, branch name or comment can inject shell commands into the runner.
+- **Fix:** Pass the value through an environment variable and quote it in the script.
+
+### AS-CI-003 Workflow grants write-all token permissions
+- **Detects:** Any compromised step can push code, edit releases and change settings.
+- **Fix:** Start from `contents: read` and add only the scopes a job needs.
+
+### AS-CI-004 Workflow does not set token permissions
+- **Detects:** The token gets the repository default, which may be read-write.
+- **Fix:** Add a top-level `permissions:` block with the least access.
+
+### AS-CI-005 Action pinned to a branch
+- **Detects:** The action author, or whoever takes over the repository, can change what runs in your pipeline at any time.
+- **Fix:** Pin to a full commit SHA and let Dependabot update it.
+
+### AS-CI-006 Action pinned to a tag, not a commit
+- **Detects:** A moved or re-pointed tag changes what runs. This happened in real supply-chain attacks.
+- **Fix:** Pin to a full commit SHA and keep the tag in a comment.
+
+### AS-CI-007 Reusable workflow receives every secret
+- **Detects:** The called workflow can read secrets it does not need.
+- **Fix:** Pass only the named secrets the called workflow uses.
+
+### AS-CI-008 Self-hosted runner on a pull request workflow
+- **Detects:** On a public repository, a fork pull request can run code on your own machine and persist on it.
+- **Fix:** Use GitHub-hosted runners for pull requests, or run self-hosted runners only for trusted branches and ephemeral jobs.
+
+### AS-CI-009 Remote script piped into a shell
+- **Detects:** Whatever the server returns at that moment runs with the build's privileges, with no hash check.
+- **Fix:** Download to a file, verify a pinned checksum or signature, then run it. Prefer a package manager with a lockfile.
+
+### AS-CI-010 workflow_run workflow uses artifacts or code from the triggering run
+- **Detects:** A fork can influence the artifact or ref that a privileged follow-up workflow then trusts.
+- **Fix:** Treat artifacts as untrusted input: validate them, never execute them, and do not check out `workflow_run.head_*` with write access.
+
+### AS-CI-011 Dependency cache shared with an untrusted trigger
+- **Detects:** A pull request can write a poisoned cache entry that a later trusted job restores.
+- **Fix:** Do not use `actions/cache` in `pull_request_target` workflows, or use a cache key scoped to the pull request.
+
+### AS-CI-012 Package publish without provenance
+- **Detects:** Consumers cannot verify which workflow and commit produced the published package.
+- **Fix:** Publish with `--provenance` from a workflow that has `id-token: write`.
+
+### AS-CI-013 Long-lived registry token used to publish
+- **Detects:** A stolen token publishes malicious versions until someone notices and revokes it.
+- **Fix:** Use OIDC trusted publishing where the registry supports it, or a token scoped to one package with a short life.
+
+### AS-CI-020 CI job image is not pinned
+- **Detects:** The job image can change between runs and bring in a compromised or breaking layer.
+- **Fix:** Pin the image to a version tag and, for release jobs, a digest.
+
+### AS-CI-021 Secret set as a literal value in a CI file
+- **Detects:** Everyone with read access to the repository can read the secret, and it stays in history.
+- **Fix:** Store the value in the CI system's protected variables and reference it by name.
+
+### AS-CI-022 Docker-in-Docker with a privileged or unencrypted daemon
+- **Detects:** A job that controls the daemon controls the runner host.
+- **Fix:** Use a rootless builder (Kaniko, BuildKit) or enable TLS and avoid `privileged: true` on shared runners.
+
+### AS-DK-001 Dockerfile fetches a remote URL with ADD
+- **Detects:** The file is not checked against a hash and can change under you.
+- **Fix:** Use `curl` or `wget` in a RUN step with a pinned checksum, or COPY a vendored file.
+
+### AS-DK-002 Secret baked into the image through ENV or ARG
+- **Detects:** The value is stored in the image history and in every layer that follows.
+- **Fix:** Use BuildKit secret mounts for build-time secrets and runtime environment variables for run-time ones.
+
+### AS-DK-003 Dockerfile copies the whole build context without an ignore file
+- **Detects:** `.env`, `.git` and local keys can end up inside the image.
+- **Fix:** Add a `.dockerignore` that lists `.env*`, `.git` and local credentials, or copy named paths only.
+
+### AS-DK-004 Dockerfile installs packages without pinned versions
+- **Detects:** Rebuilds can pull different package versions.
+- **Fix:** Pin versions you care about, or build from a pinned base image and rebuild on a schedule.
+
+### AS-DK-005 Dockerfile has no HEALTHCHECK
+- **Detects:** The orchestrator cannot tell a hung container from a healthy one.
+- **Fix:** Add a HEALTHCHECK, or define a probe in the orchestrator.
+
+### AS-DK-006 CMD or ENTRYPOINT uses shell form
+- **Detects:** The process runs under `sh -c`, does not get signals, and stops slowly.
+- **Fix:** Use the exec form: `CMD ["node", "server.js"]`.
+
+### AS-DC-001 Compose service mounts the Docker socket
+- **Detects:** The container can start any other container and take over the host.
+- **Fix:** Remove the mount. If a tool needs the API, use a socket proxy with a narrow allowlist.
+
+### AS-DC-002 Compose service shares the host network or process namespace
+- **Detects:** The container can reach host-only services and sees host processes.
+- **Fix:** Use a bridge network and publish only the ports you need.
+
+### AS-DC-003 Database port published on every interface
+- **Detects:** Anyone who can reach the host can try to connect to the database.
+- **Fix:** Bind to loopback (`127.0.0.1:5432:5432`) or do not publish the port and use the compose network.
+
+### AS-DC-004 Compose service uses a default or empty database password
+- **Detects:** Well-known credentials let anyone on the network log in.
+- **Fix:** Read the password from an environment file kept out of git or from Docker secrets.
 
 ## What the audit does not do
 

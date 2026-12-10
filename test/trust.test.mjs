@@ -140,7 +140,7 @@ test('rules list, show, and test', () => {
   assert.equal(run(['rules', 'show', 'AS-NO-999']).status, 2);
   const check = run(['rules', 'test']);
   assert.equal(check.status, 0, check.stderr);
-  assert.match(check.stdout, /30 catalog ids/);
+  assert.match(check.stdout, /69 catalog ids/);
 });
 
 test('sign and verify-report round-trip, and a bad key or a tampered envelope fails', async () => {
