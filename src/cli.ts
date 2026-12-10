@@ -64,10 +64,6 @@ Deterministic commands (no AI, no network, read-only unless noted):
   brief [path]       new/resolved findings since last run and trend log (.archsutra/history.jsonl)
   vex [path]         OpenVEX 0.2.0 statements from intel matches (--intel)
   ask <question>     query local findings, packages, and stack offline (--target, --intel)
-  publish-check [path]  check publishable files for secrets and sensitive files
-  brief [path]       new/resolved findings since last run and trend log (.archsutra/history.jsonl)
-  vex [path]         OpenVEX 0.2.0 statements from intel matches (--intel)
-  ask <question>     query local findings, packages, and stack offline (--target, --intel)
 
 Semantic judgment (options, STRIDE completion, spend) stays marked unknown.
 Run the matching skill in your IDE to fill those sections. No model API is called.
