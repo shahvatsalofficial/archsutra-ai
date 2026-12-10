@@ -63,6 +63,10 @@ export const COMMAND_NETWORK = {
   inventory: 'no',
   licenses: 'no',
   notice: 'no',
+  'publish-check': 'no',
+  brief: 'no',
+  vex: 'no',
+  ask: 'no',
   help: 'no',
   version: 'no',
 } as const;

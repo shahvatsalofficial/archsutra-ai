@@ -12,7 +12,7 @@
 
 | Category | Rating | Confidence | Basis |
 |---|---|---|---|
-| Security | weak | low | 1 finding(s): 0 critical, 1 high, 0 medium, 0 low. 45 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality. |
+| Security | weak | low | 1 finding(s): 0 critical, 1 high, 0 medium, 0 low. 62 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality. |
 | Maintainability | adequate | low | 1 finding(s): 0 critical, 0 high, 1 medium, 0 low. 5 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality. |
 | Operability | adequate | low | 1 finding(s): 0 critical, 0 high, 1 medium, 0 low. 2 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality. |
 | Supply chain | no findings | low | 0 finding(s): 0 critical, 0 high, 0 medium, 0 low. 6 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality. |

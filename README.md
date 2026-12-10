@@ -16,8 +16,8 @@
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 ![Node](https://img.shields.io/badge/node-%E2%89%A520-339933)
 ![Runtime dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)
-![Tests](https://img.shields.io/badge/tests-109%20passing-brightgreen)
-![Coverage](https://img.shields.io/badge/coverage-93%25%20lines-brightgreen)
+![Tests](https://img.shields.io/badge/tests-116%20passing-brightgreen)
+![Coverage](https://img.shields.io/badge/coverage-94%25%20lines-brightgreen)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17645/badge)](https://www.bestpractices.dev/en/projects/17645)
 
 [**Documentation site**](https://shahvatsalofficial.github.io/archsutra-ai/) &middot; [**Get started in 5 minutes**](docs/guides/getting-started.md) &middot; [Real-world scenarios](docs/guides/real-world-scenarios.md) &middot; [Cheat sheet](docs/guides/cheat-sheet.md) &middot; [Handbook](docs/handbook/README.md) &middot; [Trust register](docs/handbook/13-trust-and-assurance.md)
@@ -115,7 +115,7 @@ Then ask your assistant:
 |---|---|---|
 | Architecture audit: severity, confidence, `file:line` evidence | `archsutra audit` + `architecture-audit` skill | CLI no; skill yes (your IDE) |
 | Reverse-engineer modules, dependencies, import cycles | `archsutra map` | No |
-| Secrets, injection, TLS, container, IaC, supply-chain checks (redacted) | `archsutra audit` (69 rules) | No |
+| Secrets, injection, TLS, container, IaC, supply-chain checks (redacted) | `archsutra audit` (86 rules) | No |
 | C4-style context and module diagrams (Mermaid) | `archsutra export` | No |
 | SARIF 2.1.0 for GitHub code scanning | `archsutra export` | No |
 | Greenfield design, options, ADRs, roadmap | `architecture-design` skill | Yes (your IDE) |
