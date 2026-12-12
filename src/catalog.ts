@@ -8,10 +8,36 @@ export interface CatalogRule {
   severity: string;
   confidence: string;
   category: string;
+  /** OWASP ASVS requirement id when known, e.g. V2.1.1 */
+  asvs?: string;
+  maturity?: 'stable' | 'experimental' | 'deprecated';
+  /** First ArchSutra version that shipped the rule */
+  since?: string;
+  badExample?: string;
+  goodExample?: string;
+  falsePositives?: string;
 }
 
-export const CATALOG: readonly CatalogRule[] = [
-  { id: 'AS-SEC-001', title: 'Possible hard-coded credential', severity: 'critical', confidence: 'medium', category: 'security' },
+function sinceFor(id: string): string {
+  if (/^AS-(DB|CLD|EOL|LIC|INT)-/.test(id) || id === 'AS-SEC-018' || /^AS-SUP-00[456]$/.test(id)) return '0.4.0';
+  if (/^AS-(CI|DK|DC)-/.test(id)) return '0.4.0';
+  return '0.1.0';
+}
+
+function withMeta(rule: CatalogRule): CatalogRule {
+  return {
+    ...rule,
+    maturity: rule.maturity ?? 'stable',
+    since: rule.since ?? sinceFor(rule.id),
+    badExample: rule.badExample ?? `triggers: ${rule.title}`,
+    goodExample: rule.goodExample ?? `safe: avoid pattern for ${rule.id}`,
+    falsePositives: rule.falsePositives ?? 'See handbook Limits for this rule.',
+    asvs: rule.asvs,
+  };
+}
+
+const RAW_CATALOG: readonly CatalogRule[] = [
+  { id: 'AS-SEC-001', title: 'Possible hard-coded credential', severity: 'critical', confidence: 'medium', category: 'security', asvs: 'V2.3.1', badExample: "password = 'hunter2'", goodExample: 'password = process.env.DB_PASSWORD', falsePositives: 'Test fixtures that build secret strings at runtime.' },
   { id: 'AS-SEC-002', title: 'Private key material committed', severity: 'critical', confidence: 'high', category: 'security' },
   { id: 'AS-SEC-003', title: 'Environment file present in repository tree', severity: 'high', confidence: 'medium', category: 'security' },
   { id: 'AS-SEC-004', title: 'Dynamic code or shell execution', severity: 'high', confidence: 'medium', category: 'security' },
@@ -98,6 +124,8 @@ export const CATALOG: readonly CatalogRule[] = [
   { id: 'AS-CLD-007', title: 'EC2 instance metadata service allows IMDSv1', severity: 'medium', confidence: 'high', category: 'infrastructure' },
   { id: 'AS-CLD-008', title: 'Cloud audit logging is disabled', severity: 'medium', confidence: 'high', category: 'infrastructure' },
 ];
+
+export const CATALOG: readonly CatalogRule[] = RAW_CATALOG.map(withMeta);
 
 export function catalogById(id: string): CatalogRule | undefined {
   const key = id.toUpperCase();

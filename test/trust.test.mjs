@@ -137,10 +137,33 @@ test('rules list, show, and test', () => {
   const show = run(['rules', 'show', 'AS-SEC-001']);
   assert.equal(show.status, 0);
   assert.match(show.stdout, /CWE-798/);
+  assert.match(show.stdout, /Maturity: stable/);
+  assert.match(show.stdout, /Since: /);
+  const pack = run(['rules', 'show', 'AS-DB-001']);
+  assert.equal(pack.status, 0, pack.stderr);
+  assert.match(pack.stdout, /CWE-/);
   assert.equal(run(['rules', 'show', 'AS-NO-999']).status, 2);
   const check = run(['rules', 'test']);
   assert.equal(check.status, 0, check.stderr);
   assert.match(check.stdout, /86 catalog ids/);
+});
+
+test('bug-report writes a local redacted bundle', async () => {
+  const dir = await tmp('bugrep');
+  const out = path.join(dir, 'bundle');
+  const res = run(['bug-report', '--output', 'bundle'], dir);
+  assert.equal(res.status, 0, `${res.stderr}\n${res.stdout}`);
+  assert.match(res.stdout, /SHA-256/);
+  const body = JSON.parse(await readFile(path.join(out, 'bug-report.json'), 'utf8'));
+  assert.equal(body.tool, 'archsutra-ai');
+  assert.equal(typeof body.version, 'string');
+  assert.match(body.note, /redacted/i);
+  const readme = await readFile(path.join(out, 'README.txt'), 'utf8');
+  assert.match(readme, /bug-report/i);
+  assert.match(readme, /SHA-256/);
+  const dry = run(['bug-report', '--output', 'bundle', '--dry-run'], dir);
+  assert.equal(dry.status, 0);
+  assert.match(dry.stdout, /Would write/);
 });
 
 test('sign and verify-report round-trip, and a bad key or a tampered envelope fails', async () => {

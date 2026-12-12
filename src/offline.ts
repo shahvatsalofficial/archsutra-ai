@@ -54,6 +54,7 @@ export const COMMAND_NETWORK = {
   uninstall: 'no',
   hosts: 'no',
   rules: 'no',
+  'bug-report': 'no',
   sign: 'no',
   'verify-report': 'no',
   'intel-verify': 'no',

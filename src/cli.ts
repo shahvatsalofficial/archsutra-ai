@@ -4,7 +4,8 @@ import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { HOSTS, detectHosts, doctor, install, packageRoot, planInstall, uninstall } from './adapters.js';
-import { runAudit } from './audit.js';
+import { ALL_CLASSIFICATION, runAudit } from './audit.js';
+import { buildBugReport } from './bug-report.js';
 import { exists, walk, type WalkOptions } from './fsutil.js';
 import { pathToFileURL } from 'node:url';
 import { UsageError, mark, writeReports, type ReportFile } from './write.js';
@@ -12,7 +13,6 @@ import { isExpired, readSuppressions } from './suppress.js';
 import { buildMap } from './map.js';
 import { markdownTitle, renderAuditHtml, renderCurrentStateHtml, renderMarkdownHtml, renderOverviewHtml, type HtmlOpts } from './html.js';
 import { CATALOG, catalogById } from './catalog.js';
-import { CLASSIFICATION } from './rules-extra.js';
 import { installOfflineGuard } from './offline.js';
 import { assertEd25519Private, buildStatement, signBytes, statementBytes, verifyEnvelope, type ReportEnvelope } from './sign.js';
 import { findingsJson, registerJson, renderAuditReport, renderCurrentState, renderOverview, renderSarif } from './report.js';
@@ -51,6 +51,7 @@ Deterministic commands (no AI, no network, read-only unless noted):
   uninstall          remove files ArchSutra installed (--host, --target)
   hosts              list adapters and their support level
   rules list|show|test  print the rule catalog, one rule, or check ids against the handbook
+  bug-report [dir]   write a local redacted bug-report bundle you can inspect before attaching (--output)
   sign <file>        write an Ed25519 DSSE envelope next to a file (--key <private.pem>)
   verify-report <file>  check that envelope (--key <public.pem>)
   intel-verify <bundle>  check an intel bundle: signature, hash, age, replay (--key, --max-age, --min-sequence)
@@ -245,9 +246,20 @@ function wroteLine(dry: boolean, outDir: string, files: ReportFile[], hint: stri
 }
 
 async function readFindings(file: string): Promise<Finding[]> {
-  const raw = JSON.parse(await fs.readFile(file, 'utf8')) as { findings?: Finding[] } | Finding[];
+  let text: string;
+  try {
+    text = await fs.readFile(file, 'utf8');
+  } catch {
+    throw new UsageError(`Cannot read findings file ${path.basename(file)}`);
+  }
+  let raw: { findings?: Finding[] } | Finding[];
+  try {
+    raw = JSON.parse(text) as { findings?: Finding[] } | Finding[];
+  } catch {
+    throw new UsageError(`Findings file ${path.basename(file)} is not valid JSON`);
+  }
   const list = Array.isArray(raw) ? raw : raw.findings;
-  if (!Array.isArray(list)) throw new Error(`${file} has no findings array`);
+  if (!Array.isArray(list)) throw new UsageError(`Findings file ${path.basename(file)} has no findings array`);
   return list;
 }
 
@@ -529,8 +541,22 @@ async function main(): Promise<number> {
         if (!id) throw new UsageError('Use: archsutra rules show <id>');
         const rule = catalogById(id);
         if (!rule) throw new UsageError(`Unknown rule "${id}". See: archsutra rules list`);
-        const cls = CLASSIFICATION[rule.id];
-        const text = [`${rule.id}`, `Title: ${rule.title}`, `Severity: ${rule.severity}`, `Confidence: ${rule.confidence}`, `Category: ${rule.category}`, `CWE: ${cls?.[0] ?? '(none)'}`, `OWASP: ${cls?.[1] ?? '(none)'}`].join('\n');
+        const cls = ALL_CLASSIFICATION[rule.id];
+        const text = [
+          `${rule.id}`,
+          `Title: ${rule.title}`,
+          `Severity: ${rule.severity}`,
+          `Confidence: ${rule.confidence}`,
+          `Category: ${rule.category}`,
+          `CWE: ${cls?.[0] ?? '(none)'}`,
+          `OWASP: ${cls?.[1] ?? '(none)'}`,
+          `ASVS: ${rule.asvs ?? '(none)'}`,
+          `Maturity: ${rule.maturity ?? 'stable'}`,
+          `Since: ${rule.since ?? '0.1.0'}`,
+          `Bad: ${rule.badExample ?? '(none)'}`,
+          `Good: ${rule.goodExample ?? '(none)'}`,
+          `False positives: ${rule.falsePositives ?? '(none)'}`,
+        ].join('\n');
         out(json, { ...rule, cwe: cls?.[0] ?? null, owasp: cls?.[1] ?? null }, text);
         return EXIT.ok;
       }
@@ -554,6 +580,19 @@ async function main(): Promise<number> {
         return EXIT.ok;
       }
       throw new UsageError('Use: archsutra rules list | show <id> | test');
+    }
+    case 'bug-report': {
+      const root = path.resolve('.');
+      const dest = 'output' in args.flags
+        ? insideProject(root, String(args.flags.output), force)
+        : path.resolve(args.pos[0] ?? 'archsutra-bug-report');
+      if (dry) {
+        out(json, { dryRun: true, outDir: dest }, `Would write bug-report bundle to ${dest}`);
+        return EXIT.ok;
+      }
+      const res = await buildBugReport({ outDir: dest, argv: process.argv.slice(2) });
+      out(json, { outDir: dest, files: res.files }, res.summary);
+      return EXIT.ok;
     }
     case 'sign': {
       const file = args.pos[0];

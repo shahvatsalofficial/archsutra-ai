@@ -1,6 +1,15 @@
-# Changelog
+﻿# Changelog
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
+
+## 0.4.1 - 2026-12-12`n`n
+### Added
+- `bug-report` writes a local redacted bundle (`bug-report.json` + README) under `--output`. Absolute paths and secret-shaped tokens are stripped. Nothing is uploaded.
+- Trust centre page [`docs/handbook/17-trust-centre.md`](docs/handbook/17-trust-centre.md). GitHub Sponsors button via `.github/FUNDING.yml`.
+- Rule catalog metadata: optional ASVS, maturity, since-version, good/bad examples, false-positive notes. `rules show` uses `ALL_CLASSIFICATION` so pack rules (DB/CI/cloud) print CWE/OWASP. Contributor ladder written in `GOVERNANCE.md`.
+
+### Fixed
+- Corrupt findings/baseline JSON exits with a usage error instead of an uncaught parse crash.
 
 ## 0.4.0 - 2026-12-10
 

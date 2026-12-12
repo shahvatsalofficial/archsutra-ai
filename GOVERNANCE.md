@@ -15,9 +15,18 @@
 3. The lead maintainer decides when there is no consensus, and records the reasoning in the ADR.
 4. Changes to claims (support levels, accuracy, compliance wording) require evidence in the pull request. See the honesty rules in `CONTRIBUTING.md`.
 
+## Contributor ladder
+
+| Step | Criteria | Rights |
+|---|---|---|
+| First PR | One merged pull request that follows CONTRIBUTING and passes CI | Listed in the GitHub contributors graph |
+| Regular contributor | Three or more merged PRs, or sustained issue triage | May be asked to review related PRs |
+| Reviewer | Consistent high-quality reviews and at least one owned area (rules, docs, CI) | Review requests; may merge when CODEOWNERS agrees |
+| Maintainer | Invitation after sustained contributions; agrees to SECURITY.md response times | Merge, triage, release support |
+
 ## Becoming a maintainer
 
-After several merged pull requests of good quality and constructive reviews, the lead maintainer may invite you. Maintainers can be removed for inactivity (12 months) or breaches of the Code of Conduct.
+After several merged pull requests of good quality and constructive reviews, the lead maintainer may invite you. Maintainers can be removed for inactivity (12 months) or breaches of the Code of Conduct. A write collaborator without admin (`vatsalshah-ai`) is not a second lead maintainer.
 
 ## Releases
 
