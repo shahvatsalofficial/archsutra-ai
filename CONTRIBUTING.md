@@ -41,4 +41,4 @@ Small, focused PRs. Run `npm test`, `npm run verify`, and for redaction or heuri
 
 ## Good first issues
 
-See [docs/community/good-first-issues.md](docs/community/good-first-issues.md).
+See [docs/community/good-first-issues.md](docs/community/good-first-issues.md) and [add a rule in 30 minutes](docs/community/add-a-rule-in-30-minutes.md). Credit: [CONTRIBUTORS.md](CONTRIBUTORS.md).

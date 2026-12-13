@@ -25,7 +25,7 @@ Only the latest `0.x` release receives fixes.
 
 ## Independent review
 
-No independent security review or audit of this project has been performed. **One is welcome.** If you review the code, please tell us what you covered and found, by advisory if it is a vulnerability or by issue if it is not. Scope that matters most: path handling in `src/fsutil.ts` and `src/adapters.ts`, regular expressions in `src/audit.ts` and `src/redact.ts`, and the install/uninstall logic.
+No independent security review or audit of this project has been performed. **One is welcome.** Prepared scope for a hire or OSTIF slot: [`docs/assurance/independent-audit-scope.md`](docs/assurance/independent-audit-scope.md). If you review the code, tell us what you covered and found — by advisory if it is a vulnerability, or by issue if it is not. Highest-priority surfaces: path handling in `src/fsutil.ts` and `src/adapters.ts`, regular expressions in `src/audit.ts` and `src/redact.ts`, and the install/uninstall logic.
 
 ## Out of scope
 

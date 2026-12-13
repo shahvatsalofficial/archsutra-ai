@@ -1,8 +1,21 @@
-﻿# Changelog
+# Changelog
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
-## 0.4.1 - 2026-12-12`n`n
+## 0.4.2 - 2026-12-13
+
+### Changed
+- Dev dependencies: `@stryker-mutator/core` 10.1.1, `fast-check` 4.11.0. Override `qs` to `^6.17.2` so OSV stays clean (stryker 10 otherwise pulled vulnerable `qs@6.15.1`).
+- Pin `actions/setup-node` to `8fccf151…` (v7.2.0) across workflows; workflow pin test updated.
+- Install / reusable workflow / docs / `llms.txt` pins move to `0.4.2`.
+
+### Added
+- Community: `docs/community/add-a-rule-in-30-minutes.md`, `CONTRIBUTORS.md`, Discussion announcement template, monthly release cadence note.
+- Sustainability: succession / funding section in `GOVERNANCE.md` (Sponsors live; OpenCollective and grants still unset).
+- Assurance: `docs/assurance/independent-audit-scope.md` linked from `SECURITY.md` and the trust centre. Independent audit itself is still not done.
+
+## 0.4.1 - 2026-12-12
+
 ### Added
 - `bug-report` writes a local redacted bundle (`bug-report.json` + README) under `--output`. Absolute paths and secret-shaped tokens are stripped. Nothing is uploaded.
 - Trust centre page [`docs/handbook/17-trust-centre.md`](docs/handbook/17-trust-centre.md). GitHub Sponsors button via `.github/FUNDING.yml`.

@@ -2,21 +2,23 @@
 
 One page that gathers what is proven about ArchSutra AI today. Not a certification. Not a compliance claim.
 
-| Signal | State (2026-12-12) |
+| Signal | State (2026-12-13) |
 |---|---|
-| npm package | `archsutra-ai@0.4.1` with provenance on the Release workflow |
-| GitHub release | Tag `v0.4.1` with tarball, CycloneDX SBOMs, `SHA256SUMS`, `archsutra-ai.intoto.jsonl` |
-| Tests | 116 tests on Ubuntu and Windows; macOS is not in CI |
+| npm package | `archsutra-ai@0.4.2` with provenance on the Release workflow |
+| GitHub release | Tag `v0.4.2` with tarball, CycloneDX SBOMs, `SHA256SUMS`, `archsutra-ai.intoto.jsonl` |
+| Tests | 117 tests on Ubuntu and Windows; macOS is not in CI |
 | Coverage | Full `dist/` run: 93.69% lines, 87.58% branches, 92.50% functions |
 | Rules | 86 catalog ids; `archsutra rules list \| show \| test` |
 | Offline | `--offline` / `ARCHSUTRA_OFFLINE=1`; only `intel-sync` opens a socket |
 | Scorecard | Last quoted public score **7.2 / 10** on `e845464`. Not claimed as 8+ |
 | Branch protection | Ruleset on `main`: PR required, required checks, no force-push, no delete |
+| Dependabot | Open Dependabot PRs cleared when this release lands (setup-node + dev-deps with `qs` override) |
 | Security contact | [SECURITY.md](../../SECURITY.md) — private GitHub advisories |
 | Support | [SUPPORT.md](../../SUPPORT.md) — latest 0.x only |
-| Governance | [GOVERNANCE.md](../../GOVERNANCE.md) |
-| Funding | `.github/FUNDING.yml` points at GitHub Sponsors for `shahvatsalofficial`. OpenCollective and grants are not set up |
-| Independent audit | Not done. Task stays open |
+| Governance | [GOVERNANCE.md](../../GOVERNANCE.md) — ladder, cadence, succession |
+| Community | [good-first-issues](../community/good-first-issues.md), [add-a-rule](../community/add-a-rule-in-30-minutes.md), [CONTRIBUTORS.md](../../CONTRIBUTORS.md) |
+| Funding | `.github/FUNDING.yml` → GitHub Sponsors (`shahvatsalofficial`). OpenCollective and grants not set up |
+| Independent audit | Not done. Scope: [independent-audit-scope.md](../assurance/independent-audit-scope.md) |
 
 ## Network behaviour
 

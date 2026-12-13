@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Vatsal Shah
+title: "[Announce] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this for release notes, cadence skips, and project-wide news.
+        Keep claims honest: link evidence (tag, npm, Scorecard, audit report).
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What changed and why it matters.
+    validations:
+      required: true
+  - type: input
+    id: evidence
+    attributes:
+      label: Evidence link
+      description: Release tag, npm page, Scorecard URL, or issue.
+    validations:
+      required: false

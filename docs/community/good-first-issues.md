@@ -15,8 +15,8 @@ Each item is small, has a clear test, and matches a known limitation. Open them 
 | 7 | Java/Kotlin import graph | analyzer | Fixture with a package cycle is reported |
 | 8 | C# `using` graph | analyzer | Fixture with a namespace cycle is reported |
 | 9 | Rust `mod`/`use crate::` graph | analyzer | Fixture with a module cycle is reported |
-| 10 | Suppression file (`.archsutraignore` or inline `archsutra-ignore: AS-SEC-005 reason`) | feature | Test: suppressed finding disappears; suppression without a reason is rejected |
-| 11 | Baseline mode: report only findings that are new since a saved `findings.json` | feature | Test with two runs |
+| 10 | Suppression file polish (docs + example for inline `archsutra-ignore` reasons) | docs | PR adds a short guide; `.archsutraignore` and suppressions already exist in the CLI |
+| 11 | Baseline UX polish (docs for `baseline create\|update` and `--fail-on-new`) | docs | Commands already ship; acceptance is clearer docs + one smoke example |
 | 12 | Port-aware `AS-IAC-001` for Kubernetes `Service` and `Ingress` | rule | Fixture: public 443 not flagged, public 22 flagged |
 | 13 | Rule: missing `HEALTHCHECK` in Dockerfile (info) | rule | True-positive and false-positive tests |
 | 14 | Rule: GitHub Actions `pull_request_target` with checkout of PR head | rule | Fixture and test |
@@ -25,6 +25,6 @@ Each item is small, has a clear test, and matches a known limitation. Open them 
 | 17 | Add 5 more repositories to a new holdout batch and label the sample | evaluation | New `labels-<batch>.json` and summary |
 | 18 | Translate the README summary into another language | docs | Link from README, no claim differs from English |
 | 19 | Screen-reader pass of the docs site (NVDA or VoiceOver) | accessibility | Notes added to `docs/proof/accessibility.md` |
-| 20 | Add an `--format sarif` option to `audit` | feature | `audit --format sarif` equals `export` SARIF output |
+| 20 | Document `export` SARIF vs `audit --format` (md/html only) | docs | Note in CLI handbook that SARIF is `export` / file write, not `--format sarif` |
 
 When filing, link this page and the contributor guide (`docs/handbook/10-contributor-guide.md`).
