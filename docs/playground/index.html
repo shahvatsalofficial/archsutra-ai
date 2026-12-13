@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArchSutra playground</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#fbfbfd;color:#15181e}
+button,input{font:inherit;min-height:44px}
+pre{white-space:pre-wrap;background:#f2f3f8;padding:12px;border-radius:8px}
+</style>
+</head>
+<body>
+<h1>Local findings playground</h1>
+<p>Pick a <code>findings.json</code> from your machine. Nothing is uploaded.</p>
+<input id="file" type="file" accept="application/json,.json">
+<pre id="out">No file yet.</pre>
+<script>
+document.getElementById('file').addEventListener('change', function (ev) {
+  var f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  var reader = new FileReader();
+  reader.onload = function () {
+    var out = document.getElementById('out');
+    try {
+      var data = JSON.parse(String(reader.result));
+      var list = Array.isArray(data) ? data : (data.findings || []);
+      out.textContent = list.slice(0, 50).map(function (row) {
+        return (row.severity || '?') + ' ' + (row.id || '') + ' ' + (row.title || '');
+      }).join('\n') || 'No findings array.';
+    } catch (e) {
+      out.textContent = 'Not JSON.';
+    }
+  };
+  reader.readAsText(f);
+});
+</script>
+</body>
+</html>

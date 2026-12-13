@@ -126,7 +126,8 @@ test('excerpts drop terminal controls and HTML escapes untrusted text', () => {
   assert.match(offline, /connect-src 'none'/);
   assert.match(offline, /pre class="mermaid"/);
   const online = renderMarkdownHtml('```mermaid\ngraph TD\n  A-->B\n```\n', 't');
-  assert.equal(online.includes(bundle), true);
+  assert.equal(online.includes(bundle), false);
+  assert.match(online, /<svg/);
 });
 
 test('rules list, show, and test', () => {

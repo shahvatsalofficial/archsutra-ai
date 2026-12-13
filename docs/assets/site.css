@@ -298,6 +298,12 @@ a.card.link h3::after { content: " \2192"; color: var(--accent); }
   .footer-grid { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+.tabbar{display:none}
+@media (max-width: 560px){
+  .tabbar{display:flex;position:sticky;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);justify-content:space-around;padding:8px 4px 10px}
+  .tabbar a{min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--text);font-weight:650}
+  body{padding-bottom:8px}
+}
 @media print {
   .topbar, .sidebar, .rail, .footer, .copy, .skip, .pn, .drawer { display: none !important; }
   .layout { display: block; padding: 0; }

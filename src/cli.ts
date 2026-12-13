@@ -91,7 +91,9 @@ Options:
   --max-bytes <n>    total bytes limit (default 125829120)
   --time-budget <s>  walk time limit in seconds (default 15)
   --root <dir>       mcp: only paths inside this directory (default: current directory)
-  --offline          omit the Mermaid CDN, and refuse a later socket, DNS lookup, or fetch
+  --offline          refuse a later socket, DNS lookup, or fetch (diagrams are always inline SVG)
+  --plain            linear text for screen readers (no extra decoration)
+  --lang <code>      banner language: en, hi, gu, es, de, ja
   --sign <file>      audit and export: Ed25519-sign findings.json (private PEM). Needs --output
   --key <file>       PEM key for sign (private) or verify-report (public)
   --verbose          extra detail
@@ -110,8 +112,8 @@ interface Args {
 function parse(argv: string[]): Args {
   const flags: Args['flags'] = {};
   const pos: string[] = [];
-  const withValue = ['output', 'host', 'target', 'fail-on', 'format', 'baseline', 'root', 'max-files', 'max-bytes', 'time-budget', 'include', 'exclude', 'history-limit', 'sign', 'key', 'intel', 'intel-key', 'max-age', 'min-sequence', 'max-advisories', 'sbom-format', 'policy'];
-  const switches = ['json', 'dry-run', 'force', 'verbose', 'version', 'help', 'strict', 'fail-on-new', 'no-score', 'history', 'respect-gitignore', 'offline', 'ics'];
+  const withValue = ['output', 'host', 'target', 'fail-on', 'format', 'baseline', 'root', 'max-files', 'max-bytes', 'time-budget', 'include', 'exclude', 'history-limit', 'sign', 'key', 'intel', 'intel-key', 'max-age', 'min-sequence', 'max-advisories', 'sbom-format', 'policy', 'lang'];
+  const switches = ['json', 'dry-run', 'force', 'verbose', 'version', 'help', 'strict', 'fail-on-new', 'no-score', 'history', 'respect-gitignore', 'offline', 'ics', 'plain'];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '-h') flags.help = true;
@@ -273,7 +275,22 @@ function severityExit(findings: { severity: Severity }[], th: string | undefined
 async function main(): Promise<number> {
   const args = parse(process.argv.slice(2));
   if (args.flags.offline || process.env.ARCHSUTRA_OFFLINE === '1') installOfflineGuard();
+  if (args.flags.plain) process.env.ARCHSUTRA_PLAIN = '1';
   const json = Boolean(args.flags.json);
+  const LANGS: Record<string, string> = {
+    en: 'ArchSutra AI. Offline architecture audit with file:line proof.',
+    hi: 'ArchSutra AI. Offline architecture audit. File aur line ke saath proof.',
+    gu: 'ArchSutra AI. Offline architecture audit. File ane line sathe proof.',
+    es: 'ArchSutra AI. Auditoria de arquitectura offline con prueba file:line.',
+    de: 'ArchSutra AI. Offline-Architekturpruefung mit file:line-Beweis.',
+    ja: 'ArchSutra AI. Offline architecture audit. file:line no proof.',
+  };
+  if (args.flags.lang) {
+    const code = String(args.flags.lang);
+    const line = LANGS[code];
+    if (!line) throw new UsageError(`AS-E002: unknown --lang "${code}". Use en, hi, gu, es, de, or ja.`);
+    if (!json) process.stderr.write(`${line}\n`);
+  }
   const dry = Boolean(args.flags['dry-run']);
   const verbose = Boolean(args.flags.verbose);
 

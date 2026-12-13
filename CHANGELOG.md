@@ -2,6 +2,16 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
+## 0.5.0 - 2026-12-14
+
+### Changed
+- HTML reports never load the Mermaid CDN. Diagrams are inline SVG. CSP is `connect-src 'none'`. High-contrast toggle. Severity-by-category table. Up to 40 evidence rows per finding.
+- README is a short pitch, 60-second start, role paths, comparison, and honest limits.
+- Docs site: mobile tab bar, first-15-minutes, playbooks, comparison, troubleshooting, local findings playground (no upload).
+
+### Added
+- `--plain` and `--lang en|hi|gu|es|de|ja`. Unknown language is `AS-E002`.
+
 ## Unreleased
 
 ### CI
