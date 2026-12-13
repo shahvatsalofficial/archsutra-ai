@@ -2,6 +2,11 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### CI
+- OpenSSF Scorecard job writes JSON and fails when the overall score or any check drops below [`docs/proof/scorecard-floor.json`](docs/proof/scorecard-floor.json) (floor 7.2 on `7910068`). A higher result prints a notice to raise the floor. Not a product release.
+
 ## 0.4.2 - 2026-12-13
 
 ### Changed

@@ -1,0 +1,27 @@
+{
+  "minScore": 7.2,
+  "commit": "7910068728590f51a7c5edd8868ea056450364d8",
+  "date": "2026-12-13T17:17:56Z",
+  "source": "https://api.securityscorecards.dev/projects/github.com/shahvatsalofficial/archsutra-ai",
+  "policy": "Fail when overall score or any named check drops below this floor. Raise numbers when a later public result is higher. Never lower them to make CI green.",
+  "checks": {
+    "Binary-Artifacts": 10,
+    "Branch-Protection": 3,
+    "CI-Tests": 10,
+    "CII-Best-Practices": 5,
+    "Code-Review": 0,
+    "Contributors": 0,
+    "Dangerous-Workflow": 10,
+    "Dependency-Update-Tool": 10,
+    "Fuzzing": 0,
+    "License": 10,
+    "Maintained": 0,
+    "Packaging": 10,
+    "Pinned-Dependencies": 9,
+    "SAST": 10,
+    "Security-Policy": 10,
+    "Signed-Releases": 10,
+    "Token-Permissions": 10,
+    "Vulnerabilities": 10
+  }
+}

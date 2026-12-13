@@ -22,6 +22,17 @@ test('reusable audit workflow is pinned, read-only, and rejects a bad version', 
   }
 });
 
+test('Scorecard publishes results and fails below the committed floor', () => {
+  const yml = read('.github/workflows/scorecard.yml');
+  assert.match(yml, /ossf\/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5/);
+  assert.match(yml, /publish_results: true/);
+  assert.match(yml, /results_format: json/);
+  assert.match(yml, /node scripts\/scorecard-floor\.mjs results\.json/);
+  const floor = JSON.parse(read('docs/proof/scorecard-floor.json'));
+  assert.equal(floor.minScore, 7.2);
+  assert.equal(floor.checks['Pinned-Dependencies'], 9);
+});
+
 test('weekly audit calls the reusable workflow and updates one issue', () => {
   const weekly = read('.github/workflows/weekly-audit.yml');
   const example = read('examples/weekly-audit.yml');

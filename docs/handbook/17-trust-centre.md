@@ -10,7 +10,7 @@ One page that gathers what is proven about ArchSutra AI today. Not a certificati
 | Coverage | Full `dist/` run: 93.69% lines, 87.58% branches, 92.50% functions |
 | Rules | 86 catalog ids; `archsutra rules list \| show \| test` |
 | Offline | `--offline` / `ARCHSUTRA_OFFLINE=1`; only `intel-sync` opens a socket |
-| Scorecard | Last quoted public score **7.2 / 10** on `e845464`. Not claimed as 8+ |
+| Scorecard | Public score **7.2 / 10** on `7910068` (2026-12-13). Floor: [`docs/proof/scorecard-floor.json`](../proof/scorecard-floor.json). The Scorecard workflow fails if the overall score or any check drops. Not claimed as 8+ |
 | Branch protection | Ruleset on `main`: PR required, required checks, no force-push, no delete |
 | Dependabot | Open Dependabot PRs cleared when this release lands (setup-node + dev-deps with `qs` override) |
 | Security contact | [SECURITY.md](../../SECURITY.md) — private GitHub advisories |

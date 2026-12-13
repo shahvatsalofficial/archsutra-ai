@@ -22,6 +22,7 @@ npm test
 7. Do not commit real or realistic-looking secrets, even in tests. Build fixtures at runtime.
 8. Do not add runtime dependencies without a maintainer decision (an ADR).
 9. Claims about accuracy, security or compliance need evidence in the pull request.
+10. Do not lower OpenSSF Scorecard. Keep Action SHA pins, Dependabot, SAST, signed releases, and `publish_results: true`. The job fails if a check drops below `docs/proof/scorecard-floor.json`. Raise that floor when a later public score is higher. Do not turn on required PR approvals (solo-maintainer lock-out).
 
 ## Add an agent specialization
 
