@@ -2,6 +2,18 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
+## 0.8.1 - 2026-12-15
+
+### Fixed
+- `AS-DK-005` checks the final Dockerfile stage. A `HEALTHCHECK` in an earlier stage no longer hides a missing `HEALTHCHECK` on the image that ships. The finding points at the final `FROM` line.
+
+### Changed
+- The handbook suppression section shows the `suppress.json` fields, expiry, and how `.archsutraignore` differs from a suppression.
+
+### Limits
+- The marketing page on shahvatsal.com was not updated in this release.
+- Homebrew, Scoop, and winget manifests name `0.8.1` and remain unsubmitted drafts. Installer hashes are still placeholders.
+
 ## 0.8.0 - 2026-12-15
 
 ### Added

@@ -20,6 +20,10 @@ After a change, in the same session:
 4. Merge only when every required check is green. `main` already requires those checks. Do not turn on a required approving review: one maintainer would be locked out.
 5. Tag `vX.Y.Z` on the merge commit. The release workflow publishes npm when `NPM_PUBLISH` is `true`. Do not publish an existing version again. Do not rerun a successful Release workflow for a version that is already on npm.
 
+## 0.8.1 notes
+
+`AS-DK-005` checks the final Dockerfile stage. A `HEALTHCHECK` in an earlier stage does not hide a missing check on the image that ships.
+
 ## 0.8.0 notes
 
 `agent_tasks` in `findings.json` and the Markdown audit report. Each task has goal, constraints, files, and `archsutra audit . --fail-on high`. Schema `1.2.0`.

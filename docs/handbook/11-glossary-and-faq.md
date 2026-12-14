@@ -34,7 +34,7 @@
 Yes. `import-rules` copies a plain "this folder must not import that folder" rule into `.archsutra/config.json`. It prints every rule it cannot copy. It does not run the other tool's code and it does not use the network.
 
 ```bash
-npx --yes archsutra-ai@0.8.0 import-rules . --dry-run
+npx --yes archsutra-ai@0.8.1 import-rules . --dry-run
 ```
 
 The guide is [Bring existing architecture rules with you](../guides/import-foreign-rules.md).
@@ -91,7 +91,7 @@ See the [contributor guide](10-contributor-guide.md).
 [Testing and proof](08-testing-and-proof.md) and `docs/proof/`.
 
 **Is it on npm?**
-Yes. The package name is `archsutra-ai`; the latest version is 0.8.0. Use `npx --yes archsutra-ai@0.8.0`. The name `archsutra` without `-ai` was still unclaimed on 2026-11-06.
+Yes. The package name is `archsutra-ai`; the latest version is 0.8.1. Use `npx --yes archsutra-ai@0.8.1`. The name `archsutra` without `-ai` was still unclaimed on 2026-11-06.
 
 **Where is the logo?**
 In [Brand](../brand/overview.md). Light pages use the colour logo. Dark pages use the on-dark logo. Do not recolour it.
@@ -102,7 +102,7 @@ Call the reusable workflow. Five lines:
 ```yaml
 jobs:
   audit:
-    uses: shahvatsalofficial/archsutra-ai/.github/workflows/archsutra-reusable.yml@v0.8.0
+    uses: shahvatsalofficial/archsutra-ai/.github/workflows/archsutra-reusable.yml@v0.8.1
     with:
       fail-on: high
 ```

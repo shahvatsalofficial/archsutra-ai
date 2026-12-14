@@ -9,7 +9,7 @@ The command reads the files as text. It does not run the JavaScript, Python, or 
 From the project root:
 
 ```bash
-npx --yes archsutra-ai@0.8.0 import-rules . --dry-run
+npx --yes archsutra-ai@0.8.1 import-rules . --dry-run
 ```
 
 Read the "Copied" and "Not copied" lists. When the list looks right, run the same command without `--dry-run`. That writes `.archsutra/config.json`. The next `audit` reports a crossed boundary as `AS-FIT-001`.
