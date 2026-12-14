@@ -19,6 +19,7 @@ export interface CatalogRule {
 }
 
 function sinceFor(id: string): string {
+  if (/^AS-(AGT|WEB|PRV|MOB|TNT|FIT|PLG)-/.test(id)) return '0.6.0';
   if (/^AS-(DB|CLD|EOL|LIC|INT)-/.test(id) || id === 'AS-SEC-018' || /^AS-SUP-00[456]$/.test(id)) return '0.4.0';
   if (/^AS-(CI|DK|DC)-/.test(id)) return '0.4.0';
   return '0.1.0';
@@ -123,6 +124,21 @@ const RAW_CATALOG: readonly CatalogRule[] = [
   { id: 'AS-CLD-006', title: 'Cloud storage or transport disables encryption or HTTPS', severity: 'medium', confidence: 'high', category: 'infrastructure' },
   { id: 'AS-CLD-007', title: 'EC2 instance metadata service allows IMDSv1', severity: 'medium', confidence: 'high', category: 'infrastructure' },
   { id: 'AS-CLD-008', title: 'Cloud audit logging is disabled', severity: 'medium', confidence: 'high', category: 'infrastructure' },
+  { id: 'AS-AGT-001', title: 'Hidden unicode in an agent rule, skill, or MCP file', severity: 'high', confidence: 'high', category: 'ai-security', falsePositives: 'A language that uses those code points as letters.' },
+  { id: 'AS-AGT-002', title: 'MCP config allows every tool', severity: 'high', confidence: 'medium', category: 'ai-security', falsePositives: 'A fixture that documents the wildcard without enabling it.' },
+  { id: 'AS-WEB-001', title: 'Cookie flag httpOnly is false', severity: 'medium', confidence: 'medium', category: 'security', falsePositives: 'A non-session cookie that is meant to be readable.' },
+  { id: 'AS-WEB-002', title: 'CSRF protection is disabled', severity: 'high', confidence: 'medium', category: 'security', falsePositives: 'A comment or a test that names the disabled flag.' },
+  { id: 'AS-WEB-003', title: 'Redirect target is taken from the request', severity: 'high', confidence: 'medium', category: 'security', falsePositives: 'A redirect that allowlists the next URL on the next line.' },
+  { id: 'AS-WEB-004', title: 'GraphQL introspection is enabled', severity: 'low', confidence: 'medium', category: 'security', falsePositives: 'Local development configuration.' },
+  { id: 'AS-PRV-001', title: 'A log call mentions email, ssn, or password', severity: 'medium', confidence: 'low', category: 'security', falsePositives: 'A log of a redacted field name with no value.' },
+  { id: 'AS-MOB-001', title: 'Android backup is allowed', severity: 'medium', confidence: 'high', category: 'security', falsePositives: 'An app with no sensitive local data.' },
+  { id: 'AS-MOB-002', title: 'Electron nodeIntegration is true', severity: 'high', confidence: 'high', category: 'security', falsePositives: 'A trusted isolated window that still needs review.' },
+  { id: 'AS-MOB-003', title: 'Firebase rules allow read and write', severity: 'high', confidence: 'high', category: 'security', falsePositives: 'Rules that allow both only under a test path.' },
+  { id: 'AS-TNT-001', title: 'Intra-file source and sink share a name', severity: 'high', confidence: 'low', category: 'security', falsePositives: 'The shared name is a constant, or the sink is not the dangerous API.' },
+  { id: 'AS-FIT-001', title: 'Config boundary is crossed', severity: 'medium', confidence: 'medium', category: 'architecture', falsePositives: 'A boundary prefix that is shorter than the real module name.' },
+  { id: 'AS-FIT-002', title: 'Module cycles exceed the fitness budget', severity: 'medium', confidence: 'high', category: 'architecture', falsePositives: 'A cycle inside one deliberate package.' },
+  { id: 'AS-FIT-003', title: 'Custom literal rule matched', severity: 'low', confidence: 'high', category: 'architecture', falsePositives: 'The literal appears in a comment or a fixture.' },
+  { id: 'AS-PLG-001', title: 'Signed local plugin rule matched', severity: 'low', confidence: 'low', category: 'architecture', falsePositives: 'The plugin literal is a word that also appears in safe code.' },
 ];
 
 export const CATALOG: readonly CatalogRule[] = RAW_CATALOG.map(withMeta);

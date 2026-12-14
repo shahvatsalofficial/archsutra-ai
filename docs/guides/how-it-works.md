@@ -21,7 +21,7 @@ Neither needs an ArchSutra account or key.
 flowchart TB
   subgraph L1["Layer 1: Evidence (deterministic)"]
     direction LR
-    w["Walk files<br/>bounded, no symlinks"] --> m["Map modules<br/>and imports"] --> r["Apply 86 rules<br/>with redaction"]
+    w["Walk files<br/>bounded, no symlinks"] --> m["Map modules<br/>and imports"] --> r["Apply 101 rules<br/>with redaction"]
   end
   subgraph L2["Layer 2: Reasoning (your IDE model)"]
     direction LR
@@ -72,7 +72,7 @@ sequenceDiagram
   F-->>C: Files (symlinks skipped, truncation flagged)
   C->>M: Build module graph from imports
   M-->>C: Modules, edges, cycles
-  C->>R: Run 86 rules (comments, tests, vendored code masked)
+  C->>R: Run 101 rules (comments, tests, vendored code masked)
   R-->>C: Findings with redacted excerpts
   C->>C: Apply .archsutra/suppress.json (needs a reason)
   C->>O: Write HTML, Markdown, JSON, SARIF
@@ -100,7 +100,7 @@ flowchart TD
   c3 -- No --> strong["no findings<br/>(from the rules we have)"]
 ```
 
-Reliability, performance, scalability, data integrity and cost are **always** `not assessed` from a static scan: they need traffic, incidents, data volumes or billing. A `no findings` rating means "no findings from these 86 rules", which is not the same as "no problems".
+Reliability is `adequate` when CI config and tests are both present, and `weak` when one of them is missing. Performance, scalability, data integrity, and cost stay `not assessed` unless a datastore, migration, replica, or budget file is actually in the tree. A rating is a static hint, not a load test or a bill. A `no findings` rating means "no findings from these 101 rules", which is not the same as "no problems".
 
 ## 6. Install lifecycle: safe, reversible, never destructive
 

@@ -31,3 +31,4 @@ Option 3.
 - Negative: results are only as fresh as the last sync. Reachability is a hint (an import of the package), not a call-graph proof, and findings say so.
 - Not covered by this ADR: cloud, database, secrets-v2, exposed-key response, MCP ask, and VEX trust packs. They are separate tasks and stay open until they meet their own acceptance criteria.
 - Revisit when a signed upstream bundle exists, or when a user needs a call-graph reachability engine.
+- Amendment 2026-12-14 (0.6.0): `explain --ollama` fetches `http://127.0.0.1` only, and `serve` listens on `127.0.0.1`. Neither contacts an advisory feed. `--offline` refuses both. `intel-sync` remains the only command that contacts a public host.

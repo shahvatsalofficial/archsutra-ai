@@ -12,12 +12,12 @@
 
 | Category | Rating | Confidence | Basis |
 |---|---|---|---|
-| Security | weak | low | 1 finding(s): 0 critical, 1 high, 0 medium, 0 low. 62 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality. |
-| Maintainability | adequate | low | 1 finding(s): 0 critical, 0 high, 1 medium, 0 low. 5 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality. |
+| Security | weak | low | 1 finding(s): 0 critical, 1 high, 0 medium, 0 low. 73 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality. |
+| Maintainability | adequate | low | 1 finding(s): 0 critical, 0 high, 1 medium, 0 low. 9 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality. |
 | Operability | adequate | low | 1 finding(s): 0 critical, 0 high, 1 medium, 0 low. 2 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality. |
 | Supply chain | no findings | low | 0 finding(s): 0 critical, 0 high, 0 medium, 0 low. 6 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality. |
 | Developer experience | no findings | low | 0 finding(s): 0 critical, 0 high, 0 medium, 0 low. 2 rule(s), 100% of listed files scanned. Absence of findings is not proof of quality. |
-| Reliability | not assessed | none | Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill; see the roadmap in docs/handbook/09-compatibility-and-roadmap.md. |
+| Reliability | weak | low | No CI config found. Runtime reliability is still not measured. |
 | Performance | not assessed | none | Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill; see the roadmap in docs/handbook/09-compatibility-and-roadmap.md. |
 | Scalability | not assessed | none | Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill; see the roadmap in docs/handbook/09-compatibility-and-roadmap.md. |
 | Data integrity | not assessed | none | Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill; see the roadmap in docs/handbook/09-compatibility-and-roadmap.md. |
@@ -96,6 +96,6 @@
 ## Scope and blind spots
 
 - Runtime behaviour, deployed topology, and data volumes are not observable from source alone.
-- Dependency edges are module-level. JS/TS uses relative imports. Python uses the top package name. Go, Java, Kotlin, C#, and Rust match an import suffix to a module path. Dynamic imports, path aliases, and DI wiring may be missed. PHP, Ruby, Swift, and Dart are detected and not graphed.
+- Dependency edges are module-level. JS/TS uses relative imports and .archsutra/config.json aliases. Python uses the top package name. Go, Java, Kotlin, C#, Rust, PHP, Ruby, Swift, and Dart match an import or require line to a module path. Dynamic imports and dependency injection may be missed.
 
 Skipped: {"ignoredDirs":0,"tooLarge":0,"binary":0,"symlinks":0,"overBudget":0,"excluded":0}

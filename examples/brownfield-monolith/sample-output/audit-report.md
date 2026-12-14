@@ -286,6 +286,6 @@
 ## Scope and blind spots
 
 - Runtime behaviour, deployed topology, and data volumes are not observable from source alone.
-- Dependency edges are module-level. JS/TS uses relative imports. Python uses the top package name. Go, Java, Kotlin, C#, and Rust match an import suffix to a module path. Dynamic imports, path aliases, and DI wiring may be missed. PHP, Ruby, Swift, and Dart are detected and not graphed.
+- Dependency edges are module-level. JS/TS uses relative imports. Python uses the top package name. Go, Java, Kotlin, C#, and Rust match an import suffix to a module path. Dynamic imports, path aliases, and DI wiring may be missed. PHP, Ruby, Swift, and Dart match an import or require line to a module path.
 
 Skipped: {"ignoredDirs":0,"tooLarge":0,"binary":0,"symlinks":0,"overBudget":0,"excluded":0}

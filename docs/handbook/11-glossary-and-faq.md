@@ -43,7 +43,7 @@ An open-source software architecture agent: Agent Skills plus a deterministic CL
 No. The CLI is offline. Inside a supported AI IDE the skills use that IDE's own model, so you need access to the IDE, not an ArchSutra key.
 
 **Does it send my code anywhere?**
-The CLI sends nothing anywhere. When you use the skills, your IDE's model provider processes your prompts and code under its own terms.
+The CLI does not upload your source. `intel-sync` is the only command that contacts a public host, and only when you run it. `explain --ollama` and `serve` stay on `127.0.0.1`. When you use the skills, your IDE's model provider processes your prompts and code under its own terms.
 
 **Which AI tools work?**
 Adapters exist for Claude Code, Cursor, OpenAI Codex, GitHub Copilot and Gemini CLI (all adapter level: layouts match the vendors' docs, no live session recorded). Live verification is pending; see [compatibility](09-compatibility-and-roadmap.md).
@@ -63,8 +63,8 @@ Yes for the analysis commands: read-only, offline, no code execution, symlinks s
 **Why did it flag something that is fine?**
 Rules are heuristics. Each finding lists caveats. Treat it as a lead to verify.
 
-**Why is Reliability / Performance / Cost "not assessed"?**
-A static scan cannot see runtime load, incidents or billing. The rating is honest rather than invented.
+**Why is Reliability / Performance / Cost sometimes "not assessed"?**
+Reliability is rated from CI config and test files. Performance, scalability, data integrity, and cost stay `not assessed` unless a datastore, migration, replica, or budget file is in the tree. None of those ratings is a load test, an incident history, or a cloud bill.
 
 **Can I use it commercially?**
 Yes under Apache-2.0 (keep the license and NOTICE). The project name has not been trademark-cleared; see [legal](07-security-privacy-legal.md).
@@ -79,7 +79,7 @@ See the [contributor guide](10-contributor-guide.md).
 [Testing and proof](08-testing-and-proof.md) and `docs/proof/`.
 
 **Is it on npm?**
-Yes. The package name is `archsutra-ai`; the latest version is 0.5.0. Use `npx --yes archsutra-ai@0.5.0`. The name `archsutra` without `-ai` was still unclaimed on 2026-11-06.
+Yes. The package name is `archsutra-ai`; the latest version is 0.6.0. Use `npx --yes archsutra-ai@0.6.0`. The name `archsutra` without `-ai` was still unclaimed on 2026-11-06.
 
 **Where is the logo?**
 In [Brand](../brand/overview.md). Light pages use the colour logo. Dark pages use the on-dark logo. Do not recolour it.
@@ -90,7 +90,7 @@ Call the reusable workflow. Five lines:
 ```yaml
 jobs:
   audit:
-    uses: shahvatsalofficial/archsutra-ai/.github/workflows/archsutra-reusable.yml@v0.5.0
+    uses: shahvatsalofficial/archsutra-ai/.github/workflows/archsutra-reusable.yml@v0.6.0
     with:
       fail-on: high
 ```

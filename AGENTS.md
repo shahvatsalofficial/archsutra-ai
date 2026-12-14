@@ -18,6 +18,12 @@ After a change, in the same session:
 2. `npm test` and `node scripts/docs-lint.mjs` must pass before a pull request.
 3. One pull request, one version bump, one tag. Do not open a second release for the same work.
 4. Merge only when every required check is green. `main` already requires those checks. Do not turn on a required approving review: one maintainer would be locked out.
-5. Tag `vX.Y.Z` on the merge commit. The release workflow publishes npm when `NPM_PUBLISH` is `true`. Do not publish an existing version again.
+5. Tag `vX.Y.Z` on the merge commit. The release workflow publishes npm when `NPM_PUBLISH` is `true`. Do not publish an existing version again. Do not rerun a successful Release workflow for a version that is already on npm.
+
+## 0.6.0 commands
+
+`config`, `paths`, `readiness`, `comment`, `living`, `compliance`, `fix`, `hotspots`, `portfolio`, `arch-diff`, `trackers`, `plugin`, `serve`, `explain`, `demo`, `completions`, `skills-eval`, `study`, `lsp`.
+
+Do not claim: a 1,000-repo public study, a live IDE smoke test, a Marketplace or JetBrains plugin, a Homebrew/Scoop/winget submission, a pushed container image, a single executable, a head-to-head leaderboard, OpenSSF Gold, or a Scorecard score above the floor file. `skills-eval` stays `adapter`. `explain --ollama` is loopback only. `plugin` has no network registry. `serve` binds `127.0.0.1` only.
 
 Do not mark a ClickUp task merged unless the acceptance criteria are true in this repository and a test or a committed file proves it.

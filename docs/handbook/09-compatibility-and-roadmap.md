@@ -36,10 +36,10 @@ All five layouts were checked against the vendors' current documentation on 2026
 
 | Language | Detected | Import graph | Notes |
 |---|---|---|---|
-| TypeScript, JavaScript | yes | yes (relative imports) | dynamic imports and path aliases may be missed |
+| TypeScript, JavaScript | yes | yes (relative imports and config aliases) | dynamic imports may be missed |
 | Python | yes | yes (absolute imports matching a module) | relative imports not graphed |
 | Java, Kotlin, C#, Go, Rust | yes | yes (import path suffix matched to a module directory) | stdlib imports that do not match a module are ignored; DI is not graphed |
-| PHP, Ruby, Swift, Dart | yes | no | reported as a blind spot |
+| PHP, Ruby, Swift, Dart | yes | yes (require, require_relative, or import) | dynamic require and DI are not graphed |
 
 Line-based security rules apply to all recognised source extensions where noted in the [rule catalog](12-rule-catalog.md).
 

@@ -1,0 +1,7 @@
+{
+  "labelers": 1,
+  "headToHead": "not run in this release",
+  "existingStudy": "docs/handbook/14-real-world-evaluation.md",
+  "falsePositiveBudget": "A new rule needs a seeded true positive and a clean file that does not fire.",
+  "semgrep": "scripts/compare.mjs overlaps on fixtures. It is not a leaderboard."
+}

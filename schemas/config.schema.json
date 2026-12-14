@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/shahvatsalofficial/archsutra-ai/blob/main/schemas/config.schema.json",
+  "title": "ArchSutra config",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "preset": { "enum": ["layered", "none"] },
+    "moduleDepth": { "type": "integer", "minimum": 1, "maximum": 4 },
+    "layers": { "type": "array", "maxItems": 20 },
+    "boundaries": { "type": "array", "maxItems": 40 },
+    "fitness": { "type": "array", "maxItems": 20 },
+    "customRules": {
+      "type": "array",
+      "maxItems": 40,
+      "description": "Literal substrings. Not regular expressions."
+    },
+    "aliases": { "type": "object", "maxProperties": 40 }
+  }
+}

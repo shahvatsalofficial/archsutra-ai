@@ -11,7 +11,7 @@
 
 [![CI](https://github.com/shahvatsalofficial/archsutra-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/shahvatsalofficial/archsutra-ai/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-![Tests](https://img.shields.io/badge/tests-117%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-142%20passing-brightgreen)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17645/badge)](https://www.bestpractices.dev/en/projects/17645)
 
 </div>
@@ -19,7 +19,7 @@
 ## 60-second start
 
 ```bash
-npx --yes archsutra-ai@0.5.0 audit . --output arch-report
+npx --yes archsutra-ai@0.6.0 audit . --output arch-report
 ```
 
 Open `arch-report/audit-report.html`. Diagrams are inline SVG. Nothing is uploaded.
@@ -28,19 +28,19 @@ Open `arch-report/audit-report.html`. Diagrams are inline SVG. Nothing is upload
 
 | You are | Do this |
 |---|---|
-| Developer | `npx --yes archsutra-ai@0.5.0 audit . --output arch-report` |
-| Tech lead | `npx --yes archsutra-ai@0.5.0 map . --output arch-map` |
-| Security | `npx --yes archsutra-ai@0.5.0 audit . --fail-on high` |
+| Developer | `npx --yes archsutra-ai@0.6.0 audit . --output arch-report` |
+| Tech lead | `npx --yes archsutra-ai@0.6.0 map . --output arch-map` |
+| Security | `npx --yes archsutra-ai@0.6.0 audit . --fail-on high` |
 | CTO | [Trust centre](https://shahvatsalofficial.github.io/archsutra-ai/handbook/17-trust-centre.html) |
-| AI IDE | `npx --yes archsutra-ai@0.5.0 install --host cursor --target . --dry-run` |
+| AI IDE | `npx --yes archsutra-ai@0.6.0 install --host cursor --target . --dry-run` |
 
-GitHub Action: [reusable workflow](.github/workflows/archsutra-reusable.yml) at `v0.5.0`.
+GitHub Action: [reusable workflow](.github/workflows/archsutra-reusable.yml) at `v0.6.0`.
 
 ## What you get
 
 - Map, audit, SARIF, HTML, baseline, drift.
-- Optional intel (`intel-sync` is the only command that opens a socket).
-- 86 rules. Zero runtime dependencies. Node 20+.
+- Optional intel (`intel-sync` contacts public advisory hosts). `explain --ollama` and `serve` stay on `127.0.0.1`.
+- 101 rules. Zero runtime dependencies. Node 20+.
 
 ## Compared with other tools
 
@@ -65,7 +65,7 @@ Detail: [comparison](docs/guides/comparison.md). Numbers: [evaluation](docs/hand
 
 **Safe to run?** Read-only by default. `install` writes only inside the project.
 
-**Windows?** Pin `@0.5.0` so the `archsutra-ai` command exists.
+**Windows?** Pin `@0.6.0` so the `archsutra-ai` command exists.
 
 **False positive?** [Issue form](https://github.com/shahvatsalofficial/archsutra-ai/issues/new?template=false_positive.md).
 

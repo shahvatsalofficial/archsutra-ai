@@ -1,0 +1,14 @@
+{
+  "name": "archsutra",
+  "displayName": "ArchSutra",
+  "description": "Run the ArchSutra audit from a terminal. Not published to the Marketplace.",
+  "version": "0.6.0",
+  "publisher": "shahvatsal",
+  "private": true,
+  "engines": { "vscode": "^1.85.0" },
+  "main": "./extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [{ "command": "archsutra.audit", "title": "ArchSutra: Audit workspace" }]
+  }
+}

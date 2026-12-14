@@ -12,7 +12,7 @@ const SITE = 'https://shahvatsalofficial.github.io/archsutra-ai';
 const REPO = 'https://github.com/shahvatsalofficial/archsutra-ai';
 
 const GROUPS = [
-  { title: 'Start here', pages: ['guides/getting-started.md', 'guides/first-15-minutes.md', 'guides/playbooks.md', 'guides/comparison.md', 'guides/troubleshooting.md', 'guides/real-world-scenarios.md', 'guides/how-it-works.md', 'guides/reading-a-report.md', 'guides/ci-recipes.md', 'guides/mcp-server.md', 'guides/cheat-sheet.md', 'guides/evidence-at-a-glance.md'] },
+  { title: 'Start here', pages: ['guides/getting-started.md', 'guides/first-15-minutes.md', 'guides/unique-intelligence.md', 'guides/playbooks.md', 'guides/comparison.md', 'guides/troubleshooting.md', 'guides/real-world-scenarios.md', 'guides/how-it-works.md', 'guides/reading-a-report.md', 'guides/ci-recipes.md', 'guides/mcp-server.md', 'guides/cheat-sheet.md', 'guides/evidence-at-a-glance.md'] },
   { title: 'Handbook', pages: ['handbook/README.md', 'handbook/01-executive-summary.md', 'handbook/02-functional-specification.md', 'handbook/03-technical-specification.md', 'handbook/04-architecture.md', 'handbook/05-user-guide.md', 'handbook/06-cli-reference.md', 'handbook/07-security-privacy-legal.md', 'handbook/08-testing-and-proof.md', 'handbook/09-compatibility-and-roadmap.md', 'handbook/10-contributor-guide.md', 'handbook/11-glossary-and-faq.md', 'handbook/12-rule-catalog.md', 'handbook/13-trust-and-assurance.md', 'handbook/14-real-world-evaluation.md', 'handbook/15-supply-chain-and-release.md', 'handbook/16-performance-and-quality-metrics.md', 'handbook/17-trust-centre.md'] },
   { title: 'Reference', pages: ['architecture/overview.md', 'architecture/threat-model.md', 'compatibility/matrix.md', 'rfc/0001-archsutra-v0.1.md', 'decisions/ADR-0001-deterministic-cli-plus-ide-skills.md', 'compatibility/smoke-tests/README.md', 'community/good-first-issues.md', 'brand/overview.md', 'legal/trademark-and-name-clearance.md', 'legal/legal-review-brief.md', 'proof/accessibility.md'] },
 ];
@@ -339,7 +339,7 @@ const stats = [
 const faq = [
   ['What is ArchSutra AI?', 'An open-source software architecture agent: portable Agent Skills plus a deterministic offline CLI that help AI coding assistants audit, design, threat-model and modernize software with file-and-line evidence.'],
   ['Do I need an API key?', 'No. The CLI is offline. Inside a supported AI IDE the skills use that IDE\'s own model, so you need access to the IDE, not an ArchSutra key.'],
-  ['Does it send my code anywhere?', 'The CLI sends nothing anywhere and has no telemetry. When you use the skills, your AI IDE\'s model provider processes your prompts and code under its own terms.'],
+  ['Does it send my code anywhere?', 'The CLI does not upload your source. intel-sync is the only command that contacts a public host, and only when you run it. explain --ollama and serve stay on 127.0.0.1. There is no telemetry. When you use the skills, your AI IDE\'s model provider processes your prompts and code under its own terms.'],
   ['How accurate is it?', 'On repositories not used for tuning, 69% then 95% of sampled findings were genuine instances of the rule, and about half were worth acting on. Samples are small and one labeler did the labeling; every label is published.'],
   ['Which AI tools does it support?', 'Adapters exist for Claude Code, Cursor, OpenAI Codex, GitHub Copilot and Gemini CLI. All are adapter level: files follow each vendor\'s documented layout, and live smoke tests are still pending.'],
   ['Does it certify compliance or security?', 'No. Reports are review aids. Absence of findings is not proof of absence of vulnerabilities, and nothing here is legal advice or a compliance attestation.'],
@@ -401,7 +401,7 @@ Security <span class="bad">weak</span> &middot; Reliability <span class="m">not 
   <p class="section-lede">Two parts, two jobs. The offline CLI is a measuring tool that always gives the same answer. The skills tell your IDE's own model how to reason from that evidence without guessing.</p>
   <figure class="figure">${pair('pipeline', 'ArchSutra pipeline: repository, CLI, evidence, skills and your IDE model, report')}</figure>
   <div class="steps">
-    <article><span class="stepno">1</span><h3>Measure</h3><p>Walks your files read-only, maps modules and imports, applies 86 rules and redacts secrets. Same input, same output.</p></article>
+    <article><span class="stepno">1</span><h3>Measure</h3><p>Walks your files read-only, maps modules and imports, applies 101 rules and redacts secrets. Same input, same output.</p></article>
     <article><span class="stepno">2</span><h3>Reason</h3><p>In your IDE, Prime and eleven specialists open each cited line, drop what they cannot reproduce, and judge impact and trade-offs.</p></article>
     <article><span class="stepno">3</span><h3>Deliver</h3><p>One report as HTML for people, Markdown for pull requests, JSON and SARIF for tools, every claim labeled.</p></article>
   </div>

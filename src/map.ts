@@ -2,7 +2,8 @@ import path from 'node:path';
 import { promises as fs } from 'node:fs';
 import { readLines, walk } from './fsutil.js';
 import { TEST_PATH, commentMask } from './heuristics.js';
-import { importSpecs, moduleForImport } from './imports.js';
+import { importSpecs, moduleForImport, applyAlias } from './imports.js';
+import { loadConfig } from './config.js';
 import { excerpt } from './redact.js';
 import type { ArchMap, Corpus, ModuleNode, SourceFile } from './types.js';
 
@@ -36,11 +37,13 @@ const DATASTORE_HINTS: Record<string, string> = {
 const NON_CODE_IMPORT = new Set(['.json', '.css', '.scss', '.sass', '.less', '.svg', '.png', '.jpg', '.html', '.md', '.yml', '.yaml', '.txt', '.node', '.wasm']);
 const GROUP_DIRS = new Set(['packages', 'apps', 'services', 'libs', 'modules', 'internal', 'cmd']);
 
-export function moduleOf(rel: string, workspaces: string[] = []): string {
+export function moduleOf(rel: string, workspaces: string[] = [], depth = 1): string {
   const ws = workspaces.find((w) => rel.startsWith(`${w}/`));
   if (ws) return ws;
   const parts = rel.split('/');
   if (parts.length === 1) return '(root)';
+  const levels = Math.min(Math.max(depth, 1), 4, parts.length - 1);
+  if (levels > 1) return parts.slice(0, levels).join('/');
   if (GROUP_DIRS.has(parts[0]) && parts.length > 2) return `${parts[0]}/${parts[1]}`;
   if (parts[0] === 'src' && parts.length > 2) return `src/${parts[1]}`;
   return parts[0];
@@ -127,7 +130,10 @@ export async function buildMap(root: string, corpus?: Corpus): Promise<ArchMap> 
   const edgeMap = new Map<string, { from: string; to: string; count: number; example: ArchMap['edges'][number]['example'] }>();
   const blind = new Set<string>();
   const workspaces = await workspaceDirs(c);
-  const modOf = (rel: string): string => moduleOf(rel, workspaces);
+  const loaded = await loadConfig(c.root);
+  if (loaded.error) blind.add(loaded.error);
+  const modOf = (rel: string): string => moduleOf(rel, workspaces, loaded.config.moduleDepth);
+  const aliases = loaded.config.aliases;
   const moduleNames = new Set(c.files.map((f) => modOf(f.rel)));
 
   for (const f of c.files) {
@@ -200,6 +206,11 @@ export async function buildMap(root: string, corpus?: Corpus): Promise<ArchMap> 
         if (cmask[i]) return;
         const mt = IMPORT_RE.exec(text);
         if (mt && !NON_CODE_IMPORT.has(path.posix.extname(mt[2]).toLowerCase())) addEdge(modOf(resolveRelative(f.rel, mt[2])), i + 1, text);
+        const bare = /(?:\bfrom\s+|\brequire\s*\(\s*)(['"])([^'"]+)\1/.exec(text);
+        if (bare && !bare[2].startsWith('.')) {
+          const aliased = applyAlias(bare[2], aliases);
+          if (aliased) addEdge(modOf(aliased.replace(/^\.\//, '')), i + 1, text);
+        }
       });
     } else if (f.ext === '.py') {
       lines.forEach((text, i) => {
@@ -208,12 +219,15 @@ export async function buildMap(root: string, corpus?: Corpus): Promise<ArchMap> 
         const first = (mt[1] ?? mt[2]).split('.')[0];
         for (const cand of [first, `src/${first}`]) if (moduleNames.has(cand)) addEdge(cand, i + 1, text);
       });
-    } else if (f.ext === '.go' || f.ext === '.java' || f.ext === '.kt' || f.ext === '.cs' || f.ext === '.rs') {
+    } else if (f.ext === '.go' || f.ext === '.java' || f.ext === '.kt' || f.ext === '.cs' || f.ext === '.rs' || f.ext === '.php' || f.ext === '.rb' || f.ext === '.swift' || f.ext === '.dart') {
       lines.forEach((text, i) => {
         if (cmask[i]) return;
         for (const spec of importSpecs(f.ext, text, f.rel)) {
-          const to = moduleForImport(spec, moduleNames);
-          if (to) addEdge(to, i + 1, text);
+          if (spec.startsWith('.')) addEdge(modOf(resolveRelative(f.rel, spec.split('?')[0])), i + 1, text);
+          else {
+            const to = moduleForImport(spec, moduleNames);
+            if (to) addEdge(to, i + 1, text);
+          }
         }
       });
     } else {
@@ -234,7 +248,7 @@ export async function buildMap(root: string, corpus?: Corpus): Promise<ArchMap> 
   if (c.skipped.excluded) blind.add(`${c.skipped.excluded} path(s) were excluded by --include, --exclude, .archsutraignore or git ignore rules.`);
   if (c.skipped.symlinks) blind.add(`${c.skipped.symlinks} symlink(s) were not followed.`);
   blind.add('Runtime behaviour, deployed topology, and data volumes are not observable from source alone.');
-  blind.add('Dependency edges are module-level. JS/TS uses relative imports. Python uses the top package name. Go, Java, Kotlin, C#, and Rust match an import suffix to a module path. Dynamic imports, path aliases, and DI wiring may be missed. PHP, Ruby, Swift, and Dart are detected and not graphed.');
+  blind.add('Dependency edges are module-level. JS/TS uses relative imports and .archsutra/config.json aliases. Python uses the top package name. Go, Java, Kotlin, C#, Rust, PHP, Ruby, Swift, and Dart match an import or require line to a module path. Dynamic imports and dependency injection may be missed.');
 
   const sortedEco = [...ecosystems].sort((a, b) => (ecoCount.get(b) ?? 0) - (ecoCount.get(a) ?? 0));
   return {

@@ -15,7 +15,7 @@ flowchart LR
 ```
 
 1. **Summary.** Counts by severity, files scanned, and whether the scan was cut off (`TRUNCATED`).
-2. **Scorecard.** Five categories get a rating from the rules we have; five (reliability, performance, scalability, data integrity, cost) are always `not assessed` from a static scan.
+2. **Scorecard.** Security and the other rule categories get a rating from findings. Reliability uses CI and tests. Performance, scalability, data integrity, and cost stay `not assessed` unless a static hint is in the tree. A hint is not a load test.
 3. **Critical and high findings.** Open each in the HTML report (they start expanded).
 4. **Scope and blind spots.** The honest list of what this report cannot tell you.
 

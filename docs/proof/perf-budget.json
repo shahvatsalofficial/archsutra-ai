@@ -1,0 +1,5 @@
+{
+  "maxMs": 20000,
+  "fixture": "fixtures/brownfield-monolith",
+  "note": "Wall time for one audit of the fixture. Raise only when the fixture grows. Do not raise it to hide a regression."
+}

@@ -36,5 +36,38 @@ export function importSpecs(ext: string, line: string, fromRel: string): string[
     const dir = fromRel.split('/').slice(0, -1).join('/');
     return [dir ? `${dir}/${mod[1]}` : mod[1]];
   }
+  if (ext === '.php') {
+    const req = line.match(/\b(?:require|require_once|include|include_once)\s*\(?\s*['"]([^'"]+)['"]/);
+    if (req) return [req[1]];
+    const use = line.match(/\buse\s+([A-Za-z_\\][\w\\]*)/);
+    if (use) return [use[1].replace(/\\/g, '/')];
+    return [];
+  }
+  if (ext === '.rb') {
+    const rel = line.match(/\brequire_relative\s+['"]([^'"]+)['"]/);
+    if (rel) return [`./${rel[1]}`];
+    const req = line.match(/\brequire\s+['"]([^'"]+)['"]/);
+    if (req) return [req[1]];
+    return [];
+  }
+  if (ext === '.swift') {
+    const m = line.match(/^\s*import\s+([A-Za-z_][\w]*)/);
+    return m ? [m[1]] : [];
+  }
+  if (ext === '.dart') {
+    const m = line.match(/\bimport\s+['"]([^'"]+)['"]/);
+    return m ? [m[1]] : [];
+  }
   return [];
+}
+
+/** Rewrite a bare specifier with the longest matching config alias. `*` is one path suffix. */
+export function applyAlias(spec: string, aliases: Record<string, string>): string | undefined {
+  const entries = Object.entries(aliases).sort((a, b) => b[0].length - a[0].length);
+  for (const [from, to] of entries) {
+    if (from.length > 80 || to.length > 160 || from.includes('..') || to.includes('..')) continue;
+    if (from.endsWith('/*') && spec.startsWith(from.slice(0, -1))) return `${to.replace(/\*$/, '')}${spec.slice(from.length - 1)}`;
+    if (spec === from) return to;
+  }
+  return undefined;
 }

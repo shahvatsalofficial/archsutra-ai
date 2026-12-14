@@ -4,11 +4,11 @@ One page that gathers what is proven about ArchSutra AI today. Not a certificati
 
 | Signal | State (2026-12-13) |
 |---|---|
-| npm package | `archsutra-ai@0.5.0` with provenance on the Release workflow |
-| GitHub release | Tag `v0.5.0` with tarball, CycloneDX SBOMs, `SHA256SUMS`, `archsutra-ai.intoto.jsonl` |
+| npm package | `archsutra-ai@0.6.0` with provenance on the Release workflow |
+| GitHub release | Tag `v0.6.0` with tarball, CycloneDX SBOMs, `SHA256SUMS`, `archsutra-ai.intoto.jsonl` |
 | Tests | 117 tests on Ubuntu and Windows; macOS is not in CI |
 | Coverage | Full `dist/` run: 93.69% lines, 87.58% branches, 92.50% functions |
-| Rules | 86 catalog ids; `archsutra rules list \| show \| test` |
+| Rules | 101 catalog ids; `archsutra rules list \| show \| test` |
 | Offline | `--offline` / `ARCHSUTRA_OFFLINE=1`; only `intel-sync` opens a socket |
 | Scorecard | Public score **7.2 / 10** on `7910068` (2026-12-13). Floor: [`docs/proof/scorecard-floor.json`](../proof/scorecard-floor.json). The Scorecard workflow fails if the overall score or any check drops. Not claimed as 8+ |
 | Branch protection | Ruleset on `main`: PR required, required checks, no force-push, no delete |

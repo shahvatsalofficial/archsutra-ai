@@ -146,7 +146,7 @@ test('rules list, show, and test', () => {
   assert.equal(run(['rules', 'show', 'AS-NO-999']).status, 2);
   const check = run(['rules', 'test']);
   assert.equal(check.status, 0, check.stderr);
-  assert.match(check.stdout, /86 catalog ids/);
+  assert.match(check.stdout, /101 catalog ids/);
 });
 
 test('bug-report writes a local redacted bundle', async () => {

@@ -3,6 +3,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exists, safeJoin } from './fsutil.js';
+import { loadConfig } from './config.js';
 import { parseFrontmatter } from './verify.js';
 
 export type Support = 'adapter' | 'manual' | 'experimental' | 'unsupported';
@@ -309,6 +310,8 @@ export async function doctor(target: string): Promise<{ id: string; ok: boolean;
   }
   const pkg = packageRoot();
   out.push({ id: 'canonical-skills', ok: await exists(path.join(pkg, 'skills')), message: path.join(pkg, 'skills'), fix: 'Reinstall archsutra-ai; skills/ is missing.' });
+  const loaded = await loadConfig(tgt);
+  out.push({ id: 'config', ok: !loaded.error, message: loaded.error ?? (loaded.path ? 'config ok' : 'no .archsutra/config.json'), fix: loaded.error ? 'Fix .archsutra/config.json (archsutra config).' : undefined });
   const agentsMd = path.join(tgt, 'AGENTS.md');
   if (await exists(agentsMd)) {
     const txt = await fs.readFile(agentsMd, 'utf8');

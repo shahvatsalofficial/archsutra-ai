@@ -33,7 +33,7 @@ archsutra <command> [path] [options]
 | `baseline create\|update [path]` | yes (`.archsutra/baseline.json`) | no | Record current findings for `audit --fail-on-new`. `create` refuses to overwrite |
 | `suppressions [path]` | no | no | List suppressions and mark expired ones |
 | `mcp` | no | no | MCP server on stdio. Tools: `archsutra_audit`, `archsutra_map`, `archsutra_drift` |
-| `rules list` | no | no | Print the 86 shipped rules |
+| `rules list` | no | no | Print the 101 shipped rules |
 | `rules show <id>` | no | no | One rule, plus CWE and OWASP when the rule has them |
 | `rules test` | no | no | Check shipped ids against `docs/handbook/12-rule-catalog.md`. Exit 4 on a mismatch |
 | `sign <file>` | yes | no | Write `<file>.dsse.json`, an Ed25519 DSSE envelope. Needs `--key <private.pem>`. Not a Sigstore attestation |
@@ -131,7 +131,7 @@ None required. `ARCHSUTRA_OFFLINE=1` is the same socket refusal as `--offline`. 
 
 ## Network
 
-Only `intel-sync` opens a socket, and only when you run it. It prints every URL before contacting it and sends package names and versions to `api.osv.dev`. `audit`, `inventory`, `sbom`, `licenses` and every other command stay offline and read a bundle file you pass with `--intel`. `--offline` (or `ARCHSUTRA_OFFLINE=1`) throws if this process later calls a socket, DNS, or `fetch`, so `intel-sync --offline` fails by design. Nothing is exempt. The Quality job `Air-gapped audit` runs `audit --offline` inside a network namespace on Ubuntu. macOS is not in that job.
+Only `intel-sync` contacts a public host, and only when you run it. It prints every URL before contacting it and sends package names and versions to `api.osv.dev`. `explain --ollama` fetches `http://127.0.0.1` only. `serve` listens on `127.0.0.1` and does not call out. Every other command stays offline and, for intel, reads a bundle file you pass with `--intel`. `--offline` (or `ARCHSUTRA_OFFLINE=1`) throws if this process later calls a socket, DNS, or `fetch`, so `intel-sync --offline`, `explain --ollama` under `--offline`, and `serve --offline` fail by design. Nothing is exempt. The Quality job `Air-gapped audit` runs `audit --offline` inside a network namespace on Ubuntu. macOS is not in that job.
 
 | Command | Opens a socket |
 |---|---|
@@ -172,6 +172,25 @@ Only `intel-sync` opens a socket, and only when you run it. It prints every URL 
 | `bug-report` | no |
 | `help` | no |
 | `version` | no |
+| `config` | no |
+| `paths` | no |
+| `readiness` | no |
+| `comment` | no |
+| `living` | no |
+| `compliance` | no |
+| `fix` | no |
+| `hotspots` | no |
+| `portfolio` | no |
+| `arch-diff` | no |
+| `trackers` | no |
+| `plugin` | no |
+| `serve` | yes, listens on 127.0.0.1 only. `--offline` refuses it |
+| `explain` | yes, loopback only when `--ollama` is set. `--offline` refuses it |
+| `demo` | no |
+| `completions` | no |
+| `skills-eval` | no |
+| `study` | no |
+| `lsp` | no |
 
 An air-gapped install uses the packed tarball only. `archsutra-ai` has no runtime dependencies.
 
@@ -217,7 +236,7 @@ permissions:
   security-events: write
 steps:
   - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-  - run: npx --yes archsutra-ai@0.5.0 audit . --output arch-report
+  - run: npx --yes archsutra-ai@0.6.0 audit . --output arch-report
   - uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
     with:
       sarif_file: arch-report/findings.sarif

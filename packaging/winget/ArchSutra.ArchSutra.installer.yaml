@@ -1,0 +1,10 @@
+# Draft. Not submitted to the winget repository.
+PackageIdentifier: ArchSutra.ArchSutra
+PackageVersion: 0.6.0
+Installers:
+  - Architecture: x64
+    InstallerType: portable
+    InstallerUrl: https://registry.npmjs.org/archsutra-ai/-/archsutra-ai-0.6.0.tgz
+    InstallerSha256: REPLACE_WITH_SHA256
+ManifestType: installer
+ManifestVersion: 1.6.0

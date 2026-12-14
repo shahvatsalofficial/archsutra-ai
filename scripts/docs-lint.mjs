@@ -47,7 +47,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const names = ['README.md', 'llms.txt', ...walk('docs'), ...walk('skills')];
   const help = spawnSync(process.execPath, [path.join(ROOT, 'dist', 'cli.js'), '--help'], { encoding: 'utf8' }).stdout;
   const code = readdirSync(path.join(ROOT, 'src')).map((f) => read(`src/${f}`)).join('\n');
-  const ruleIds = [...new Set(code.match(/AS-[A-Z]+-\d{3}/g))].sort();
+  const ruleIds = [...new Set(code.match(/AS-(?!E\d)[A-Z]+-\d{3}/g))].sort();
   const problems = lint(names.map((f) => [f, read(f)]), help, ruleIds);
   for (const p of problems) console.log(p);
   console.log(problems.length ? `docs-lint: ${problems.length} problem(s)` : `docs-lint: ${names.length} files agree with the code`);

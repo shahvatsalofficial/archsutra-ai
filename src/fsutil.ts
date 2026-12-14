@@ -43,6 +43,8 @@ export interface WalkOptions {
   exclude?: string[];
   /** Also leave out what git ignores (needs git and a repository). */
   respectGitignore?: boolean;
+  /** Called with the running file count. The walk stays streaming either way. */
+  onProgress?: (scanned: number) => void;
 }
 
 const MAX_SKIPPED_LISTED = 200;
@@ -252,6 +254,7 @@ export async function walk(root: string, opts: WalkOptions = {}): Promise<Corpus
       }
       totalBytes += size;
       files.push({ ...f, size });
+      opts.onProgress?.(files.length);
       taken.set(name, (taken.get(name) ?? 0) + 1);
     }
   }

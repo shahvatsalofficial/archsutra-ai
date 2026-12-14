@@ -28,6 +28,7 @@ jobs:
       # Floors sit a few points under the measured values; raise them as coverage grows.
       - run: node --test --experimental-test-coverage --test-coverage-include="dist/**" --test-coverage-lines=85 --test-coverage-branches=78 --test-coverage-functions=85
       - run: npm run lint
+      - run: node scripts/perf-gate.mjs
       - run: npm run repeat-build
 
   package:

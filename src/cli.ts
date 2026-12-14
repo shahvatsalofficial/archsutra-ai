@@ -22,6 +22,10 @@ import { renderCost, renderDesign, renderModernize, renderReview, renderThreatMo
 import type { Finding, Severity } from './types.js';
 import { verifyProject } from './verify.js';
 import { askCommand, briefCommand, intelSync, intelVerify, inventoryCommand, licensesCommand, loadIntelFlag, noticeCommand, publishCheckCommand, sbomCommand, vexCommand, type Ctx as IntelCtx, type Result as IntelResult } from './intel-cmd.js';
+import { EPIC_COMMANDS, runEpic } from './epic-cmd.js';
+import { changedFiles, filterFindings } from './gitref.js';
+import { lspFrame } from './lsp.js';
+import { takeCacheNote } from './scan-cache.js';
 
 const EXIT = { ok: 0, findings: 1, usage: 2, needsModel: 3, verifyFailed: 4, error: 5, incomplete: 6 } as const;
 
@@ -56,7 +60,7 @@ Deterministic commands (no AI, no network, read-only unless noted):
   verify-report <file>  check that envelope (--key <public.pem>)
   intel-verify <bundle>  check an intel bundle: signature, hash, age, replay (--key, --max-age, --min-sequence)
   intel-status <bundle>  print what an intel bundle holds; never fails on trust
-  intel-sync [path]  build an intel bundle from OSV, CISA KEV, EPSS, endoflife.date. The only command that opens a socket
+  intel-sync [path]  build an intel bundle from OSV, CISA KEV, EPSS, endoflife.date. Opens a socket to those hosts
   sbom [path]        CycloneDX 1.6 or SPDX 2.3 from lockfiles (--sbom-format cyclonedx|spdx)
   inventory [path]   runtimes, databases, base images, frameworks and their end-of-life (--intel, --ics)
   licenses [path]    licence classes and policy verdicts (--policy <file>)
@@ -65,6 +69,25 @@ Deterministic commands (no AI, no network, read-only unless noted):
   brief [path]       new/resolved findings since last run and trend log (.archsutra/history.jsonl)
   vex [path]         OpenVEX 0.2.0 statements from intel matches (--intel)
   ask <question>     query local findings, packages, and stack offline (--target, --intel)
+  config [path]      check .archsutra/config.json (layers, boundaries, aliases, literal rules)
+  paths [path]       inferred paths from entry modules toward datastore modules
+  readiness [path]   reliability, performance, scalability, data integrity, cost from static hints
+  comment [path]     markdown for a pull-request comment (nothing is posted)
+  living [path]      C4-style notes, data-flow text, ADR drafts, entrypoints
+  compliance [path]  map findings to control ids, including what a static scan cannot show
+  fix [path]         unified diff for USER root, plus a handoff prompt (--apply)
+  hotspots [path]    churn and single-author files from local git history
+  portfolio [path]   merge findings.json files under a directory, offline
+  arch-diff [path]   module diff against a saved map json (--baseline)
+  trackers [path]    write offline issue payloads (--output)
+  plugin <list|add>  local signed rule packs only (no network registry)
+  serve [path]       read-only files on 127.0.0.1 (--port)
+  explain [path]     injection-safe prompt; --ollama is loopback http only
+  demo               audit the bundled clean-service fixture
+  completions <shell> bash, zsh, or powershell
+  skills-eval        check skill files; does not launch an IDE
+  study [path]       CSV for child folders on this machine (not a public crawl)
+  lsp                one-document language server on stdio
 
 Semantic judgment (options, STRIDE completion, spend) stays marked unknown.
 Run the matching skill in your IDE to fill those sections. No model API is called.
@@ -94,6 +117,12 @@ Options:
   --offline          refuse a later socket, DNS lookup, or fetch (diagrams are always inline SVG)
   --plain            linear text for screen readers (no extra decoration)
   --lang <code>      banner language: en, hi, gu, es, de, ja
+  --changed-since <ref>  keep findings whose files differ from this git ref
+  --ollama <url>     explain: http://127.0.0.1 only, path /api/generate
+  --port <n>         serve: TCP port on 127.0.0.1 (default 4173)
+  --cache            reuse the audit when file hashes and the tool version match
+  --apply            fix: write the USER root diff
+  --progress         print the file count while walking
   --sign <file>      audit and export: Ed25519-sign findings.json (private PEM). Needs --output
   --key <file>       PEM key for sign (private) or verify-report (public)
   --verbose          extra detail
@@ -112,8 +141,8 @@ interface Args {
 function parse(argv: string[]): Args {
   const flags: Args['flags'] = {};
   const pos: string[] = [];
-  const withValue = ['output', 'host', 'target', 'fail-on', 'format', 'baseline', 'root', 'max-files', 'max-bytes', 'time-budget', 'include', 'exclude', 'history-limit', 'sign', 'key', 'intel', 'intel-key', 'max-age', 'min-sequence', 'max-advisories', 'sbom-format', 'policy', 'lang'];
-  const switches = ['json', 'dry-run', 'force', 'verbose', 'version', 'help', 'strict', 'fail-on-new', 'no-score', 'history', 'respect-gitignore', 'offline', 'ics', 'plain'];
+  const withValue = ['output', 'host', 'target', 'fail-on', 'format', 'baseline', 'root', 'max-files', 'max-bytes', 'time-budget', 'include', 'exclude', 'history-limit', 'sign', 'key', 'intel', 'intel-key', 'max-age', 'min-sequence', 'max-advisories', 'sbom-format', 'policy', 'lang', 'changed-since', 'ollama', 'port'];
+  const switches = ['json', 'dry-run', 'force', 'verbose', 'version', 'help', 'strict', 'fail-on-new', 'no-score', 'history', 'respect-gitignore', 'offline', 'ics', 'plain', 'cache', 'apply', 'progress'];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '-h') flags.help = true;
@@ -275,7 +304,7 @@ function severityExit(findings: { severity: Severity }[], th: string | undefined
 async function main(): Promise<number> {
   const args = parse(process.argv.slice(2));
   if (args.flags.offline || process.env.ARCHSUTRA_OFFLINE === '1') installOfflineGuard();
-  if (args.flags.plain) process.env.ARCHSUTRA_PLAIN = '1';
+  if (args.flags.plain || process.env.NO_COLOR) process.env.ARCHSUTRA_PLAIN = '1';
   const json = Boolean(args.flags.json);
   const LANGS: Record<string, string> = {
     en: 'ArchSutra AI. Offline architecture audit with file:line proof.',
@@ -303,19 +332,29 @@ async function main(): Promise<number> {
     process.stdout.write(HELP);
     return args.cmd || args.flags.help ? EXIT.ok : EXIT.usage;
   }
-  const target = path.resolve(args.pos[0] ?? '.');
+  const target = path.resolve(args.cmd === 'plugin' || args.cmd === 'completions' ? '.' : (args.pos[0] ?? '.'));
   const force = Boolean(args.flags.force);
   const limits = limitsFrom(args.flags);
   const th = args.flags['fail-on'] as string | undefined;
   if (th && !['critical', 'high', 'medium', 'low', 'info'].includes(th)) throw new UsageError(`Invalid --fail-on "${th}" (critical, high, medium, low, info).`);
-  if (['init', 'doctor', 'map', 'audit', 'verify', 'export', 'review', 'design', 'threat-model', 'modernize', 'cost', 'suppressions', 'sbom', 'inventory', 'licenses', 'notice', 'intel-sync', 'publish-check', 'brief', 'vex'].includes(args.cmd) || (['drift', 'compare'].includes(args.cmd) && args.flags.baseline)) await requireDir(target);
+  if (['init', 'doctor', 'map', 'audit', 'verify', 'export', 'review', 'design', 'threat-model', 'modernize', 'cost', 'suppressions', 'sbom', 'inventory', 'licenses', 'notice', 'intel-sync', 'publish-check', 'brief', 'vex', 'config', 'paths', 'readiness', 'comment', 'living', 'compliance', 'fix', 'hotspots', 'portfolio', 'arch-diff', 'trackers', 'plugin', 'serve', 'explain', 'study'].includes(args.cmd) || (['drift', 'compare'].includes(args.cmd) && args.flags.baseline)) await requireDir(target);
   const historyLimit = args.flags['history-limit'] === undefined ? undefined : Number(args.flags['history-limit']);
   if (historyLimit !== undefined && !(Number.isInteger(historyLimit) && historyLimit > 0)) throw new UsageError('--history-limit must be a positive whole number.');
   if (args.flags['fail-on-new'] && args.cmd !== 'audit') throw new UsageError('--fail-on-new works with audit. For two snapshots use drift --fail-on.');
   const pageOpts: HtmlOpts = { offline: Boolean(args.flags.offline) };
   const signPem = await readSignKey(args.flags, args.cmd);
   if (signPem && args.cmd === 'audit' && !('output' in args.flags)) throw new UsageError('--sign needs --output so the signature can sit next to findings.json.');
-  const scan = async (dir: string) => runAudit(dir, await walk(dir, limits), { history: Boolean(args.flags.history), historyLimit, noScore: Boolean(args.flags['no-score']), intel: await loadIntelFlag(args.flags) });
+  const scan = async (dir: string) => {
+    const corpus = await walk(dir, { ...limits, onProgress: args.flags.progress ? (n) => { if (n % 200 === 0) process.stderr.write(`scanned ${n} files\n`); } : undefined });
+    let res = await runAudit(dir, corpus, { history: Boolean(args.flags.history), historyLimit, noScore: Boolean(args.flags['no-score']), intel: await loadIntelFlag(args.flags), useCache: Boolean(args.flags.cache) });
+    const cacheNote = takeCacheNote();
+    if (cacheNote === 'hit' && !json) process.stderr.write('cache hit\n');
+    if (typeof args.flags['changed-since'] === 'string') {
+      const files = await changedFiles(dir, args.flags['changed-since']);
+      res = { ...res, findings: filterFindings(res.findings, files) };
+    }
+    return res;
+  };
   const baselineOf = (dir: string) => path.resolve(String(args.flags.baseline ?? path.join(dir, '.archsutra', 'baseline.json')));
   const save = (root: string, outDir: string, files: ReportFile[]) =>
     writeReports(outDir, files, { dry, force, backupDir: path.join(root, '.archsutra', 'backup', new Date().toISOString().replace(/[:.]/g, '-')) });
@@ -706,8 +745,22 @@ async function main(): Promise<number> {
       out(json, { ok: true, sha256: digest, payloadType: envelope.payloadType, ...(statement ? { statement } : {}) }, text);
       return EXIT.ok;
     }
+    case 'lsp': {
+      const chunks: Buffer[] = [];
+      for await (const chunk of process.stdin) chunks.push(chunk as Buffer);
+      const frame = lspFrame(Buffer.concat(chunks).toString('utf8'));
+      if (frame) process.stdout.write(frame);
+      return EXIT.ok;
+    }
     default: {
-      process.stderr.write(`Unknown command "${args.cmd}".\n${HELP}`);
+      if ((EPIC_COMMANDS as readonly string[]).includes(args.cmd)) {
+        const epic = await runEpic(args.cmd, args.pos, args.flags, target, dry, force);
+        out(json, epic.data, epic.text);
+        return epic.code;
+      }
+      const known = [...HELP.matchAll(/^  ([a-z][a-z-]+)\s/gm)].map((m) => m[1]);
+      const near = known.map((name) => ({ name, d: distance(args.cmd ?? '', name) })).sort((a, b) => a.d - b.d)[0];
+      process.stderr.write(`Unknown command "${args.cmd ?? ''}".${near && near.d <= 3 ? ` Did you mean ${near.name}?` : ''}\n${HELP}`);
       return EXIT.usage;
     }
   }
@@ -718,7 +771,10 @@ main().then(
     process.exitCode = code;
   },
   async (e: Error) => {
-    process.stderr.write(`archsutra: ${e.message}\n`);
+    const tagged = /^AS-E\d{3}/.exec(e.message)?.[0];
+    const code = tagged ?? (e instanceof UsageError ? 'AS-E001' : 'AS-E005');
+    if (process.argv.includes('--json')) process.stderr.write(`${JSON.stringify({ error: e.message, code })}\n`);
+    else process.stderr.write(`archsutra: ${e.message}\n`);
     if (e instanceof UsageError) {
       process.exitCode = EXIT.usage;
       return;

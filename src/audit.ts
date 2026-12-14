@@ -16,13 +16,17 @@ import { collectPackages, hygieneDrafts, intelDrafts } from './intel-analyze.js'
 import type { LoadResult } from './intel-bundle.js';
 import { eolDrafts, evaluateEol, inventory } from './intel-inventory.js';
 import { evaluateLicences, licenceDrafts, parsePolicy } from './intel-licence.js';
+import { loadConfig } from './config.js';
+import { UNIQUE_CLASSIFICATION, uniqueDrafts } from './pack-unique.js';
+import { readinessEntries } from './readiness.js';
+import { readScanCache, writeScanCache } from './scan-cache.js';
 
 const INTEL_CLASSIFICATION: Record<string, [string, string]> = {
   'AS-INT-001': ['CWE-1395', 'A06:2021'], 'AS-INT-002': ['CWE-506', 'A08:2021'], 'AS-SUP-004': ['CWE-494', 'A08:2021'],
   'AS-SUP-005': ['CWE-829', 'A08:2021'], 'AS-SUP-006': ['CWE-1357', 'A06:2021'], 'AS-EOL-001': ['CWE-1104', 'A06:2021'],
   'AS-LIC-001': ['CWE-1357', 'A06:2021'],
 };
-export const ALL_CLASSIFICATION: Record<string, [string, string]> = { ...CLASSIFICATION, ...CICD_CLASSIFICATION, ...DB_CLASSIFICATION, ...CLOUD_CLASSIFICATION, ...INTEL_CLASSIFICATION, 'AS-SEC-018': ['CWE-798', 'A07:2021'] };
+export const ALL_CLASSIFICATION: Record<string, [string, string]> = { ...CLASSIFICATION, ...CICD_CLASSIFICATION, ...DB_CLASSIFICATION, ...CLOUD_CLASSIFICATION, ...INTEL_CLASSIFICATION, ...UNIQUE_CLASSIFICATION, 'AS-SEC-018': ['CWE-798', 'A07:2021'] };
 
 
 const CODE_EXT = new Set([
@@ -182,6 +186,8 @@ export interface AuditOptions {
   intel?: LoadResult;
   /** Reference time for end-of-life maths. Tests pin it. */
   now?: Date;
+  /** Reuse a same-version result when every file hash matches. */
+  useCache?: boolean;
 }
 
 const LAYERS = [
@@ -219,6 +225,11 @@ function layerOf(p: string): number {
 /** A private-key header only counts when base64 key material follows, not when it is a pattern or doc string. */
 export async function runAudit(root: string, corpusIn?: Corpus, opts: AuditOptions = {}): Promise<AuditResult> {
   const corpus = corpusIn ?? (await walk(root));
+  if (opts.useCache) {
+    const cached = await readScanCache(root, corpus);
+    if (cached) return cached;
+  }
+  const loaded = await loadConfig(root);
   const map = await buildMap(root, corpus);
   const drafts: Draft[] = [];
   const failedChecks: string[] = [];
@@ -415,6 +426,7 @@ export async function runAudit(root: string, corpusIn?: Corpus, opts: AuditOptio
   }
 
   const layerEvidence: Evidence[] = [];
+  if (loaded.config.preset !== 'none') {
   for (const f of corpus.files) {
     if (!CODE_EXT.has(f.ext) || TEST_PATH.test(f.rel)) continue;
     const from = layerOf(f.rel);
@@ -430,6 +442,7 @@ export async function runAudit(root: string, corpusIn?: Corpus, opts: AuditOptio
       const to = layerOf(target);
       if (to >= 0 && to < from) layerEvidence.push(ev(f, i + 1, text));
     });
+  }
   }
   if (layerEvidence.length) {
     drafts.push({
@@ -633,6 +646,10 @@ export async function runAudit(root: string, corpusIn?: Corpus, opts: AuditOptio
     });
   }
 
+  const extra = await uniqueDrafts(root, corpus, map);
+  drafts.push(...extra.drafts);
+  failedChecks.push(...extra.failed);
+
   // ---- Assign stable IDs ------------------------------------------------
   const sevOrder: Record<Severity, number> = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
   // Fingerprints come first, so suppressing one location never changes the identity of another.
@@ -652,14 +669,16 @@ export async function runAudit(root: string, corpusIn?: Corpus, opts: AuditOptio
   };
   const findings: Finding[] = visible.map(withId);
   const suppressed = hidden.map(withId);
-
-  return { map, findings, suppressed, scorecard: opts.noScore ? [] : scorecard(findings, codeCount, map.coverage), failedChecks };
+  const ready = await readinessEntries(corpus, map);
+  const result: AuditResult = { map, findings, suppressed, scorecard: opts.noScore ? [] : scorecard(findings, codeCount, map.coverage, ready), failedChecks };
+  if (opts.useCache) await writeScanCache(root, corpus, result);
+  return result;
 }
 
 /** Rules that can lower each rating. */
-const RULES_PER_CATEGORY: Record<string, number> = { Security: 19 + CICD_RULE_IDS.length + DB_RULE_IDS.length + CLOUD_RULE_IDS.length + 1, Maintainability: 5, Operability: 2, 'Supply chain': 6, 'Developer experience': 2 };
+const RULES_PER_CATEGORY: Record<string, number> = { Security: 19 + CICD_RULE_IDS.length + DB_RULE_IDS.length + CLOUD_RULE_IDS.length + 1 + 11, Maintainability: 9, Operability: 2, 'Supply chain': 6, 'Developer experience': 2 };
 
-function scorecard(findings: Finding[], codeCount: number, coverage: AuditResult['map']['coverage']): ScoreEntry[] {
+function scorecard(findings: Finding[], codeCount: number, coverage: AuditResult['map']['coverage'], ready: ScoreEntry[]): ScoreEntry[] {
   const cats: Record<string, string[]> = {
     Security: ['security', 'ai-security'],
     Maintainability: ['maintainability', 'architecture'],
@@ -686,8 +705,6 @@ function scorecard(findings: Finding[], codeCount: number, coverage: AuditResult
     const confidence: ScoreEntry['confidence'] = coverage.truncated || share < 80 || codeCount < 5 ? 'low' : share < 100 || rules < 10 ? 'medium' : 'high';
     out.push({ category: label, rating, rules, confidence, basis: `${fs.length} finding(s): ${crit} critical, ${high} high, ${med} medium, ${low} low. ${rules} rule(s), ${share}% of listed files scanned. Absence of findings is not proof of quality.` });
   }
-  for (const label of ['Reliability', 'Performance', 'Scalability', 'Data integrity', 'Cost']) {
-    out.push({ category: label, rating: 'not assessed', rules: 0, confidence: 'none', basis: 'Needs runtime, load, data or billing evidence the static scan cannot observe. Use the architecture-audit skill; see the roadmap in docs/handbook/09-compatibility-and-roadmap.md.' });
-  }
+  out.push(...ready);
   return out;
 }

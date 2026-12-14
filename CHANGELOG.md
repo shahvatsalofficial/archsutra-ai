@@ -2,6 +2,24 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
+## 0.6.0 - 2026-12-14
+
+### Added
+- Config file `.archsutra/config.json`: preset, module depth, boundaries, cycle budget, path aliases, and literal custom rules.
+- Commands: `config`, `paths`, `readiness`, `comment`, `living`, `compliance`, `fix`, `hotspots`, `portfolio`, `arch-diff`, `trackers`, `plugin`, `serve`, `explain`, `demo`, `completions`, `skills-eval`, `study`, `lsp`.
+- Import edges for PHP, Ruby, Swift, and Dart, plus TypeScript aliases from the config file.
+- Rules `AS-AGT-001` through `AS-PLG-001` (101 catalog ids). Intra-file taint is `AS-TNT-001` and is not inter-procedural.
+- Local Ed25519-signed plugin packs. No network registry.
+- Loopback `serve` and loopback `explain --ollama`. `--offline` refuses the model call.
+- Dockerfile, Node API (`dist/api.js`), and maintainer manifests for Homebrew, Scoop, and winget. Those manifests are not submitted upstream. No single executable.
+- `--changed-since`, `--cache`, `--progress`, `--apply`. `NO_COLOR` selects plain text. Unknown commands suggest a near match. `--json` errors include `AS-E001`.
+- Compliance table with a column for controls a static scan cannot show. Not a certification.
+- Perf gate on the brownfield fixture (`docs/proof/perf-budget.json`).
+
+### Changed
+- Reliability is rated from CI and test files. Performance, scalability, data integrity, and cost stay `not assessed` unless a static hint is present. A hint is not a benchmark or a bill.
+- Scorecard floor stays 7.2. It was not lowered.
+
 ## 0.5.0 - 2026-12-14
 
 ### Changed

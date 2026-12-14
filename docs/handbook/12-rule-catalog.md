@@ -1,6 +1,6 @@
 # Audit rule catalog
 
-<!-- summary: All 86 audit rules: what each detects, severity, confidence, false-positive notes and how to fix. -->
+<!-- summary: All 101 audit rules: what each detects, severity, confidence, false-positive notes and how to fix. -->
 
 Severity and confidence are the defaults emitted by the rule. IDs are stable; the `#NNN` suffix counts findings within one rule. Each evidence location also carries a `fingerprint` that survives line moves.
 
@@ -92,6 +92,21 @@ Severity and confidence are the defaults emitted by the rule. IDs are stable; th
 | AS-CLD-006 | Cloud storage or transport disables encryption or HTTPS | medium | high | infrastructure |
 | AS-CLD-007 | EC2 instance metadata service allows IMDSv1 | medium | high | infrastructure |
 | AS-CLD-008 | Cloud audit logging is disabled | medium | high | infrastructure |
+| AS-AGT-001 | Hidden unicode in an agent rule, skill, or MCP file | high | high | ai-security |
+| AS-AGT-002 | MCP config allows every tool | high | medium | ai-security |
+| AS-WEB-001 | Cookie flag httpOnly is false | medium | medium | security |
+| AS-WEB-002 | CSRF protection is disabled | high | medium | security |
+| AS-WEB-003 | Redirect target is taken from the request | high | medium | security |
+| AS-WEB-004 | GraphQL introspection is enabled | low | medium | security |
+| AS-PRV-001 | A log call mentions email, ssn, or password | medium | low | security |
+| AS-MOB-001 | Android backup is allowed | medium | high | security |
+| AS-MOB-002 | Electron nodeIntegration is true | high | high | security |
+| AS-MOB-003 | Firebase rules allow read and write | high | high | security |
+| AS-TNT-001 | Intra-file source and sink share a name | high | low | security |
+| AS-FIT-001 | Config boundary is crossed | medium | medium | architecture |
+| AS-FIT-002 | Module cycles exceed the fitness budget | medium | high | architecture |
+| AS-FIT-003 | Custom literal rule matched | low | high | architecture |
+| AS-PLG-001 | Signed local plugin rule matched | low | low | architecture |
 
 ## Details
 
