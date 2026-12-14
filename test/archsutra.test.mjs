@@ -327,6 +327,17 @@ test('precision fixes from the real-world evaluation (each label from docs/proof
   await rm(r, { recursive: true, force: true });
 });
 
+test('Rust use crate::module::Item edges report module cycles', async () => {
+  const r = await tmp('rust-cycle');
+  await put(r, 'Cargo.toml', '[package]\nname = "x"\n');
+  await put(r, 'src/lib.rs', 'mod alpha;\nmod beta;\n');
+  await put(r, 'src/alpha/mod.rs', 'use crate::beta::B;\npub struct A;\n');
+  await put(r, 'src/beta/mod.rs', 'use crate::alpha::A;\npub struct B;\n');
+  const m = await buildMap(r);
+  assert.ok(m.cycles.some((c) => c.includes('src/alpha') && c.includes('src/beta')));
+  await rm(r, { recursive: true, force: true });
+});
+
 test('module cycles ignore tests, data-file imports and the root pseudo-module', async () => {
   const r = await tmp('cycles');
   await put(r, 'package.json', '{"name":"x"}');
