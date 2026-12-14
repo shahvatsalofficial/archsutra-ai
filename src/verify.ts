@@ -60,8 +60,21 @@ export function validateFindings(obj: unknown): string[] {
   const errs: string[] = [];
   const o = obj as Record<string, unknown>;
   if (!o || typeof o !== 'object') return ['not an object'];
-  if (o.schemaVersion !== '1.0.0' && o.schemaVersion !== '1.1.0') errs.push('schemaVersion must be "1.0.0" or "1.1.0"');
+  if (o.schemaVersion !== '1.0.0' && o.schemaVersion !== '1.1.0' && o.schemaVersion !== '1.2.0') errs.push('schemaVersion must be "1.0.0", "1.1.0", or "1.2.0"');
   if (!Array.isArray(o.findings)) return [...errs, 'findings must be an array'];
+  if (o.schemaVersion === '1.2.0') {
+    if (!Array.isArray(o.agent_tasks)) errs.push('agent_tasks must be an array');
+    else {
+      (o.agent_tasks as Record<string, unknown>[]).forEach((t, i) => {
+        const at = `agent_tasks[${i}]`;
+        for (const k of ['id', 'rule', 'goal', 'validation']) {
+          if (typeof t[k] !== 'string' || !(t[k] as string).length) errs.push(`${at}.${k} missing`);
+        }
+        if (!Array.isArray(t.constraints)) errs.push(`${at}.constraints must be an array`);
+        if (!Array.isArray(t.files) || !(t.files as unknown[]).length) errs.push(`${at}.files must be a non-empty array`);
+      });
+    }
+  }
   const sev = new Set(['critical', 'high', 'medium', 'low', 'info']);
   const conf = new Set(['high', 'medium', 'low']);
   const ids = new Set<string>();

@@ -68,7 +68,7 @@ Design notes:
 - Scorecard: `critical` if any critical, `weak` if any high, `adequate` if any medium or three or more low, else `no findings`. Reliability uses CI and test files. Performance, scalability, data integrity, and cost stay `not assessed` unless a datastore, migration, replica, or budget file is present.
 
 ### 3.6 `report.ts`
-Pure functions that render Markdown, Mermaid (`flowchart`), findings JSON (`schemaVersion: "1.1.0"`), SARIF 2.1.0 (rule list plus one result per evidence location, severity mapped critical/high to `error`, medium to `warning`, low/info to `note`), and the artifact register with SHA-256.
+Pure functions that render Markdown, Mermaid (`flowchart`), findings JSON (`schemaVersion: "1.2.0"`), SARIF 2.1.0 (rule list plus one result per evidence location, severity mapped critical/high to `error`, medium to `warning`, low/info to `note`), and the artifact register with SHA-256.
 
 ### 3.6b `html.ts`
 Renders the same data as `report.ts` into self-contained HTML (inline CSS, light and dark themes, print styles, severity filter, collapsible findings). `renderMarkdownHtml` turns a narrative Markdown file into the same page chrome (headings, lists, tables, fenced code, Mermaid fences, links). Raw HTML in that Markdown is escaped. Links must be `http(s)`, `mailto`, a fragment, or a relative path; `javascript:` and `data:` URLs are left as text. Every dynamic value goes through `esc()` because repository text is untrusted; a Content-Security-Policy meta tag blocks everything except inline styles and scripts and the pinned Mermaid CDN script. Diagrams degrade to readable source when offline.

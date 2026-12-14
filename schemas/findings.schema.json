@@ -5,8 +5,23 @@
   "type": "object",
   "required": ["schemaVersion", "tool", "findings", "scorecard", "coverage"],
   "properties": {
-    "schemaVersion": { "enum": ["1.0.0", "1.1.0"] },
+    "schemaVersion": { "enum": ["1.0.0", "1.1.0", "1.2.0"] },
     "tool": { "type": "string" },
+    "agent_tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "rule", "goal", "constraints", "files", "validation"],
+        "properties": {
+          "id": { "type": "string" },
+          "rule": { "type": "string" },
+          "goal": { "type": "string" },
+          "constraints": { "type": "array", "items": { "type": "string" } },
+          "files": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "validation": { "type": "string" }
+        }
+      }
+    },
     "findings": {
       "type": "array",
       "items": {

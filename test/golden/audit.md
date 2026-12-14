@@ -93,6 +93,52 @@
 **Caveats / false-positive notes:** Tests may live in another repository.
 
 
+## Agent tasks
+
+Copy one block into Claude Code, Cursor, or GitHub Copilot. Re-run the validation command after the edit. Nothing is uploaded.
+
+### AS-SEC-004#001
+
+- **Rule:** AS-SEC-004
+- **Goal:** Replace with a safe API (argument arrays, parsers, allowlists). Never build commands or code from strings that include external input.
+- **Files:** `src/a.js`
+- **Validation:** `archsutra audit . --fail-on high`
+
+**Constraints**
+- No eval/Function/shell-string execution remains, or each remaining use is documented with a proven constant input.
+- Pattern match only. The call may only receive constants; confirm by data-flow review.
+- severity=high
+- confidence=medium
+- verify note: Trace data flow into each call; add a unit test with hostile input.
+
+### AS-OPS-001#001
+
+- **Rule:** AS-OPS-001
+- **Goal:** Add CI that builds, tests, lints and runs dependency/secret scans on every pull request.
+- **Files:** `.`
+- **Validation:** `archsutra audit . --fail-on high`
+
+**Constraints**
+- A required status check runs build + tests on every PR.
+- CI may live outside this repository.
+- severity=medium
+- confidence=medium
+- verify note: Open a PR and confirm the pipeline runs.
+
+### AS-OPS-002#001
+
+- **Rule:** AS-OPS-002
+- **Goal:** Add characterization tests around critical paths before changing them.
+- **Files:** `.`
+- **Validation:** `archsutra audit . --fail-on high`
+
+**Constraints**
+- Critical user journeys have automated tests that run in CI.
+- Tests may live in another repository.
+- severity=medium
+- confidence=medium
+- verify note: Run the suite in CI and track coverage trend.
+
 ## Scope and blind spots
 
 - Runtime behaviour, deployed topology, and data volumes are not observable from source alone.

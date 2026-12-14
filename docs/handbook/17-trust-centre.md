@@ -4,8 +4,8 @@ One page that gathers what is proven about ArchSutra AI today. Not a certificati
 
 | Signal | State (2026-12-13) |
 |---|---|
-| npm package | `archsutra-ai@0.7.0` with provenance on the Release workflow |
-| GitHub release | Tag `v0.7.0` with tarball, CycloneDX SBOMs, `SHA256SUMS`, `archsutra-ai.intoto.jsonl` |
+| npm package | `archsutra-ai@0.8.0` with provenance on the Release workflow |
+| GitHub release | Tag `v0.8.0` with tarball, CycloneDX SBOMs, `SHA256SUMS`, `archsutra-ai.intoto.jsonl` |
 | Tests | 117 tests on Ubuntu and Windows; macOS is not in CI |
 | Coverage | Full `dist/` run: 93.69% lines, 87.58% branches, 92.50% functions |
 | Rules | 101 catalog ids; `archsutra rules list \| show \| test` |

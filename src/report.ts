@@ -1,9 +1,11 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { agentTasks, renderAgentTasks } from './agent-tasks.js';
 import { mdCell, mdCode } from './text.js';
 import type { ArchMap, AuditResult, Finding } from './types.js';
 
-export const FINDINGS_SCHEMA_VERSION = '1.1.0';
+export const FINDINGS_SCHEMA_VERSION = '1.2.0';
+export { agentTasks, renderAgentTasks } from './agent-tasks.js';
 
 const mid = (s: string): string => s.replace(/[^A-Za-z0-9]/g, '_');
 const q = (s: string): string => s.replace(/"/g, "'");
@@ -93,6 +95,7 @@ export function renderAuditReport(r: AuditResult): string {
     '',
     r.findings.length ? r.findings.map(renderFinding).join('\n') : '_No findings from the implemented rules. This does not prove the absence of problems._',
     '',
+    renderAgentTasks(agentTasks(r.findings)),
     '## Scope and blind spots',
     '',
     ...r.map.blindSpots.map((b) => `- ${b}`),
@@ -167,6 +170,7 @@ export function findingsJson(r: AuditResult): object {
     schemaVersion: FINDINGS_SCHEMA_VERSION,
     tool: 'archsutra',
     findings: r.findings,
+    agent_tasks: agentTasks(r.findings),
     scorecard: r.scorecard,
     coverage: r.map.coverage,
     blindSpots: r.map.blindSpots,

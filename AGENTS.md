@@ -20,11 +20,15 @@ After a change, in the same session:
 4. Merge only when every required check is green. `main` already requires those checks. Do not turn on a required approving review: one maintainer would be locked out.
 5. Tag `vX.Y.Z` on the merge commit. The release workflow publishes npm when `NPM_PUBLISH` is `true`. Do not publish an existing version again. Do not rerun a successful Release workflow for a version that is already on npm.
 
+## 0.8.0 notes
+
+`agent_tasks` in `findings.json` and the Markdown audit report. Each task has goal, constraints, files, and `archsutra audit . --fail-on high`. Schema `1.2.0`.
+
+`import-rules` (0.7.0) copies plain forbidden-folder rules from dependency-cruiser, import-linter, and ArchUnit. It does not execute those files. A regular expression, a function call, and an allow-list are reported as not copied.
+
 ## 0.6.0 commands
 
 `config`, `paths`, `readiness`, `comment`, `living`, `compliance`, `fix`, `hotspots`, `portfolio`, `arch-diff`, `trackers`, `plugin`, `serve`, `explain`, `demo`, `completions`, `skills-eval`, `study`, `lsp`.
-
-`import-rules` (0.7.0) copies plain forbidden-folder rules from dependency-cruiser, import-linter, and ArchUnit. It does not execute those files. A regular expression, a function call, and an allow-list are reported as not copied.
 
 Do not claim: a 1,000-repo public study, a live IDE smoke test, a Marketplace or JetBrains plugin, a Homebrew/Scoop/winget submission, a pushed container image, a single executable, a head-to-head leaderboard, OpenSSF Gold, or a Scorecard score above the floor file. `skills-eval` stays `adapter`. `explain --ollama` is loopback only. `plugin` has no network registry. `serve` binds `127.0.0.1` only.
 

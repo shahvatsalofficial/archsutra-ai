@@ -34,7 +34,7 @@
 Yes. `import-rules` copies a plain "this folder must not import that folder" rule into `.archsutra/config.json`. It prints every rule it cannot copy. It does not run the other tool's code and it does not use the network.
 
 ```bash
-npx --yes archsutra-ai@0.7.0 import-rules . --dry-run
+npx --yes archsutra-ai@0.8.0 import-rules . --dry-run
 ```
 
 The guide is [Bring existing architecture rules with you](../guides/import-foreign-rules.md).
@@ -50,6 +50,9 @@ An open-source software architecture agent: Agent Skills plus a deterministic CL
 
 **Do I need an API key?**
 No. The CLI is offline. Inside a supported AI IDE the skills use that IDE's own model, so you need access to the IDE, not an ArchSutra key.
+
+**Can an AI agent fix a finding?**
+Yes. `findings.json` and the Markdown report include `agent_tasks` with a goal, constraints, files, and the validation command `archsutra audit . --fail-on high`. Paste one task into Claude Code, Cursor, or GitHub Copilot. Nothing is uploaded by the CLI. Guide: [Agent repair tasks](../guides/agent-tasks.md).
 
 **Does it send my code anywhere?**
 The CLI does not upload your source. `intel-sync` is the only command that contacts a public host, and only when you run it. `explain --ollama` and `serve` stay on `127.0.0.1`. When you use the skills, your IDE's model provider processes your prompts and code under its own terms.
@@ -88,7 +91,7 @@ See the [contributor guide](10-contributor-guide.md).
 [Testing and proof](08-testing-and-proof.md) and `docs/proof/`.
 
 **Is it on npm?**
-Yes. The package name is `archsutra-ai`; the latest version is 0.7.0. Use `npx --yes archsutra-ai@0.7.0`. The name `archsutra` without `-ai` was still unclaimed on 2026-11-06.
+Yes. The package name is `archsutra-ai`; the latest version is 0.8.0. Use `npx --yes archsutra-ai@0.8.0`. The name `archsutra` without `-ai` was still unclaimed on 2026-11-06.
 
 **Where is the logo?**
 In [Brand](../brand/overview.md). Light pages use the colour logo. Dark pages use the on-dark logo. Do not recolour it.
@@ -99,7 +102,7 @@ Call the reusable workflow. Five lines:
 ```yaml
 jobs:
   audit:
-    uses: shahvatsalofficial/archsutra-ai/.github/workflows/archsutra-reusable.yml@v0.7.0
+    uses: shahvatsalofficial/archsutra-ai/.github/workflows/archsutra-reusable.yml@v0.8.0
     with:
       fail-on: high
 ```

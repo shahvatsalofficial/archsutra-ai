@@ -1,10 +1,10 @@
 {
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Offline architecture audit CLI. Not in the main Scoop bucket.",
   "homepage": "https://github.com/shahvatsalofficial/archsutra-ai",
   "license": "Apache-2.0",
   "notes": "Set hash from npm pack before publishing this manifest.",
-  "url": "https://registry.npmjs.org/archsutra-ai/-/archsutra-ai-0.7.0.tgz",
+  "url": "https://registry.npmjs.org/archsutra-ai/-/archsutra-ai-0.8.0.tgz",
   "hash": "replace-with-sha256-of-the-published-tarball",
   "bin": "archsutra.cmd",
   "depends": "nodejs"

@@ -19,4 +19,4 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - run: npx --yes archsutra-ai@0.7.0 import-rules . --dry-run
+      - run: npx --yes archsutra-ai@0.8.0 import-rules . --dry-run

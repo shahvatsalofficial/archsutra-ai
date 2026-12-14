@@ -2,6 +2,17 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
+## 0.8.0 - 2026-12-15
+
+### Added
+- `agent_tasks` in `findings.json` and `audit-report.md`. Each task has `goal`, `constraints`, `files`, and `validation`.
+- Findings schema `1.2.0`. Older `1.0.0` and `1.1.0` files still validate without `agent_tasks`.
+- Guide: `docs/guides/agent-tasks.md` (Claude Code, Cursor, GitHub Copilot). Example workflow: `examples/agent-tasks.yml`.
+- Validation command is always `archsutra audit . --fail-on high`. Offline. No telemetry.
+
+### Limits
+- The marketing page on shahvatsal.com was not updated in this release.
+
 ## 0.7.0 - 2026-12-15
 
 ### Added

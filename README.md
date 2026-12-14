@@ -11,7 +11,7 @@
 
 [![CI](https://github.com/shahvatsalofficial/archsutra-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/shahvatsalofficial/archsutra-ai/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-![Tests](https://img.shields.io/badge/tests-148%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-149%20passing-brightgreen)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17645/badge)](https://www.bestpractices.dev/en/projects/17645)
 
 </div>
@@ -19,7 +19,7 @@
 ## 60-second start
 
 ```bash
-npx --yes archsutra-ai@0.7.0 audit . --output arch-report
+npx --yes archsutra-ai@0.8.0 audit . --output arch-report
 ```
 
 Open `arch-report/audit-report.html`. Diagrams are inline SVG. Nothing is uploaded.
@@ -28,13 +28,13 @@ Open `arch-report/audit-report.html`. Diagrams are inline SVG. Nothing is upload
 
 | You are | Do this |
 |---|---|
-| Developer | `npx --yes archsutra-ai@0.7.0 audit . --output arch-report` |
-| Tech lead | `npx --yes archsutra-ai@0.7.0 map . --output arch-map` |
-| Security | `npx --yes archsutra-ai@0.7.0 audit . --fail-on high` |
+| Developer | `npx --yes archsutra-ai@0.8.0 audit . --output arch-report` |
+| Tech lead | `npx --yes archsutra-ai@0.8.0 map . --output arch-map` |
+| Security | `npx --yes archsutra-ai@0.8.0 audit . --fail-on high` |
 | CTO | [Trust centre](https://shahvatsalofficial.github.io/archsutra-ai/handbook/17-trust-centre.html) |
-| AI IDE | `npx --yes archsutra-ai@0.7.0 install --host cursor --target . --dry-run` |
+| AI IDE | `npx --yes archsutra-ai@0.8.0 install --host cursor --target . --dry-run` |
 
-GitHub Action: [reusable workflow](.github/workflows/archsutra-reusable.yml) at `v0.7.0`.
+GitHub Action: [reusable workflow](.github/workflows/archsutra-reusable.yml) at `v0.8.0`.
 
 ## What you get
 
@@ -45,10 +45,18 @@ GitHub Action: [reusable workflow](.github/workflows/archsutra-reusable.yml) at 
 ## Bring rules you already wrote
 
 ```bash
-npx --yes archsutra-ai@0.7.0 import-rules . --dry-run
+npx --yes archsutra-ai@0.8.0 import-rules . --dry-run
 ```
 
 Copies plain forbidden-folder rules from dependency-cruiser, import-linter, and ArchUnit. Rules that are regular expressions, function calls, or allow-lists are listed under "Not copied" and left in the original tool. Nothing is executed and nothing is uploaded. Guide: [Bring existing architecture rules with you](docs/guides/import-foreign-rules.md).
+
+## Hand a finding to an AI agent
+
+```bash
+npx --yes archsutra-ai@0.8.0 audit . --json > findings.json
+```
+
+Open `agent_tasks` in that file. Each task has a goal, constraints, files, and `archsutra audit . --fail-on high`. Paste one task into Claude Code, Cursor, or GitHub Copilot. Guide: [Agent repair tasks](docs/guides/agent-tasks.md).
 
 ## Compared with other tools
 
@@ -73,7 +81,9 @@ Detail: [comparison](docs/guides/comparison.md). Numbers: [evaluation](docs/hand
 
 **Safe to run?** Read-only by default. `install` writes only inside the project.
 
-**Windows?** Pin `@0.7.0` so the `archsutra-ai` command exists.
+**Windows?** Pin `@0.8.0` so the `archsutra-ai` command exists.
+
+**Agent fix?** Paste one `agent_tasks` block into Claude Code, Cursor, or Copilot. Re-run the validation command.
 
 **False positive?** [Issue form](https://github.com/shahvatsalofficial/archsutra-ai/issues/new?template=false_positive.md).
 
