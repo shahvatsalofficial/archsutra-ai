@@ -24,6 +24,8 @@ After a change, in the same session:
 
 `config`, `paths`, `readiness`, `comment`, `living`, `compliance`, `fix`, `hotspots`, `portfolio`, `arch-diff`, `trackers`, `plugin`, `serve`, `explain`, `demo`, `completions`, `skills-eval`, `study`, `lsp`.
 
+`import-rules` (0.7.0) copies plain forbidden-folder rules from dependency-cruiser, import-linter, and ArchUnit. It does not execute those files. A regular expression, a function call, and an allow-list are reported as not copied.
+
 Do not claim: a 1,000-repo public study, a live IDE smoke test, a Marketplace or JetBrains plugin, a Homebrew/Scoop/winget submission, a pushed container image, a single executable, a head-to-head leaderboard, OpenSSF Gold, or a Scorecard score above the floor file. `skills-eval` stays `adapter`. `explain --ollama` is loopback only. `plugin` has no network registry. `serve` binds `127.0.0.1` only.
 
 Do not mark a ClickUp task merged unless the acceptance criteria are true in this repository and a test or a committed file proves it.

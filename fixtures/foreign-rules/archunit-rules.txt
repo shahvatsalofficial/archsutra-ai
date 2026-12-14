@@ -1,0 +1,2 @@
+forbidden api db
+onlyDependOn web

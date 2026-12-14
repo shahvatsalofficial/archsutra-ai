@@ -70,6 +70,7 @@ Deterministic commands (no AI, no network, read-only unless noted):
   vex [path]         OpenVEX 0.2.0 statements from intel matches (--intel)
   ask <question>     query local findings, packages, and stack offline (--target, --intel)
   config [path]      check .archsutra/config.json (layers, boundaries, aliases, literal rules)
+  import-rules [path]  copy dependency-cruiser, import-linter, and ArchUnit rules (no code is run)
   paths [path]       inferred paths from entry modules toward datastore modules
   readiness [path]   reliability, performance, scalability, data integrity, cost from static hints
   comment [path]     markdown for a pull-request comment (nothing is posted)
@@ -337,7 +338,7 @@ async function main(): Promise<number> {
   const limits = limitsFrom(args.flags);
   const th = args.flags['fail-on'] as string | undefined;
   if (th && !['critical', 'high', 'medium', 'low', 'info'].includes(th)) throw new UsageError(`Invalid --fail-on "${th}" (critical, high, medium, low, info).`);
-  if (['init', 'doctor', 'map', 'audit', 'verify', 'export', 'review', 'design', 'threat-model', 'modernize', 'cost', 'suppressions', 'sbom', 'inventory', 'licenses', 'notice', 'intel-sync', 'publish-check', 'brief', 'vex', 'config', 'paths', 'readiness', 'comment', 'living', 'compliance', 'fix', 'hotspots', 'portfolio', 'arch-diff', 'trackers', 'plugin', 'serve', 'explain', 'study'].includes(args.cmd) || (['drift', 'compare'].includes(args.cmd) && args.flags.baseline)) await requireDir(target);
+  if (['init', 'doctor', 'map', 'audit', 'verify', 'export', 'review', 'design', 'threat-model', 'modernize', 'cost', 'suppressions', 'sbom', 'inventory', 'licenses', 'notice', 'intel-sync', 'publish-check', 'brief', 'vex', 'config', 'paths', 'readiness', 'comment', 'living', 'compliance', 'fix', 'hotspots', 'portfolio', 'arch-diff', 'trackers', 'plugin', 'serve', 'explain', 'study', 'import-rules'].includes(args.cmd) || (['drift', 'compare'].includes(args.cmd) && args.flags.baseline)) await requireDir(target);
   const historyLimit = args.flags['history-limit'] === undefined ? undefined : Number(args.flags['history-limit']);
   if (historyLimit !== undefined && !(Number.isInteger(historyLimit) && historyLimit > 0)) throw new UsageError('--history-limit must be a positive whole number.');
   if (args.flags['fail-on-new'] && args.cmd !== 'audit') throw new UsageError('--fail-on-new works with audit. For two snapshots use drift --fail-on.');

@@ -191,6 +191,7 @@ Only `intel-sync` contacts a public host, and only when you run it. It prints ev
 | `skills-eval` | no |
 | `study` | no |
 | `lsp` | no |
+| `import-rules` | no |
 
 An air-gapped install uses the packed tarball only. `archsutra-ai` has no runtime dependencies.
 
@@ -210,6 +211,7 @@ npm install ./archsutra-ai-*.tgz --omit=dev --offline --ignore-scripts
 | host folders (`.claude/`, `.cursor/`, `.agents/`, `.github/`, `.gemini/`) | `install` | skills and agents |
 | `AGENTS.md` (managed block) | `install --host codex` | pointer to the skills |
 | `docs/architecture/*` | `audit --output`, `map --output`, `export`, `html` | reports, each human page as `.md` and `.html` |
+| `.archsutra/config.json` | `import-rules` | forbidden boundaries copied from other tools. `--dry-run` writes nothing |
 
 ## Suppressions
 
@@ -236,7 +238,7 @@ permissions:
   security-events: write
 steps:
   - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-  - run: npx --yes archsutra-ai@0.6.0 audit . --output arch-report
+  - run: npx --yes archsutra-ai@0.7.0 audit . --output arch-report
   - uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
     with:
       sarif_file: arch-report/findings.sarif

@@ -39,6 +39,8 @@ jobs:
         run: node scripts/docs-lint.mjs
       - name: Self audit (fail on high)
         run: node dist/cli.js audit . --fail-on high
+      - name: Import foreign rules fixture
+        run: node dist/cli.js import-rules fixtures/foreign-rules --dry-run
       - name: Production dependencies must be empty
         run: npm ls --omit=dev --depth=0
 

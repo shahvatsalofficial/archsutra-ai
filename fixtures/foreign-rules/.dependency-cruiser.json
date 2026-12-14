@@ -1,0 +1,26 @@
+{
+  "forbidden": [
+    {
+      "name": "not-to-test",
+      "severity": "error",
+      "from": { "path": "^src" },
+      "to": { "path": "^test" }
+    },
+    {
+      "name": "no-cycles",
+      "severity": "warn",
+      "to": { "circular": true }
+    },
+    {
+      "name": "no-orphans",
+      "severity": "warn",
+      "to": { "orphan": true }
+    },
+    {
+      "name": "regex-path",
+      "severity": "error",
+      "from": { "path": "^src/[^/]+" },
+      "to": { "path": "^test" }
+    }
+  ]
+}

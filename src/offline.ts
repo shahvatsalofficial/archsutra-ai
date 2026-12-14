@@ -89,4 +89,5 @@ export const COMMAND_NETWORK = {
   'skills-eval': 'no',
   study: 'no',
   lsp: 'no',
+  'import-rules': 'no',
 } as const;

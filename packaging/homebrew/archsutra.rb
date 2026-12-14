@@ -2,7 +2,7 @@
 class Archsutra < Formula
   desc "Offline architecture audit CLI"
   homepage "https://github.com/shahvatsalofficial/archsutra-ai"
-  url "https://registry.npmjs.org/archsutra-ai/-/archsutra-ai-0.6.0.tgz"
+  url "https://registry.npmjs.org/archsutra-ai/-/archsutra-ai-0.7.0.tgz"
   license "Apache-2.0"
   depends_on "node"
 

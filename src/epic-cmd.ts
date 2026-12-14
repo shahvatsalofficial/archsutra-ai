@@ -13,6 +13,7 @@ import { walk } from './fsutil.js';
 import { inlineDiagram } from './html.js';
 import { buildMap } from './map.js';
 import { verifyEnvelope, type ReportEnvelope } from './sign.js';
+import { runImportRules } from './import-rules.js';
 import { listenDashboard } from './serve.js';
 import type { ArchMap, Finding } from './types.js';
 import { UsageError } from './write.js';
@@ -22,6 +23,7 @@ const run = promisify(execFile);
 export const EPIC_COMMANDS = [
   'config', 'paths', 'readiness', 'comment', 'living', 'compliance', 'fix', 'hotspots', 'portfolio',
   'arch-diff', 'trackers', 'plugin', 'serve', 'explain', 'demo', 'completions', 'skills-eval', 'study', 'lsp',
+  'import-rules',
 ] as const;
 
 export function packageRoot(): string {
@@ -238,6 +240,7 @@ async function writeNamed(dir: string, files: { path: string; content: string }[
 }
 
 export async function runEpic(cmd: string, pos: string[], flags: Record<string, string | boolean>, target: string, dry: boolean, force: boolean): Promise<{ code: number; text: string; data: unknown }> {
+  if (cmd === 'import-rules') return runImportRules(target, dry);
   if (cmd === 'completions') {
     const shell = pos[0] ?? 'bash';
     if (!['bash', 'zsh', 'powershell'].includes(shell)) throw new UsageError('Use: archsutra completions bash|zsh|powershell');

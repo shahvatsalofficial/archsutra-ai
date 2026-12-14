@@ -2,6 +2,13 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
+## 0.7.0 - 2026-12-15
+
+### Added
+- `import-rules` copies plain forbidden-folder rules from dependency-cruiser, import-linter, and ArchUnit into `.archsutra/config.json`.
+- Rules that are regular expressions, function calls, unknown contract types, or allow-lists are listed as not copied. The source files are not executed.
+- Guide: `docs/guides/import-foreign-rules.md`. Example workflow: `examples/import-rules.yml`. CI runs the command on `fixtures/foreign-rules` with `--dry-run`.
+
 ## 0.6.0 - 2026-12-14
 
 ### Added

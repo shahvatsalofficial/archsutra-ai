@@ -30,6 +30,15 @@
 
 ## FAQ
 
+### Can I reuse dependency-cruiser, import-linter, or ArchUnit rules?
+Yes. `import-rules` copies a plain "this folder must not import that folder" rule into `.archsutra/config.json`. It prints every rule it cannot copy. It does not run the other tool's code and it does not use the network.
+
+```bash
+npx --yes archsutra-ai@0.7.0 import-rules . --dry-run
+```
+
+The guide is [Bring existing architecture rules with you](../guides/import-foreign-rules.md).
+
 ### My CI passes but nothing was scanned. How do I stop that?
 A wrong path or a mistyped option now exits 2. Add `--strict` so a scan that read nothing, or stopped at a limit, exits 6. (Needs 0.2.0 or newer.)
 
@@ -79,7 +88,7 @@ See the [contributor guide](10-contributor-guide.md).
 [Testing and proof](08-testing-and-proof.md) and `docs/proof/`.
 
 **Is it on npm?**
-Yes. The package name is `archsutra-ai`; the latest version is 0.6.0. Use `npx --yes archsutra-ai@0.6.0`. The name `archsutra` without `-ai` was still unclaimed on 2026-11-06.
+Yes. The package name is `archsutra-ai`; the latest version is 0.7.0. Use `npx --yes archsutra-ai@0.7.0`. The name `archsutra` without `-ai` was still unclaimed on 2026-11-06.
 
 **Where is the logo?**
 In [Brand](../brand/overview.md). Light pages use the colour logo. Dark pages use the on-dark logo. Do not recolour it.
@@ -90,7 +99,7 @@ Call the reusable workflow. Five lines:
 ```yaml
 jobs:
   audit:
-    uses: shahvatsalofficial/archsutra-ai/.github/workflows/archsutra-reusable.yml@v0.6.0
+    uses: shahvatsalofficial/archsutra-ai/.github/workflows/archsutra-reusable.yml@v0.7.0
     with:
       fail-on: high
 ```
