@@ -191,7 +191,9 @@ test('every CI/CD rule has a must-fire sample and the safe form stays silent', (
   const wf = '.github/workflows/ci.yml';
 
   fire(wf, 'on: pull_request_target\njobs:\n  a:\n    steps:\n      - uses: actions/checkout@abcdefabcdefabcdefabcdefabcdefabcdefabcd\n        with:\n          ref: ${{ github.event.pull_request.head.sha }}', 'AS-CI-001');
+  fire(wf, "'on':\n  pull_request_target:\njobs:\n  a:\n    steps:\n      - uses: actions/checkout@abcdefabcdefabcdefabcdefabcdefabcdefabcd\n        with:\n          ref: refs/pull/${{ github.event.number }}/head", 'AS-CI-001');
   quiet(wf, 'on: pull_request\njobs:\n  a:\n    steps:\n      - uses: actions/checkout@abcdefabcdefabcdefabcdefabcdefabcdefabcd\n        with:\n          ref: ${{ github.event.pull_request.head.sha }}', 'AS-CI-001');
+  quiet(wf, 'on: pull_request_target\njobs:\n  a:\n    steps:\n      - uses: actions/checkout@abcdefabcdefabcdefabcdefabcdefabcdefabcd\n        with:\n          ref: ${{ github.event.pull_request.base.sha }}', 'AS-CI-001');
   fire(wf, 'on: push\njobs:\n  a:\n    steps:\n      - run: echo "${{ github.event.issue.title }}"', 'AS-CI-002');
   fire(wf, 'on: push\njobs:\n  a:\n    steps:\n      - run: |\n          echo hi\n          echo "${{ github.head_ref }}"', 'AS-CI-002');
   quiet(wf, 'on: push\njobs:\n  a:\n    steps:\n      - run: echo "${{ github.sha }}"', 'AS-CI-002');
@@ -273,6 +275,52 @@ test('AS-DK-005 reports info when Dockerfile lacks HEALTHCHECK and stays quiet w
   });
   const fpRes = await runAudit(fp);
   assert.equal(fpRes.findings.some((f) => f.rule === 'AS-DK-005'), false);
+});
+
+test('AS-CI-001 detects pull_request_target PR head checkouts and builds a critical draft', () => {
+  const wf = '.github/workflows/pr.yml';
+  const tpLines = [
+    'on: pull_request_target',
+    'permissions:',
+    '  contents: read',
+    'jobs:',
+    '  check:',
+    '    runs-on: ubuntu-latest',
+    '    steps:',
+    '      - uses: actions/checkout@abcdefabcdefabcdefabcdefabcdefabcdefabcd',
+    '        with:',
+    '          ref: refs/pull/${{ github.event.pull_request.number }}/head',
+  ];
+  const hits = scanCicd(wf, tpLines).filter((h) => h.rule === 'AS-CI-001');
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].line, 10);
+
+  const headRefHits = scanCicd(wf, [
+    'on: [pull_request_target]',
+    'jobs:',
+    '  check:',
+    '    steps:',
+    '      - uses: actions/checkout@abcdefabcdefabcdefabcdefabcdefabcdefabcd',
+    '        with:',
+    '          ref: ${{ github.head_ref }}',
+  ]).filter((h) => h.rule === 'AS-CI-001');
+  assert.equal(headRefHits.length, 1);
+
+  const drafts = cicdDrafts(new Map([['AS-CI-001', [{ path: wf, startLine: hits[0].line, kind: 'observed', excerpt: hits[0].excerpt }]]]));
+  assert.equal(drafts.length, 1);
+  assert.equal(drafts[0].severity, 'critical');
+  assert.match(drafts[0].whyItMatters, /CWE-94/);
+
+  const safeHits = scanCicd(wf, [
+    'on: pull_request_target',
+    'jobs:',
+    '  label:',
+    '    steps:',
+    '      - uses: actions/checkout@abcdefabcdefabcdefabcdefabcdefabcdefabcd',
+    '        with:',
+    '          ref: ${{ github.event.pull_request.base.sha }}',
+  ]).filter((h) => h.rule === 'AS-CI-001');
+  assert.equal(safeHits.length, 0);
 });
 
 test('lockfile parsers survive hostile input', () => {
