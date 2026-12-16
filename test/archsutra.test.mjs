@@ -327,6 +327,113 @@ test('precision fixes from the real-world evaluation (each label from docs/proof
   await rm(r, { recursive: true, force: true });
 });
 
+test('AS-IAC-001 is port-aware for Kubernetes Service and Ingress (public 443 allowed, public 22 flagged)', async () => {
+  const safe = await tmp('k8s-safe');
+  await put(safe, 'k8s/web-service.yaml', [
+    'apiVersion: v1',
+    'kind: Service',
+    'metadata:',
+    '  name: web',
+    'spec:',
+    '  type: LoadBalancer',
+    '  loadBalancerSourceRanges:',
+    '    - 0.0.0.0/0',
+    '  ports:',
+    '    - port: 443',
+    '      targetPort: 8443',
+    '---',
+    'apiVersion: v1',
+    'kind: Service',
+    'metadata:',
+    '  name: internal-ssh',
+    'spec:',
+    '  type: ClusterIP',
+    '  ports:',
+    '    - port: 22',
+    '---',
+    'apiVersion: v1',
+    'kind: Service',
+    'metadata:',
+    '  name: restricted-ssh',
+    'spec:',
+    '  type: LoadBalancer',
+    '  loadBalancerSourceRanges:',
+    '    - 10.0.0.0/8',
+    '  ports:',
+    '    - port: 22',
+    '---',
+    'apiVersion: v1',
+    'kind: Service',
+    'metadata:',
+    '  name: public-http',
+    'spec:',
+    '  type: LoadBalancer',
+    '  ports:',
+    '    - port: 80',
+    '    - port: 443',
+    '---',
+    'apiVersion: networking.k8s.io/v1',
+    'kind: Ingress',
+    'metadata:',
+    '  name: web-ingress',
+    'spec:',
+    '  rules:',
+    '    - http:',
+    '        paths:',
+    '          - path: /',
+    '            pathType: Prefix',
+    '            backend:',
+    '              service:',
+    '                name: web',
+    '                port:',
+    '                  number: 443',
+    '',
+  ].join('\n'));
+  const safeRes = await runAudit(safe);
+  assert.equal(safeRes.findings.some((f) => f.rule === 'AS-IAC-001'), false);
+
+  const exposed = await tmp('k8s-exposed');
+  await put(exposed, 'k8s/ssh-service.yaml', [
+    'apiVersion: v1',
+    'kind: Service',
+    'metadata:',
+    '  name: ssh',
+    'spec:',
+    '  type: LoadBalancer',
+    '  loadBalancerSourceRanges:',
+    '    - 0.0.0.0/0',
+    '  ports:',
+    '    - port: 22',
+    '      targetPort: 22',
+    '',
+  ].join('\n'));
+  await put(exposed, 'k8s/ssh-ingress.yaml', [
+    'apiVersion: networking.k8s.io/v1',
+    'kind: Ingress',
+    'metadata:',
+    '  name: ssh-ingress',
+    'spec:',
+    '  rules:',
+    '    - http:',
+    '        paths:',
+    '          - path: /',
+    '            pathType: Prefix',
+    '            backend:',
+    '              service:',
+    '                name: ssh',
+    '                port:',
+    '                  number: 22',
+    '',
+  ].join('\n'));
+  const expRes = await runAudit(exposed);
+  const iac = expRes.findings.find((f) => f.rule === 'AS-IAC-001');
+  assert.ok(iac, 'AS-IAC-001 should flag public port 22 on K8s Service and Ingress');
+  assert.deepEqual(iac.evidence.map((e) => e.path).sort(), ['k8s/ssh-ingress.yaml', 'k8s/ssh-service.yaml']);
+
+  await rm(safe, { recursive: true, force: true });
+  await rm(exposed, { recursive: true, force: true });
+});
+
 test('module cycles ignore tests, data-file imports and the root pseudo-module', async () => {
   const r = await tmp('cycles');
   await put(r, 'package.json', '{"name":"x"}');
