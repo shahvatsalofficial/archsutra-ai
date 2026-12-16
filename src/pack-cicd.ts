@@ -283,7 +283,7 @@ function scanWorkflow(rel: string, lines: string[]): PackHit[] {
       const at = uses[1].lastIndexOf('@');
       const ref = at > 0 ? uses[1].slice(at + 1) : '';
       // A remote action always has an @ref. A value without one is a local path or a template, not an unpinned action.
-      if (at > 0 && !/^[0-9a-f]{40}$/.test(ref)) {
+      if (at > 0 && !/^[0-9a-fA-F]{40}$/.test(ref)) {
         if (/^(?:main|master|head|dev|develop|trunk|latest)$/i.test(ref)) add('AS-CI-005', n, raw);
         else add('AS-CI-006', n, raw);
       }
