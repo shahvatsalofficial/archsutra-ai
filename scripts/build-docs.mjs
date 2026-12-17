@@ -286,6 +286,13 @@ ${landing ? `<main id="main">${body}</main>` : `<div class="layout">
   </div>
 </footer>
 <nav class="tabbar" aria-label="Mobile"><a href="${p}index.html">Start</a><a href="${p}guides/getting-started.html">Guides</a><a href="${p}handbook/12-rule-catalog.html">Rules</a><a href="${p}playground/index.html">Try</a></nav>
+<div id="consent" class="consent" role="dialog" aria-labelledby="consent-title" aria-describedby="consent-text" hidden>
+  <div class="consent-copy">
+    <p id="consent-title"><strong>We use cookies</strong></p>
+    <p id="consent-text">This docs site can set cookies and load Google Tag Manager and Google Analytics to count page visits. Nothing is stored or sent until you Accept. Reject keeps analytics off. The ArchSutra CLI on your computer still never phones home. <a href="${p}handbook/07-security-privacy-legal.html#docs-site-analytics">Learn more</a></p>
+  </div>
+  <div class="consent-actions"><button type="button" class="btn" id="consent-reject">Reject</button><button type="button" class="btn primary" id="consent-accept">Accept</button></div>
+</div>
 <script src="${p}assets/site.js" type="module"></script>
 </body>
 </html>
