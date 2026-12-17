@@ -29,7 +29,7 @@ Option 3.
 
 - Positive: `audit` stays offline and reproducible for a given bundle. The audit statement records the bundle SHA-256. A team can sync in one place and ship the signed file to air-gapped machines.
 - Negative: results are only as fresh as the last sync. Reachability is a hint (an import of the package), not a call-graph proof, and findings say so.
-- Not covered by this ADR: cloud, database, secrets-v2, exposed-key response, MCP ask, and VEX trust packs. They are separate tasks and stay open until they meet their own acceptance criteria.
+- Not covered by this ADR: cloud, database, secrets-v2, exposed-key response, MCP ask, and VEX. Those packs shipped in 0.4.0. This ADR does not specify them.
 - Revisit when a signed upstream bundle exists, or when a user needs a call-graph reachability engine.
 - Amendment 2026-12-14 (0.6.0): `explain --ollama` fetches `http://127.0.0.1` only, and `serve` listens on `127.0.0.1`. Neither contacts an advisory feed. `--offline` refuses both. `intel-sync` remains the only command that contacts a public host.
 - Related decision in a sibling product: [PramanaSutra AI ADR 0001, offline intel boundary](https://github.com/shahvatsalofficial/pramanasutra-ai/blob/main/docs/decisions/0001-intel-offline-boundary.md). PramanaSutra reads a bundle file and checks an Ed25519 signature you supply, and has no sync command. It is a separate bundle format and not Sigstore. This link records the relationship. It does not make the two formats interchangeable.

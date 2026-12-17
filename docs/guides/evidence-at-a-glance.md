@@ -36,7 +36,7 @@ That is the real output for the small sample monolith. Walk through it in [scena
 
 ![Bar chart: scan time in seconds for synthetic repositories of 200, 1000, 5000 and 20000 files, with peak memory](../assets/charts/scan-time.svg)
 
-The chart is the synthetic run on `archsutra-ai@0.8.1` (2026-12-16, one Windows laptop). Small is 1.9 s. The 5 000-file cap is 31 s, slower than the 2026-11-30 table on the same machine, because the audit does more work. Real-repository median of about 1.2 s is from the earlier 52-repository study and was not re-run for 0.8.1. Scans stop at 5 000 files, and the report says when it did. Open issues and the other gaps are listed on the [benchmark page](../proof/benchmarks.md).
+The chart is the synthetic run on package version 0.8.1 (2026-12-16, one Windows laptop). Small is 1.9 s. The 5 000-file cap is 31 s, slower than the 2026-11-30 table on the same machine, because the audit does more work. Real-repository median of about 1.2 s is from the earlier 52-repository study and was not re-run for 0.8.1 or 0.8.2. Scans stop at 5 000 files, and the report says when it did. Open issues and the other gaps are listed on the [benchmark page](../proof/benchmarks.md).
 
 ## 5. How well is the tool itself tested?
 

@@ -49,6 +49,31 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const code = readdirSync(path.join(ROOT, 'src')).map((f) => read(`src/${f}`)).join('\n');
   const ruleIds = [...new Set(code.match(/AS-(?!E\d)[A-Z]+-\d{3}/g))].sort();
   const problems = lint(names.map((f) => [f, read(f)]), help, ruleIds);
+  const homeSrc = read('scripts/build-docs.mjs');
+  if (!homeSrc.includes("['101', 'audit rules']")) problems.push('scripts/build-docs.mjs: docs home stat is not 101 audit rules');
+  const indexHtml = read('docs/index.html');
+  if (!indexHtml.includes('<span class="num">101</span><span class="lbl">audit rules</span>')) problems.push('docs/index.html does not say 101 audit rules');
+  const road = read('docs/handbook/09-compatibility-and-roadmap.md');
+  if (!road.includes('## 2. Host matrix (0.8.2)')) problems.push('roadmap host matrix label is not 0.8.2');
+  if (!road.includes('| 0.8.2 (done) |')) problems.push('roadmap does not mark 0.8.2 done');
+  if (/^\| v0\.[3-5] \|/m.test(road)) problems.push('roadmap still lists v0.3, v0.4, or v0.5 as an open milestone');
+  const kit = read('docs/brand/brand-kit.html');
+  if (kit.includes('href="data:')) problems.push('docs/brand/brand-kit.html favicon uses a data: URL that link checks treat as a broken link');
+  const pages = [
+    'docs/decisions/ADR-0002-signed-offline-intel-bundles.html',
+    'docs/research/state-of-architecture-risk.html',
+    'docs/assurance/independent-audit-scope.html',
+    'docs/community/add-a-rule-in-30-minutes.html',
+    'docs/compatibility/smoke-tests/results-2026-11-07.html',
+    'docs/proof/realworld/summary.html',
+    'docs/proof/realworld/summary-holdout.html',
+    'docs/proof/realworld/summary-holdout2.html',
+    'docs/brand/index.html',
+    'docs/sample-report/overview.html',
+  ];
+  for (const page of pages) {
+    try { read(page); } catch { problems.push(`${page} is missing`); }
+  }
   for (const p of problems) console.log(p);
   console.log(problems.length ? `docs-lint: ${problems.length} problem(s)` : `docs-lint: ${names.length} files agree with the code`);
   process.exitCode = problems.length ? 1 : 0;
