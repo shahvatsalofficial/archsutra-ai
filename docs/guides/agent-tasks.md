@@ -6,7 +6,7 @@ When a rule fails, `findings.json` and `audit-report.md` include an `agent_tasks
 ## One copy-paste
 
 ```bash
-npx --yes archsutra-ai@0.8.2 audit . --json > findings.json
+npx --yes archsutra-ai@0.8.3 audit . --json > findings.json
 ```
 
 Open `findings.json`, find `agent_tasks`, and paste one object into your AI IDE:

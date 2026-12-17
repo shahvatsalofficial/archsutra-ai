@@ -212,6 +212,20 @@ pre.mermaid[data-processed="true"] ~ figcaption { display: none; }
 .hero h1 em { font-style: normal; color: var(--accent); }
 .hero-lede { font-size: clamp(1.05rem, 1.6vw, 1.25rem); color: var(--muted); max-width: 56ch; margin: 0 0 28px; line-height: 1.6; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 22px; }
+.consent { position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; display: flex; align-items: center; justify-content: space-between; gap: 1.1rem; flex-wrap: wrap; padding: 1rem 1.4rem; border-top: 1px solid var(--line); background: var(--surface); box-shadow: 0 -8px 28px color-mix(in srgb, #000 8%, transparent); color: var(--text); }
+.consent[hidden] { display: none !important; }
+.consent-copy { flex: 1 1 18rem; max-width: 48rem; }
+.consent-copy p { margin: 0; }
+.consent-copy #consent-title { font-size: .98rem; margin-bottom: .3rem; color: var(--text); }
+.consent-copy #consent-text { font-size: .9rem; line-height: 1.5; color: var(--muted); }
+.consent-copy #consent-text a { font-weight: 600; }
+.consent-actions { display: flex; gap: .55rem; align-items: center; flex: 0 0 auto; flex-wrap: wrap; }
+.consent-actions .btn { cursor: pointer; }
+@media (max-width: 640px) {
+  .consent { padding: .9rem .9rem 5rem; align-items: stretch; }
+  .consent-actions { width: 100%; }
+  .consent-actions .btn { flex: 1; text-align: center; }
+}
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); text-decoration: none; font-weight: 650; font-size: .98rem; box-shadow: var(--shadow-sm); }
 .btn:hover { background: var(--surface-2); color: var(--text); }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent); }

@@ -2,6 +2,20 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
+## 0.8.3 - 2026-12-18
+
+### Added
+- Docs site cookie consent banner. After Accept, the site loads Google Tag Manager (`GTM-K44GTC7B`) and Google Analytics 4 (`G-1H89J940PF`). Reject keeps those tags off. The CLI still collects nothing.
+
+### Changed
+- Privacy handbook and legal brief name the docs-site analytics and the consent gate.
+
+### Limits
+- The CLI behavior is the same as 0.8.2.
+- Tags load only after Accept. Ads and ad personalization stay denied.
+- The marketing page on shahvatsal.com was not updated.
+- Homebrew, Scoop, and winget manifests name `0.8.3` and remain unsubmitted drafts. Installer hashes are still placeholders.
+
 ## 0.8.2 - 2026-12-17
 
 ### Changed
