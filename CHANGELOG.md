@@ -2,6 +2,20 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
+## 0.8.2 - 2026-12-17
+
+### Changed
+- The docs home says 101 audit rules. The compatibility roadmap marks shipped work through 0.8.2 and lists the gaps that are still open.
+- Pages that had no HTML are on the docs site: ADR-0002, the architecture-risk note, the independent-audit scope, the add-a-rule guide, the 2026-11-07 layout check, the three evaluation summaries, the brand file list, and the sample overview.
+- The brand kit favicon is `docs/brand/svg/favicon.svg`. A `data:` icon was counted as a broken link.
+- Handbook pages that still said 116 or 117 tests now say 150. The 2026-12-08 coverage figures were not remeasured.
+
+### Limits
+- The CLI behavior is the same as 0.8.1.
+- The synthetic benchmark was not re-run. Those rows stay the 0.8.1 measurement.
+- The marketing page on shahvatsal.com was not updated.
+- Homebrew, Scoop, and winget manifests name `0.8.2` and remain unsubmitted drafts. Installer hashes are still placeholders.
+
 ## 0.8.1 - 2026-12-15
 
 ### Fixed

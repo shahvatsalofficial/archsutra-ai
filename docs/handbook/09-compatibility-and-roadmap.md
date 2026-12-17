@@ -12,7 +12,7 @@
 | experimental | Layout unconfirmed for the current host release |
 | unsupported | Not supported |
 
-## 2. Host matrix (0.2.0)
+## 2. Host matrix (0.8.2)
 
 | Host | Level | Skills path | Agents path | Verified | Not verified |
 |---|---|---|---|---|---|
@@ -51,28 +51,47 @@ Line-based security rules apply to all recognised source extensions where noted 
 | v0.1.1 (released) | Real-world evaluation and precision fixes, pinned actions, release/SBOM/attestation workflow, Scorecard, DCO, accessibility audit, coverage, benchmarks, governance | See [Trust and assurance](13-trust-and-assurance.md) |
 | v0.1.2 (released, git tag) | Dual-file reports (Markdown and HTML) for the audit set and for narrative skill output | `audit --output` writes both formats; `html <file.md>` renders narrative pages. GitHub release has SBOM, checksums, and 2 attestations. Bin name is only `archsutra` |
 | v0.1.3 (on npm and on `main`, no git tag) | Second bin `archsutra-ai` so Windows `npx` runs; macOS workflow removed; creator URL `https://shahvatsal.com` | npm `bin` lists both commands. npm `gitHead` is `4a7ab27`, not the docs commit. No Actions provenance |
-| v0.1.4 | Suppression file, Go/Java/Kotlin/C#/Rust import suffixes, drift, compare, evidence starters, MCP stdio, npm publish step in the release workflow | Tests cover each. Starters keep `unknown` where a model is required. npm provenance still depends on a trusted publisher |
-| v0.2.0 | Safe report output, strict arguments, working MCP server, baseline gate, wider secret and code rules, fair scan sampling, SARIF and docs lint | Tests cover each. Real-repository precision for the new rules and in-IDE MCP checks are still open |
-| Next | Live smoke tests per host; upgrade verified hosts to `native`; matrix with versions | One issue-linked report per host with version and evidence |
-| v0.3 | More analyzers (Java/Kotlin, C#, Go, Rust import graphs); fitness-function generator; rule suppression file | New fixtures with expected rules; precision/recall stays 1.00 on fixtures |
-| v0.4 | Larger, multi-labeler corpus; recall estimate; comparison with other scanners published | At least 100 labeled findings by two labelers; first `comparison.yml` run reviewed |
-| v0.5 | Optional local-model runtime and optional bring-your-own-key server, strictly opt-in, localhost by default | Security tests: unauthorized request rejected, no data leaves without opt-in |
-| v1.0 | Stable CLI and schema. npm publish from Actions with provenance, same digest as the GitHub release. `archsutra-ai@0.1.2` and `@0.1.3` already exist; `0.1.3` cannot be republished | Semantic-versioned contracts; provenance on the npm tarball and the GitHub release |
+| 0.1.4 (done) | Suppression file, Go/Java/Kotlin/C#/Rust import suffixes, drift, compare, evidence starters, MCP stdio | Tests cover each. npm `0.1.4` was published by hand from commit `2a27f6f` and has no provenance |
+| 0.2.0 (done) | Safe report output, strict arguments, working MCP server, baseline gate, wider secret and code rules, SARIF, docs lint | Tests cover each. Real-repository precision for rules added here was not measured again |
+| 0.2.1–0.2.4 (done) | Docs corrections, brand kit, reusable weekly workflow | Brand files live under `docs/brand` |
+| 0.3.0 (done) | Release uploads `archsutra-ai.intoto.jsonl`. `fast-check` is what Scorecard counts as fuzzing | The release workflow writes that filename |
+| 0.4.0–0.4.2 (done) | Offline intel, SBOM, licenses, inventory, CI/CD and container rules, database and cloud packs, `publish-check`, `brief`, `vex`, `ask`, trust centre | `rules test` matches the catalog. The independent audit is not done |
+| 0.5.0 (done) | HTML reports use inline SVG. No Mermaid CDN. `--plain` and `--lang` | CSP is `connect-src 'none'` |
+| 0.6.0 (done) | 101 catalog rules, config and fitness checks, PHP/Ruby/Swift/Dart import edges, loopback `explain --ollama` and `serve` | `docs-lint` checks the rule count. Homebrew, Scoop, and winget manifests are drafts and are not submitted |
+| 0.7.0 (done) | `import-rules` copies plain folder rules and does not execute foreign configs | CI runs `--dry-run` on `fixtures/foreign-rules` |
+| 0.8.0 (done) | `agent_tasks` in the findings JSON and Markdown report. Schema 1.2.0 | Older `1.0.0` and `1.1.0` files still validate |
+| 0.8.1 (done) | `AS-DK-005` checks the final Dockerfile stage | A multi-stage fixture covers it. `HEALTHCHECK NONE` stays quiet |
+| 0.8.2 (done) | Docs home says 101 audit rules. This roadmap matches the changelog through 0.8.2. Pages that had no HTML are on the docs site | `node scripts/docs-lint.mjs` exits 0 |
+
+### Next
+
+| Item | What is still open |
+|---|---|
+| Live IDE smoke tests per host | One issue-linked report per host (issues 40, 41, 43, 44, 45). The level stays `adapter` until that report exists |
+| macOS in CI | Not added. No Mac is available. Do not add `macos-latest` to required jobs |
+| 100+ findings, two labelers, a recall estimate | The published set is 98 findings by one labeler. Recall is not measured |
+| Homebrew, Scoop, and winget submission | Drafts only. Installer hashes are placeholders |
+| Independent audit | Scope only. No hired report |
+| v1.0 | A stable CLI and schema contract. npm provenance already ships on tagged releases since 0.2.0. That existing provenance is not v1.0 |
 
 Principles for all future work: default stays keyless and offline; every new capability ships with tests and a documented limitation; no support claim without a verification record.
 
-## 6. Known gaps (0.2.0)
+## 6. Known gaps (0.8.2)
 
-- No live model session inside Claude Code, Cursor, Codex, Copilot, or Gemini CLI. File layouts for all five are written by `install` and checked by tests. That is not proof the host loaded the skill.
-- Suppressions live in `.archsutra/suppress.json`. A row needs a reason. It can name a rule plus a path, a fingerprint, or a glob, and it can name an owner. An `expires` date in the past is ignored. A path suppression hides that path only.
-- Module-level graph for JS/TS, Python, Go, Java, Kotlin, C#, and Rust. No function-level analysis. Path aliases, dynamic import, and dependency injection are missed. PHP, Ruby, Swift, and Dart are not graphed.
-- `design`, `review`, `threat-model`, `modernize`, and `cost` write starters. Undecided sections stay `unknown`.
-- `drift` and `compare` diff two ArchSutra findings files. Semgrep overlap is `node scripts/compare.mjs` (needs Semgrep on PATH) or the manual `comparison.yml` workflow. The CLI does not clone repositories. That comparison has not been run.
-- `archsutra mcp` is a streaming JSON-RPC server on stdin, limited to `--root`. Tools: `archsutra_audit`, `archsutra_map`, `archsutra_drift`. The 0.1.5 server waited for stdin to close and is not usable. Use 0.2.0 or newer.
-- No `v0.1.3` or `v0.1.4` git tag. npm `0.1.3` and `0.1.4` have no provenance (`0.1.4` was published by hand from commit `2a27f6f`). Later tags publish from Actions only when the repository variable `NPM_PUBLISH` is `true`.
-- OpenSSF Scorecard **5.7 / 10** (2026-11-06) until branch protection and reviewed pull requests exist. A solo maintainer cannot satisfy Code-Review without a second account. Force-push can be disabled. Required approving reviews would block direct pushes.
+Still open:
+
+- No live model session inside Claude Code, Cursor, Codex, Copilot, or Gemini CLI. `install` writes the five layouts and tests check the files. That is not proof the host loaded the skill. Screen-reader pass is not done (issue 42).
+- The labeled set is 98 findings, one labeler. Recall is not measured. `comparison.yml` against Semgrep has not been run.
 - macOS is not in CI.
-- HTML Mermaid loads from `cdn.jsdelivr.net` unless `--offline` is set. With `--offline`, the page does not request that host. The diagram source stays visible and is not drawn.
-- Coverage is reported and not enforced as a CI threshold.
-- No screen-reader pass.
+- Homebrew, Scoop, and winget manifests are unsubmitted drafts. Hashes are placeholders. No single executable. No pushed container image.
+- Independent audit is not done. The scope page is [independent-audit-scope.md](../assurance/independent-audit-scope.md).
+- The marketing page on shahvatsal.com was not updated for 0.6.0 through 0.8.2.
+- `HEALTHCHECK NONE` still satisfies `AS-DK-005`. The rule checks the final stage, and `NONE` counts as a check.
+- Scorecard floor is 7.2. The last quoted public score is **7.2 / 10** on `7910068` (2026-12-13). This docs release did not remeasure it. Gold is not claimed. Required approving reviews stay off so one maintainer is not locked out. Code-Review stays 0 for that reason.
+- v1.0 is not released. npm provenance on tagged releases has shipped since 0.2.0.
 - Formal trademark search and lawyer review are not done. `NOTICE` states the Apache-2.0 license and that the name ArchSutra is not a registered trademark.
+- `design`, `review`, `threat-model`, `modernize`, and `cost` write starters. Undecided sections stay `unknown`.
+- No function-level analysis. Path aliases, dynamic import, and dependency injection can be missed.
+- Coverage numbers quoted as 93.69% lines, 87.58% branches, and 92.50% functions are the 2026-12-08 `dist/` run. They were not re-run for 0.8.2. CI still fails under 85% lines, 78% branches, or 85% functions.
+
+Closed since the old 0.2.0 gap list, so this page does not keep them open: the suppression file, the baseline gate, import edges for Go, Java, Kotlin, C#, Rust, PHP, Ruby, Swift, and Dart, MCP on stdio, SARIF, docs lint, the coverage floor, inline SVG with no Mermaid CDN, loopback `explain` and `serve`, 101 catalog rules, `import-rules`, `agent_tasks`, and the final-stage `HEALTHCHECK` check.

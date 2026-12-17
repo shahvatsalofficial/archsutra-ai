@@ -20,6 +20,10 @@ After a change, in the same session:
 4. Merge only when every required check is green. `main` already requires those checks. Do not turn on a required approving review: one maintainer would be locked out.
 5. Tag `vX.Y.Z` on the merge commit. The release workflow publishes npm when `NPM_PUBLISH` is `true`. Do not publish an existing version again. Do not rerun a successful Release workflow for a version that is already on npm.
 
+## 0.8.2 notes
+
+Docs only. The docs home says 101 audit rules. The roadmap marks shipped work through 0.8.2. CLI behavior matches 0.8.1. Do not republish 0.8.1.
+
 ## 0.8.1 notes
 
 `AS-DK-005` checks the final Dockerfile stage. A `HEALTHCHECK` in an earlier stage does not hide a missing check on the image that ships.
