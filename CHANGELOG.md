@@ -2,6 +2,18 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
+## 0.8.4 - 2026-12-18
+
+### Changed
+- Docs site FAQ is one list shell with chevron motion and height animation, not separate cards.
+- Landing finding anatomy is responsive HTML (notes stack on narrow viewports). Guide SVG puts callouts under the card so labels no longer clip.
+- Accordion and anatomy hover transitions respect `prefers-reduced-motion`. Mobile breakpoints tightened for hero, stats, and teaching figure.
+
+### Limits
+- The CLI behavior is the same as 0.8.3.
+- The marketing page on shahvatsal.com was not updated.
+- Homebrew, Scoop, and winget manifests name `0.8.4` and remain unsubmitted drafts. Installer hashes are still placeholders.
+
 ## 0.8.3 - 2026-12-18
 
 ### Added
