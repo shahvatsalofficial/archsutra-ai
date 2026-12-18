@@ -166,6 +166,59 @@ async function renderDiagrams() {
 }
 renderDiagrams();
 
+// FAQ: own open/close so height animates (UA hides closed details children instantly).
+(function initFaq() {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.faq-item').forEach((item) => {
+    const summary = item.querySelector('summary');
+    const panel = item.querySelector('.faq-panel');
+    if (!(summary instanceof HTMLElement) || !(panel instanceof HTMLElement)) return;
+    panel.style.transition = reduce ? 'none' : 'height var(--dur, 280ms) var(--ease-out, ease)';
+    const snap = (open) => { panel.style.height = open ? 'auto' : '0px'; item.open = open; };
+    snap(item.open);
+    summary.addEventListener('click', (e) => {
+      e.preventDefault();
+      const next = !item.open;
+      if (reduce) { snap(next); return; }
+      if (next) {
+        item.open = true;
+        panel.style.height = '0px';
+        panel.getBoundingClientRect();
+        panel.style.height = `${panel.scrollHeight}px`;
+        const done = () => { panel.style.height = 'auto'; panel.removeEventListener('transitionend', done); };
+        panel.addEventListener('transitionend', done);
+      } else {
+        panel.style.height = `${panel.scrollHeight}px`;
+        panel.getBoundingClientRect();
+        panel.style.height = '0px';
+        const done = () => { item.open = false; panel.removeEventListener('transitionend', done); };
+        panel.addEventListener('transitionend', done);
+      }
+    });
+  });
+})();
+
+// Finding anatomy: hover a note ↔ highlight matching marker on the card.
+(function initFindingAnatomy() {
+  document.querySelectorAll('.finding-anatomy').forEach((fig) => {
+    const card = fig.querySelector('.fa-card');
+    const notes = [...fig.querySelectorAll('.fa-notes li')];
+    const setHot = (n, on) => {
+      card?.classList.toggle('is-hot', on);
+      notes.forEach((li, i) => li.classList.toggle('is-hot', on && String(i + 1) === n));
+      fig.querySelectorAll(`.fa-mark[data-n="${n}"]`).forEach((m) => m.classList.toggle('is-lit', on));
+    };
+    notes.forEach((li, i) => {
+      const n = String(i + 1);
+      li.addEventListener('pointerenter', () => setHot(n, true));
+      li.addEventListener('pointerleave', () => setHot(n, false));
+      li.addEventListener('focusin', () => setHot(n, true));
+      li.addEventListener('focusout', () => setHot(n, false));
+      li.tabIndex = 0;
+    });
+  });
+})();
+
 // ---- search: tiny client-side index (docs/search-index.json) ----
 const input = document.getElementById('q');
 const list = document.getElementById('results');

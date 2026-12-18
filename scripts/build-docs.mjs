@@ -362,6 +362,58 @@ const scenarios = [
   ['Strangler migration in six slices', 'Change a live system without a big-bang rewrite.', '#7-strangler-migration-in-six-slices'],
 ];
 const pair = (name, alt) => `<img class="theme-light" src="assets/charts/${name}.svg" alt="${esc(alt)}" loading="lazy" width="900"><img class="theme-dark" src="assets/charts/${name}-dark.svg" alt="${esc(alt)}" loading="lazy" width="900">`;
+/** Responsive teaching figure: replaces fixed SVG callouts that clip on narrow viewports. */
+const findingAnatomy = () => {
+  const sql = esc(['db.query(', '`SELECT * FROM users WHERE id = $', '{id}`', ')'].join(''));
+  const notes = [
+    ['1', 'Stable ID. Same rule, same ID next run.'],
+    ['2', 'Severity = impact if true. Confidence = how sure.'],
+    ['3', 'File and line. Label says observed, inferred or unknown.'],
+    ['4', 'Impact in one sentence a manager can read.'],
+    ['5', 'A concrete fix, not a lecture.'],
+    ['6', 'How to prove it is fixed, and when you are done.'],
+  ];
+  return `<figure class="finding-anatomy" aria-labelledby="fa-title">
+  <header class="fa-intro">
+    <h3 id="fa-title">Anatomy of one finding</h3>
+    <p>Real finding from the sample audit. Every field exists so you can check it, not just trust it.</p>
+  </header>
+  <div class="fa-layout">
+    <article class="fa-card" aria-label="Sample finding AS-SEC-005#002">
+      <div class="fa-row fa-head-row">
+        <span class="fa-mark" data-n="1" aria-hidden="true">1</span>
+        <code class="fa-id">AS-SEC-005#002</code>
+        <span class="fa-sev"><span class="fa-mark fa-mark-inline" data-n="2" aria-hidden="true">2</span>HIGH</span>
+        <span class="fa-name">SQL built by string interpolation</span>
+      </div>
+      <p class="fa-meta"><span>confidence: medium</span><span>category: security</span><span>effort: M</span></p>
+      <div class="fa-block" data-slot="evidence">
+        <span class="fa-mark" data-n="3" aria-hidden="true">3</span>
+        <p class="fa-k">Evidence</p>
+        <p class="fa-v"><span class="fa-obs">[observed]</span> <code>src/services/user.ts:2</code></p>
+        <pre class="fa-code"><code>${sql}</code></pre>
+      </div>
+      <div class="fa-block" data-slot="impact">
+        <span class="fa-mark" data-n="4" aria-hidden="true">4</span>
+        <p class="fa-k">Impact</p>
+        <p class="fa-v">Possible SQL injection if id comes from a request.</p>
+      </div>
+      <div class="fa-block" data-slot="fix">
+        <span class="fa-mark" data-n="5" aria-hidden="true">5</span>
+        <p class="fa-k">Fix</p>
+        <p class="fa-v">Use a bound parameter: <code>db.query(sql, [id])</code>.</p>
+      </div>
+      <div class="fa-block" data-slot="verify">
+        <span class="fa-mark" data-n="6" aria-hidden="true">6</span>
+        <p class="fa-k">Verify and accept</p>
+        <p class="fa-v">Test with <code>1 OR 1=1</code> returns nothing; no interpolated SQL left in <code>src/</code>.</p>
+      </div>
+    </article>
+    <ol class="fa-notes">${notes.map(([n, t]) => `<li><span class="fa-n">${n}</span><span class="fa-t">${esc(t)}</span></li>`).join('')}</ol>
+  </div>
+  <figcaption class="sr-only">A finding has a stable ID, severity and confidence, evidence with a file and line, impact, a fix, and a verification and acceptance test.</figcaption>
+</figure>`;
+};
 const features = [
   ['evidence', 'Evidence, not vibes', 'Every claim is labeled observed, inferred, proposed or unknown. Findings cite file and line, with fix and acceptance test.'],
   ['lock', 'Keyless and private', 'Offline CLI, no telemetry. The skills use the model you already have in your IDE. No ArchSutra account.'],
@@ -425,7 +477,7 @@ Security <span class="bad">weak</span> &middot; Reliability <span class="m">not 
 <section class="wrap"><p class="eyebrow-s">The report</p><h2>A report people actually open</h2>
   <p class="section-lede">This is the real output of <code>archsutra audit</code> on the sample project: severity cards, a filter, collapsible findings and diagrams. Every report also exists as Markdown, JSON and SARIF.</p>
   <div class="cta"><a class="btn primary" href="sample-report/audit-report.html">Open the sample audit</a><a class="btn" href="sample-report/current-state.html">Open the maps</a><a class="btn ghost" href="guides/reading-a-report.html">How to read one</a></div>
-  <figure class="figure">${pair('finding-anatomy', 'Anatomy of a finding: ID, severity, evidence, impact, fix, verification')}</figure>
+  ${findingAnatomy()}
 </section>
 
 <section class="band"><div class="wrap">
@@ -464,7 +516,8 @@ Security <span class="bad">weak</span> &middot; Reliability <span class="m">not 
   ].map(([t, h, d]) => `<a class="card link" href="${h}"><h3>${t}</h3><p>${d}</p></a>`).join('')}</div>
 </section>
 
-<section class="band"><div class="wrap faq"><p class="eyebrow-s">FAQ</p><h2>Frequently asked questions</h2>${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+<section class="band"><div class="wrap faq"><p class="eyebrow-s">FAQ</p><h2>Frequently asked questions</h2>
+  <div class="faq-list">${faq.map(([q, a], i) => `<details class="faq-item"${i === 0 ? ' open' : ''}><summary><span class="faq-chev" aria-hidden="true"></span><span class="faq-q">${esc(q)}</span></summary><div class="faq-panel"><p>${esc(a)}</p></div></details>`).join('')}</div>
   <p class="muted"><a href="handbook/11-glossary-and-faq.html">More questions and a glossary</a></p>
 </div></section>
 

@@ -12,7 +12,7 @@
 | experimental | Layout unconfirmed for the current host release |
 | unsupported | Not supported |
 
-## 2. Host matrix (0.8.3)
+## 2. Host matrix (0.8.4)
 
 | Host | Level | Skills path | Agents path | Verified | Not verified |
 |---|---|---|---|---|---|
@@ -63,6 +63,7 @@ Line-based security rules apply to all recognised source extensions where noted 
 | 0.8.1 (done) | `AS-DK-005` checks the final Dockerfile stage | A multi-stage fixture covers it. `HEALTHCHECK NONE` stays quiet |
 | 0.8.2 (done) | Docs home says 101 audit rules. This roadmap matches the changelog through 0.8.2. Pages that had no HTML are on the docs site | `node scripts/docs-lint.mjs` exits 0 |
 | 0.8.3 (done) | Docs-site cookie consent. After Accept, Google Tag Manager and Google Analytics 4 load. Reject keeps them off | `node --test test/site-consent.test.mjs` |
+| 0.8.4 (done) | Docs FAQ shell, responsive finding anatomy, accordion and hover motion, mobile-first polish | Spot-check home FAQ and finding anatomy at 360px; `node --test test/site-consent.test.mjs` |
 
 ### Next
 
@@ -77,7 +78,7 @@ Line-based security rules apply to all recognised source extensions where noted 
 
 Principles for all future work: default stays keyless and offline; every new capability ships with tests and a documented limitation; no support claim without a verification record.
 
-## 6. Known gaps (0.8.3)
+## 6. Known gaps (0.8.4)
 
 Still open:
 
@@ -86,14 +87,14 @@ Still open:
 - macOS is not in CI.
 - Homebrew, Scoop, and winget manifests are unsubmitted drafts. Hashes are placeholders. No single executable. No pushed container image.
 - Independent audit is not done. The scope page is [independent-audit-scope.md](../assurance/independent-audit-scope.md).
-- The marketing page on shahvatsal.com was not updated for 0.6.0 through 0.8.3.
+- The marketing page on shahvatsal.com was not updated for 0.6.0 through 0.8.4.
 - `HEALTHCHECK NONE` still satisfies `AS-DK-005`. The rule checks the final stage, and `NONE` counts as a check.
 - Scorecard floor is 7.2. The last quoted public score is **7.2 / 10** on `7910068` (2026-12-13). This docs release did not remeasure it. Gold is not claimed. Required approving reviews stay off so one maintainer is not locked out. Code-Review stays 0 for that reason.
 - v1.0 is not released. npm provenance on tagged releases has shipped since 0.2.0.
 - Formal trademark search and lawyer review are not done. `NOTICE` states the Apache-2.0 license and that the name ArchSutra is not a registered trademark.
 - `design`, `review`, `threat-model`, `modernize`, and `cost` write starters. Undecided sections stay `unknown`.
 - No function-level analysis. Path aliases, dynamic import, and dependency injection can be missed.
-- Coverage numbers quoted as 93.69% lines, 87.58% branches, and 92.50% functions are the 2026-12-08 `dist/` run. They were not re-run for 0.8.3. CI still fails under 85% lines, 78% branches, or 85% functions.
+- Coverage numbers quoted as 93.69% lines, 87.58% branches, and 92.50% functions are the 2026-12-08 `dist/` run. They were not re-run for 0.8.4. CI still fails under 85% lines, 78% branches, or 85% functions.
 - Docs-site analytics load only after Accept. Reject keeps Google tags off. The CLI still collects nothing.
 
 Closed since the old 0.2.0 gap list, so this page does not keep them open: the suppression file, the baseline gate, import edges for Go, Java, Kotlin, C#, Rust, PHP, Ruby, Swift, and Dart, MCP on stdio, SARIF, docs lint, the coverage floor, inline SVG with no Mermaid CDN, loopback `explain` and `serve`, 101 catalog rules, `import-rules`, `agent_tasks`, and the final-stage `HEALTHCHECK` check.

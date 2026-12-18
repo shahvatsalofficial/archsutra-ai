@@ -54,8 +54,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const indexHtml = read('docs/index.html');
   if (!indexHtml.includes('<span class="num">101</span><span class="lbl">audit rules</span>')) problems.push('docs/index.html does not say 101 audit rules');
   const road = read('docs/handbook/09-compatibility-and-roadmap.md');
-  if (!road.includes('## 2. Host matrix (0.8.3)')) problems.push('roadmap host matrix label is not 0.8.3');
-  if (!road.includes('| 0.8.3 (done) |')) problems.push('roadmap does not mark 0.8.3 done');
+  if (!road.includes('## 2. Host matrix (0.8.4)')) problems.push('roadmap host matrix label is not 0.8.4');
+  if (!road.includes('| 0.8.4 (done) |')) problems.push('roadmap does not mark 0.8.4 done');
   if (/^\| v0\.[3-5] \|/m.test(road)) problems.push('roadmap still lists v0.3, v0.4, or v0.5 as an open milestone');
   const kit = read('docs/brand/brand-kit.html');
   if (kit.includes('href="data:')) problems.push('docs/brand/brand-kit.html favicon uses a data: URL that link checks treat as a broken link');

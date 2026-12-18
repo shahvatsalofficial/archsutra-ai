@@ -25,7 +25,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="assets/site.css">
 <script>try{if(localStorage.getItem('as-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"ArchSutra AI","description":"Open-source software architecture audit, design and threat-modeling agent skills and offline CLI for Claude Code, Cursor, Codex, GitHub Copilot and Gemini CLI.","codeRepository":"https://github.com/shahvatsalofficial/archsutra-ai","programmingLanguage":"TypeScript","runtimePlatform":"Node.js","license":"https://www.apache.org/licenses/LICENSE-2.0","version":"0.8.3","author":{"@type":"Person","name":"Vatsal Shah","url":"https://shahvatsal.com"},"url":"https://shahvatsalofficial.github.io/archsutra-ai"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"ArchSutra AI","description":"Open-source software architecture audit, design and threat-modeling agent skills and offline CLI for Claude Code, Cursor, Codex, GitHub Copilot and Gemini CLI.","codeRepository":"https://github.com/shahvatsalofficial/archsutra-ai","programmingLanguage":"TypeScript","runtimePlatform":"Node.js","license":"https://www.apache.org/licenses/LICENSE-2.0","version":"0.8.4","author":{"@type":"Person","name":"Vatsal Shah","url":"https://shahvatsal.com"},"url":"https://shahvatsalofficial.github.io/archsutra-ai"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is ArchSutra AI?","acceptedAnswer":{"@type":"Answer","text":"An open-source software architecture agent: portable Agent Skills plus a deterministic offline CLI that help AI coding assistants audit, design, threat-model and modernize software with file-and-line evidence."}},{"@type":"Question","name":"Do I need an API key?","acceptedAnswer":{"@type":"Answer","text":"No. The CLI is offline. Inside a supported AI IDE the skills use that IDE's own model, so you need access to the IDE, not an ArchSutra key."}},{"@type":"Question","name":"Does it send my code anywhere?","acceptedAnswer":{"@type":"Answer","text":"The CLI does not upload your source. intel-sync is the only command that contacts a public host, and only when you run it. explain --ollama and serve stay on 127.0.0.1. There is no telemetry. When you use the skills, your AI IDE's model provider processes your prompts and code under its own terms."}},{"@type":"Question","name":"How accurate is it?","acceptedAnswer":{"@type":"Answer","text":"On repositories not used for tuning, 69% then 95% of sampled findings were genuine instances of the rule, and about half were worth acting on. Samples are small and one labeler did the labeling; every label is published."}},{"@type":"Question","name":"Which AI tools does it support?","acceptedAnswer":{"@type":"Answer","text":"Adapters exist for Claude Code, Cursor, OpenAI Codex, GitHub Copilot and Gemini CLI. All are adapter level: files follow each vendor's documented layout, and live smoke tests are still pending."}},{"@type":"Question","name":"Does it certify compliance or security?","acceptedAnswer":{"@type":"Answer","text":"No. Reports are review aids. Absence of findings is not proof of absence of vulnerabilities, and nothing here is legal advice or a compliance attestation."}},{"@type":"Question","name":"Can an AI agent fix a finding?","acceptedAnswer":{"@type":"Answer","text":"Yes. findings.json and the Markdown report include agent_tasks with a goal, constraints, files, and the validation command archsutra audit . --fail-on high. Paste one task into Claude Code, Cursor, or GitHub Copilot. Nothing is uploaded by the CLI."}}]}</script>
 </head>
 <body class="landing" data-root="">
@@ -53,7 +53,7 @@
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <p class="eyebrow">Open source &middot; Apache-2.0 &middot; v0.8.3</p>
+      <p class="eyebrow">Open source &middot; Apache-2.0 &middot; v0.8.4</p>
       <h1>Know what your architecture is <em>really</em> doing. With proof.</h1>
       <p class="hero-lede">ArchSutra AI turns Claude Code, Cursor, Codex, GitHub Copilot and Gemini CLI into an evidence-first architect. Audit, design, threat-model and modernize, with <code>file:line</code> evidence, severity and confidence. No extra API key.</p>
       <div class="cta">
@@ -104,7 +104,46 @@ Security <span class="bad">weak</span> &middot; Reliability <span class="m">not 
 <section class="wrap"><p class="eyebrow-s">The report</p><h2>A report people actually open</h2>
   <p class="section-lede">This is the real output of <code>archsutra audit</code> on the sample project: severity cards, a filter, collapsible findings and diagrams. Every report also exists as Markdown, JSON and SARIF.</p>
   <div class="cta"><a class="btn primary" href="sample-report/audit-report.html">Open the sample audit</a><a class="btn" href="sample-report/current-state.html">Open the maps</a><a class="btn ghost" href="guides/reading-a-report.html">How to read one</a></div>
-  <figure class="figure"><img class="theme-light" src="assets/charts/finding-anatomy.svg" alt="Anatomy of a finding: ID, severity, evidence, impact, fix, verification" loading="lazy" width="900"><img class="theme-dark" src="assets/charts/finding-anatomy-dark.svg" alt="Anatomy of a finding: ID, severity, evidence, impact, fix, verification" loading="lazy" width="900"></figure>
+  <figure class="finding-anatomy" aria-labelledby="fa-title">
+  <header class="fa-intro">
+    <h3 id="fa-title">Anatomy of one finding</h3>
+    <p>Real finding from the sample audit. Every field exists so you can check it, not just trust it.</p>
+  </header>
+  <div class="fa-layout">
+    <article class="fa-card" aria-label="Sample finding AS-SEC-005#002">
+      <div class="fa-row fa-head-row">
+        <span class="fa-mark" data-n="1" aria-hidden="true">1</span>
+        <code class="fa-id">AS-SEC-005#002</code>
+        <span class="fa-sev"><span class="fa-mark fa-mark-inline" data-n="2" aria-hidden="true">2</span>HIGH</span>
+        <span class="fa-name">SQL built by string interpolation</span>
+      </div>
+      <p class="fa-meta"><span>confidence: medium</span><span>category: security</span><span>effort: M</span></p>
+      <div class="fa-block" data-slot="evidence">
+        <span class="fa-mark" data-n="3" aria-hidden="true">3</span>
+        <p class="fa-k">Evidence</p>
+        <p class="fa-v"><span class="fa-obs">[observed]</span> <code>src/services/user.ts:2</code></p>
+        <pre class="fa-code"><code>db.query(`SELECT * FROM users WHERE id = ${id}`)</code></pre>
+      </div>
+      <div class="fa-block" data-slot="impact">
+        <span class="fa-mark" data-n="4" aria-hidden="true">4</span>
+        <p class="fa-k">Impact</p>
+        <p class="fa-v">Possible SQL injection if id comes from a request.</p>
+      </div>
+      <div class="fa-block" data-slot="fix">
+        <span class="fa-mark" data-n="5" aria-hidden="true">5</span>
+        <p class="fa-k">Fix</p>
+        <p class="fa-v">Use a bound parameter: <code>db.query(sql, [id])</code>.</p>
+      </div>
+      <div class="fa-block" data-slot="verify">
+        <span class="fa-mark" data-n="6" aria-hidden="true">6</span>
+        <p class="fa-k">Verify and accept</p>
+        <p class="fa-v">Test with <code>1 OR 1=1</code> returns nothing; no interpolated SQL left in <code>src/</code>.</p>
+      </div>
+    </article>
+    <ol class="fa-notes"><li><span class="fa-n">1</span><span class="fa-t">Stable ID. Same rule, same ID next run.</span></li><li><span class="fa-n">2</span><span class="fa-t">Severity = impact if true. Confidence = how sure.</span></li><li><span class="fa-n">3</span><span class="fa-t">File and line. Label says observed, inferred or unknown.</span></li><li><span class="fa-n">4</span><span class="fa-t">Impact in one sentence a manager can read.</span></li><li><span class="fa-n">5</span><span class="fa-t">A concrete fix, not a lecture.</span></li><li><span class="fa-n">6</span><span class="fa-t">How to prove it is fixed, and when you are done.</span></li></ol>
+  </div>
+  <figcaption class="sr-only">A finding has a stable ID, severity and confidence, evidence with a file and line, impact, a fix, and a verification and acceptance test.</figcaption>
+</figure>
 </section>
 
 <section class="band"><div class="wrap">
@@ -134,7 +173,8 @@ Security <span class="bad">weak</span> &middot; Reliability <span class="m">not 
   <div class="cards"><a class="card link" href="guides/getting-started.html"><h3>I am new here</h3><p>Five minutes to your first report.</p></a><a class="card link" href="handbook/01-executive-summary.html"><h3>I lead a team</h3><p>Problem, value, risks, decisions.</p></a><a class="card link" href="handbook/04-architecture.html"><h3>I am an architect</h3><p>C4 views, flows, trust boundaries.</p></a><a class="card link" href="handbook/03-technical-specification.html"><h3>I write code</h3><p>Modules, algorithms, limits.</p></a><a class="card link" href="handbook/07-security-privacy-legal.html"><h3>I review security</h3><p>Model, privacy, license, disclaimers.</p></a><a class="card link" href="guides/cheat-sheet.html"><h3>I want a quick reference</h3><p>Commands, flags, exit codes, files.</p></a><a class="card link" href="guides/ci-recipes.html"><h3>I want to add CI</h3><p>GitHub, GitLab, pre-commit, baselines.</p></a><a class="card link" href="handbook/10-contributor-guide.html"><h3>I want to contribute</h3><p>Rules, agents, adapters, release.</p></a></div>
 </section>
 
-<section class="band"><div class="wrap faq"><p class="eyebrow-s">FAQ</p><h2>Frequently asked questions</h2><details><summary>What is ArchSutra AI?</summary><p>An open-source software architecture agent: portable Agent Skills plus a deterministic offline CLI that help AI coding assistants audit, design, threat-model and modernize software with file-and-line evidence.</p></details><details><summary>Do I need an API key?</summary><p>No. The CLI is offline. Inside a supported AI IDE the skills use that IDE's own model, so you need access to the IDE, not an ArchSutra key.</p></details><details><summary>Does it send my code anywhere?</summary><p>The CLI does not upload your source. intel-sync is the only command that contacts a public host, and only when you run it. explain --ollama and serve stay on 127.0.0.1. There is no telemetry. When you use the skills, your AI IDE's model provider processes your prompts and code under its own terms.</p></details><details><summary>How accurate is it?</summary><p>On repositories not used for tuning, 69% then 95% of sampled findings were genuine instances of the rule, and about half were worth acting on. Samples are small and one labeler did the labeling; every label is published.</p></details><details><summary>Which AI tools does it support?</summary><p>Adapters exist for Claude Code, Cursor, OpenAI Codex, GitHub Copilot and Gemini CLI. All are adapter level: files follow each vendor's documented layout, and live smoke tests are still pending.</p></details><details><summary>Does it certify compliance or security?</summary><p>No. Reports are review aids. Absence of findings is not proof of absence of vulnerabilities, and nothing here is legal advice or a compliance attestation.</p></details><details><summary>Can an AI agent fix a finding?</summary><p>Yes. findings.json and the Markdown report include agent_tasks with a goal, constraints, files, and the validation command archsutra audit . --fail-on high. Paste one task into Claude Code, Cursor, or GitHub Copilot. Nothing is uploaded by the CLI.</p></details>
+<section class="band"><div class="wrap faq"><p class="eyebrow-s">FAQ</p><h2>Frequently asked questions</h2>
+  <div class="faq-list"><details class="faq-item" open><summary><span class="faq-chev" aria-hidden="true"></span><span class="faq-q">What is ArchSutra AI?</span></summary><div class="faq-panel"><p>An open-source software architecture agent: portable Agent Skills plus a deterministic offline CLI that help AI coding assistants audit, design, threat-model and modernize software with file-and-line evidence.</p></div></details><details class="faq-item"><summary><span class="faq-chev" aria-hidden="true"></span><span class="faq-q">Do I need an API key?</span></summary><div class="faq-panel"><p>No. The CLI is offline. Inside a supported AI IDE the skills use that IDE's own model, so you need access to the IDE, not an ArchSutra key.</p></div></details><details class="faq-item"><summary><span class="faq-chev" aria-hidden="true"></span><span class="faq-q">Does it send my code anywhere?</span></summary><div class="faq-panel"><p>The CLI does not upload your source. intel-sync is the only command that contacts a public host, and only when you run it. explain --ollama and serve stay on 127.0.0.1. There is no telemetry. When you use the skills, your AI IDE's model provider processes your prompts and code under its own terms.</p></div></details><details class="faq-item"><summary><span class="faq-chev" aria-hidden="true"></span><span class="faq-q">How accurate is it?</span></summary><div class="faq-panel"><p>On repositories not used for tuning, 69% then 95% of sampled findings were genuine instances of the rule, and about half were worth acting on. Samples are small and one labeler did the labeling; every label is published.</p></div></details><details class="faq-item"><summary><span class="faq-chev" aria-hidden="true"></span><span class="faq-q">Which AI tools does it support?</span></summary><div class="faq-panel"><p>Adapters exist for Claude Code, Cursor, OpenAI Codex, GitHub Copilot and Gemini CLI. All are adapter level: files follow each vendor's documented layout, and live smoke tests are still pending.</p></div></details><details class="faq-item"><summary><span class="faq-chev" aria-hidden="true"></span><span class="faq-q">Does it certify compliance or security?</span></summary><div class="faq-panel"><p>No. Reports are review aids. Absence of findings is not proof of absence of vulnerabilities, and nothing here is legal advice or a compliance attestation.</p></div></details><details class="faq-item"><summary><span class="faq-chev" aria-hidden="true"></span><span class="faq-q">Can an AI agent fix a finding?</span></summary><div class="faq-panel"><p>Yes. findings.json and the Markdown report include agent_tasks with a goal, constraints, files, and the validation command archsutra audit . --fail-on high. Paste one task into Claude Code, Cursor, or GitHub Copilot. Nothing is uploaded by the CLI.</p></div></details></div>
   <p class="muted"><a href="handbook/11-glossary-and-faq.html">More questions and a glossary</a></p>
 </div></section>
 
@@ -151,7 +191,7 @@ Security <span class="bad">weak</span> &middot; Reliability <span class="m">not 
       <div><h4>Trust</h4><ul><li><a href="handbook/17-trust-centre.html">Trust centre</a></li><li><a href="guides/evidence-at-a-glance.html">Evidence at a glance</a></li><li><a href="handbook/13-trust-and-assurance.html">Honesty register</a></li><li><a href="handbook/07-security-privacy-legal.html">Security and legal</a></li><li><a href="handbook/15-supply-chain-and-release.html">Supply chain</a></li></ul></div>
       <div><h4>Project</h4><ul><li><a href="https://github.com/shahvatsalofficial/archsutra-ai" rel="noopener">GitHub</a></li><li><a href="https://www.npmjs.com/package/archsutra-ai" rel="noopener">npm</a></li><li><a href="handbook/10-contributor-guide.html">Contribute</a></li><li><a href="https://github.com/shahvatsalofficial/archsutra-ai/blob/main/CHANGELOG.md" rel="noopener">Changelog</a></li></ul></div>
     </div>
-    <p class="fine">v0.8.3. Review aid only. Not a certification, compliance attestation, security guarantee or legal advice. Not affiliated with Anthropic, OpenAI, Cursor, GitHub or Google; product names belong to their owners. <a href="handbook/07-security-privacy-legal.html">Legal details</a>.</p>
+    <p class="fine">v0.8.4. Review aid only. Not a certification, compliance attestation, security guarantee or legal advice. Not affiliated with Anthropic, OpenAI, Cursor, GitHub or Google; product names belong to their owners. <a href="handbook/07-security-privacy-legal.html">Legal details</a>.</p>
   </div>
 </footer>
 <nav class="tabbar" aria-label="Mobile"><a href="index.html">Start</a><a href="guides/getting-started.html">Guides</a><a href="handbook/12-rule-catalog.html">Rules</a><a href="playground/index.html">Try</a></nav>

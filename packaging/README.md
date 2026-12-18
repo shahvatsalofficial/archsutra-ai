@@ -10,7 +10,7 @@ These files ship in the repository. They are not submissions to Homebrew core, S
 
 ## Homebrew
 
-`packaging/homebrew/archsutra.rb` documents `npm install -g archsutra-ai@0.8.3`. It does not download a tarball whose checksum is not known yet.
+`packaging/homebrew/archsutra.rb` documents `npm install -g archsutra-ai@0.8.4`. It does not download a tarball whose checksum is not known yet.
 
 ## Scoop
 

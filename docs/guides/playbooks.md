@@ -6,11 +6,11 @@ These use this repository's fixtures and the published CLI. They are not separat
 
 | Situation | Start | Does not cover |
 |---|---|---|
-| Fintech | `npx --yes archsutra-ai@0.8.3 audit fixtures/brownfield-monolith --fail-on high` | Payment-network certification |
-| Healthcare | `npx --yes archsutra-ai@0.8.3 audit . --output arch-report` then read secrets findings | HIPAA attestation |
-| Startup MVP | `npx --yes archsutra-ai@0.8.3 map . --output arch-map` | Product-market claims |
-| AI-agent product | `npx --yes archsutra-ai@0.8.3 install --host claude --target . --dry-run` | Model quality |
-| Legacy monolith | `npx --yes archsutra-ai@0.8.3 audit fixtures/brownfield-monolith --output arch-report` | A full rewrite plan |
-| Air-gapped | `npx --yes archsutra-ai@0.8.3 audit . --offline --output arch-report` | `intel-sync` (needs network) |
+| Fintech | `npx --yes archsutra-ai@0.8.4 audit fixtures/brownfield-monolith --fail-on high` | Payment-network certification |
+| Healthcare | `npx --yes archsutra-ai@0.8.4 audit . --output arch-report` then read secrets findings | HIPAA attestation |
+| Startup MVP | `npx --yes archsutra-ai@0.8.4 map . --output arch-map` | Product-market claims |
+| AI-agent product | `npx --yes archsutra-ai@0.8.4 install --host claude --target . --dry-run` | Model quality |
+| Legacy monolith | `npx --yes archsutra-ai@0.8.4 audit fixtures/brownfield-monolith --output arch-report` | A full rewrite plan |
+| Air-gapped | `npx --yes archsutra-ai@0.8.4 audit . --offline --output arch-report` | `intel-sync` (needs network) |
 
 30-day next step for each: keep a baseline (`archsutra baseline create`) and fail CI only on new highs (`audit --fail-on-new --fail-on high`).
