@@ -204,6 +204,97 @@ function publicWebPort(lines: string[], i: number): boolean {
   return ports.length > 0 && ports.every((p) => p === '80' || p === '443');
 }
 
+const isWebPort = (p: string): boolean => p === '80' || p === '443';
+
+/**
+ * Detect publicly exposed non-web ports in Kubernetes Service and Ingress manifests.
+ * Public 80/443 web listeners are allowed; exposing non-web ports (e.g. 22) triggers AS-IAC-001.
+ */
+function scanK8sPublicExposure(lines: string[], mask: boolean[]): number[] {
+  const hits: number[] = [];
+  const docStarts = [0];
+  for (let i = 0; i < lines.length; i++) {
+    // commentMask treats leading `--` as a SQL comment even in YAML, so check `---` directly.
+    if (/^---\s*(?:#.*)?$/.test(lines[i])) docStarts.push(i + 1);
+  }
+  docStarts.push(lines.length + 1);
+
+  for (let d = 0; d < docStarts.length - 1; d++) {
+    const start = docStarts[d];
+    const end = Math.min(lines.length, docStarts[d + 1] - 1);
+    const entries: { idx: number; raw: string; trimmed: string }[] = [];
+    for (let i = start; i < end; i++) {
+      if (mask[i] || lines[i].length > 2000) continue;
+      const clean = lines[i].replace(/\s+#.*$/, '');
+      const trimmed = clean.trim();
+      if (trimmed) entries.push({ idx: i, raw: clean, trimmed });
+    }
+    if (!entries.length) continue;
+
+    let kind: 'Service' | 'Ingress' | null = null;
+    let hasK8sShape = false;
+    for (const e of entries) {
+      const km = /^kind:\s*['"]?(Service|Ingress)['"]?\s*$/.exec(e.trimmed);
+      if (km) kind = km[1] as 'Service' | 'Ingress';
+      if (/^(?:apiVersion|spec):/.test(e.trimmed)) hasK8sShape = true;
+    }
+    if (!kind || !hasK8sShape) continue;
+
+    if (kind === 'Service') {
+      let serviceType = '';
+      let typeLineIdx = -1;
+      let hasSourceRanges = false;
+      let inSourceRanges = false;
+      let sourceRangesIndent = 0;
+      let wildcardCidrLine = -1;
+      const ports: { port: string; idx: number }[] = [];
+
+      for (const e of entries) {
+        const indent = e.raw.length - e.raw.trimStart().length;
+        if (inSourceRanges && indent <= sourceRangesIndent && !e.trimmed.startsWith('-')) {
+          inSourceRanges = false;
+        }
+        const tm = /^type:\s*['"]?(LoadBalancer|NodePort|ClusterIP|ExternalName)['"]?\s*$/.exec(e.trimmed);
+        if (tm) {
+          serviceType = tm[1];
+          typeLineIdx = e.idx;
+        }
+        if (/^loadBalancerSourceRanges:\s*(.*)$/.test(e.trimmed)) {
+          hasSourceRanges = true;
+          inSourceRanges = true;
+          sourceRangesIndent = indent;
+          if (/(?:0\.0\.0\.0\/0|::\/0)/.test(e.trimmed) && wildcardCidrLine < 0) wildcardCidrLine = e.idx;
+        } else if (inSourceRanges && /(?:0\.0\.0\.0\/0|::\/0)/.test(e.trimmed) && wildcardCidrLine < 0) {
+          wildcardCidrLine = e.idx;
+        }
+        const pm = /(?:^-\s*|^|[\s{,])port:\s*(\d+)\b/.exec(e.trimmed);
+        if (pm) ports.push({ port: pm[1], idx: e.idx });
+      }
+
+      const webOnly = ports.length > 0 && ports.every((p) => isWebPort(p.port));
+      if (wildcardCidrLine >= 0) {
+        if (!webOnly) hits.push(ports.find((p) => !isWebPort(p.port))?.idx ?? wildcardCidrLine);
+      } else if ((serviceType === 'LoadBalancer' || serviceType === 'NodePort') && !hasSourceRanges) {
+        if (!webOnly && ports.length > 0) hits.push(ports.find((p) => !isWebPort(p.port))?.idx ?? typeLineIdx);
+      }
+    } else {
+      let cidrRestricted = false;
+      const ports: { port: string; idx: number }[] = [];
+      for (const e of entries) {
+        const wm = /(?:whitelist-source-range|inbound-cidrs)\s*:\s*(.+)$/.exec(e.trimmed);
+        if (wm && !/(?:0\.0\.0\.0\/0|::\/0)/.test(wm[1])) cidrRestricted = true;
+        const pm = /\b(?:number|servicePort):\s*(\d+)\b|(?:^-\s*|^|[\s{,])port:\s*(\d+)\b/.exec(e.trimmed);
+        if (pm) ports.push({ port: pm[1] ?? pm[2], idx: e.idx });
+      }
+      if (!cidrRestricted && ports.length > 0 && !ports.every((p) => isWebPort(p.port))) {
+        const bad = ports.find((p) => !isWebPort(p.port));
+        if (bad) hits.push(bad.idx);
+      }
+    }
+  }
+  return hits;
+}
+
 /** Shell command assembled from a string with interpolation or concatenation (only when the file uses child_process). */
 const SHELL_EXEC = /\b(?:exec|execSync)\s*\(\s*[`"'][^`"']*(?:\$\{|["']\s*\+)/;
 
@@ -289,6 +380,11 @@ export async function runAudit(root: string, corpusIn?: Corpus, opts: AuditOptio
       const allow = allowFile ? parseAllowlist(((await readLines(allowFile)) ?? []).join('\n')) : [];
       for (const h of scanSecretsV2(f.rel, lines, allow, opts.now ?? new Date())) {
         push('AS-SEC-018', { path: f.rel, startLine: h.line, endLine: h.line, kind: 'observed', excerpt: excerpt(h.excerpt, 120) });
+      }
+    }
+    if ((f.ext === '.yaml' || f.ext === '.yml') && !isTest && !isDoc && !vendored) {
+      for (const lineIdx of scanK8sPublicExposure(lines, mask)) {
+        push('AS-IAC-001', ev(f, lineIdx + 1, lines[lineIdx]));
       }
     }
     for (let i = 0; i < lines.length; i++) {
