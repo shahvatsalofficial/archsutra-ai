@@ -20,7 +20,7 @@ ArchSutra AI is an open-source (Apache-2.0) tool: Agent Skill files plus a comma
 | `fixtures/**` | Original synthetic code; confirm no third-party material |
 | `DCO.md`, `CONTRIBUTING.md` | DCO instead of CLA: sufficient for the intended future (dual licensing is not planned)? |
 | `SECURITY.md`, `docs/.well-known/security.txt` | Is the disclosure policy adequate; any safe-harbor wording to add? |
-| `docs/handbook/07-*` section 2 | Privacy statement accuracy: the CLI collects nothing; the docs site loads one CDN script (jsDelivr) which exposes visitor IPs to the CDN. Is a cookie or privacy notice required for the site? |
+| `docs/handbook/07-*` section 2 | Privacy statement accuracy: the CLI collects nothing; the docs site loads one CDN script (jsDelivr) and, after Accept, Google Tag Manager / Analytics. Is the consent banner and disclosure adequate? |
 | Reports produced by the tool | Output may contain file paths and short excerpts of the user's code. Any notice needed in the report header beyond the current "review aid only" text? |
 
 ## Specific questions

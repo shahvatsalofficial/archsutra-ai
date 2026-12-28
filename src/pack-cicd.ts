@@ -260,7 +260,7 @@ function scanWorkflow(rel: string, lines: string[]): PackHit[] {
   const add = (rule: string, line: number, excerpt: string): void => void hits.push({ rule, line, excerpt: excerpt.trim().slice(0, 160) });
   const text = lines.join('\n');
   const triggers = new Set<string>();
-  const onBlock = /^on:\s*(.*)$/m.exec(text);
+  const onBlock = /^['"]?on['"]?:\s*(.*)$/m.exec(text);
   if (onBlock) {
     const inline = onBlock[1].replace(/[[\]{}',]/g, ' ').split(/\s+/).filter(Boolean);
     inline.forEach((t) => triggers.add(t));
@@ -276,7 +276,7 @@ function scanWorkflow(rel: string, lines: string[]): PackHit[] {
   lines.forEach((raw, i) => {
     const n = i + 1;
     const l = stripComment(raw);
-    if (pullTarget && /^\s*ref:\s*.*(?:github\.event\.pull_request\.head\.(?:sha|ref)|github\.head_ref|refs\/pull\/\S*\/(?:head|merge))/.test(l)) add('AS-CI-001', n, raw);
+    if (pullTarget && /^\s*ref:\s*.*(?:github\.event\.pull_request\.head\.(?:sha|ref)|github\.head_ref|refs\/pull\/[^\n]*?\/(?:head|merge))/.test(l)) add('AS-CI-001', n, raw);
     if (/^\s*permissions:\s*write-all\s*$/.test(l)) add('AS-CI-003', n, raw);
     const uses = /^\s*-?\s*uses:\s*['"]?([^'"\s]+)['"]?/.exec(l);
     if (uses && !uses[1].startsWith('./') && !uses[1].startsWith('docker://')) {

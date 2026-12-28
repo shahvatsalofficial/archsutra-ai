@@ -1,11 +1,86 @@
-// ArchSutra AI docs: theme toggle, mobile nav, copy buttons, active TOC, Mermaid rendering.
+// ArchSutra AI docs: theme toggle, mobile nav, copy buttons, active TOC, Mermaid rendering,
+// and consent-gated Google Tag Manager / Analytics. No tags load until Accept.
 const MERMAID_SRC = 'https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.esm.min.mjs';
 const root = document.documentElement;
+const GTM_ID = 'GTM-K44GTC7B';
+const GA_ID = 'G-1H89J940PF';
+const CONSENT_KEY = 'as-docs-analytics';
+let tagsLoaded = false;
 
 const store = {
   get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage unavailable */ } },
 };
+
+function loadAnalytics() {
+  if (tagsLoaded) return;
+  tagsLoaded = true;
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  window.gtag = gtag;
+  gtag('js', new Date());
+  gtag('consent', 'update', {
+    analytics_storage: 'granted',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+  });
+  (function (w, d, s, l, i) {
+    w[l] = w[l] || [];
+    w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+    const f = d.getElementsByTagName(s)[0];
+    const j = d.createElement(s);
+    const dl = l !== 'dataLayer' ? `&l=${l}` : '';
+    j.async = true;
+    j.src = `https://www.googletagmanager.com/gtm.js?id=${i}${dl}`;
+    f.parentNode.insertBefore(j, f);
+  })(window, document, 'script', 'dataLayer', GTM_ID);
+  const ga = document.createElement('script');
+  ga.async = true;
+  ga.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
+  document.head.appendChild(ga);
+  gtag('config', GA_ID, { anonymize_ip: true });
+}
+
+(function initConsent() {
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  window.gtag = gtag;
+  gtag('consent', 'default', {
+    analytics_storage: 'denied',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    wait_for_update: 500,
+  });
+  const box = document.getElementById('consent');
+  const choice = store.get(CONSENT_KEY);
+  if (choice === 'accepted') {
+    loadAnalytics();
+    if (box) box.hidden = true;
+    return;
+  }
+  if (choice === 'rejected') {
+    if (box) box.hidden = true;
+    return;
+  }
+  if (box) box.hidden = false;
+})();
+
+document.addEventListener('click', (e) => {
+  if (e.target.closest?.('#consent-accept')) {
+    store.set(CONSENT_KEY, 'accepted');
+    loadAnalytics();
+    const box = document.getElementById('consent');
+    if (box) box.hidden = true;
+    return;
+  }
+  if (e.target.closest?.('#consent-reject')) {
+    store.set(CONSENT_KEY, 'rejected');
+    const box = document.getElementById('consent');
+    if (box) box.hidden = true;
+  }
+});
 
 // Light is the default. Dark applies only when the reader chooses it (stored in this browser).
 function currentTheme() {
@@ -90,6 +165,59 @@ async function renderDiagrams() {
   }
 }
 renderDiagrams();
+
+// FAQ: own open/close so height animates (UA hides closed details children instantly).
+(function initFaq() {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.faq-item').forEach((item) => {
+    const summary = item.querySelector('summary');
+    const panel = item.querySelector('.faq-panel');
+    if (!(summary instanceof HTMLElement) || !(panel instanceof HTMLElement)) return;
+    panel.style.transition = reduce ? 'none' : 'height var(--dur, 280ms) var(--ease-out, ease)';
+    const snap = (open) => { panel.style.height = open ? 'auto' : '0px'; item.open = open; };
+    snap(item.open);
+    summary.addEventListener('click', (e) => {
+      e.preventDefault();
+      const next = !item.open;
+      if (reduce) { snap(next); return; }
+      if (next) {
+        item.open = true;
+        panel.style.height = '0px';
+        panel.getBoundingClientRect();
+        panel.style.height = `${panel.scrollHeight}px`;
+        const done = () => { panel.style.height = 'auto'; panel.removeEventListener('transitionend', done); };
+        panel.addEventListener('transitionend', done);
+      } else {
+        panel.style.height = `${panel.scrollHeight}px`;
+        panel.getBoundingClientRect();
+        panel.style.height = '0px';
+        const done = () => { item.open = false; panel.removeEventListener('transitionend', done); };
+        panel.addEventListener('transitionend', done);
+      }
+    });
+  });
+})();
+
+// Finding anatomy: hover a note ↔ highlight matching marker on the card.
+(function initFindingAnatomy() {
+  document.querySelectorAll('.finding-anatomy').forEach((fig) => {
+    const card = fig.querySelector('.fa-card');
+    const notes = [...fig.querySelectorAll('.fa-notes li')];
+    const setHot = (n, on) => {
+      card?.classList.toggle('is-hot', on);
+      notes.forEach((li, i) => li.classList.toggle('is-hot', on && String(i + 1) === n));
+      fig.querySelectorAll(`.fa-mark[data-n="${n}"]`).forEach((m) => m.classList.toggle('is-lit', on));
+    };
+    notes.forEach((li, i) => {
+      const n = String(i + 1);
+      li.addEventListener('pointerenter', () => setHot(n, true));
+      li.addEventListener('pointerleave', () => setHot(n, false));
+      li.addEventListener('focusin', () => setHot(n, true));
+      li.addEventListener('focusout', () => setHot(n, false));
+      li.tabIndex = 0;
+    });
+  });
+})();
 
 // ---- search: tiny client-side index (docs/search-index.json) ----
 const input = document.getElementById('q');

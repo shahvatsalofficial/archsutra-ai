@@ -36,7 +36,11 @@ Use GitHub private vulnerability reporting: https://github.com/shahvatsalofficia
 - **Where your code goes:** nowhere from the CLI. When you use the skills, your code and prompts are processed by **your AI IDE and its model provider** under that provider's terms. ArchSutra does not control or see that traffic.
 - **What reports contain:** file paths, line numbers, short redacted excerpts, rule text. Review reports before publishing them; paths and excerpts can reveal internal structure.
 - **Evaluation data:** `docs/proof/realworld/` stores repository names, commit hashes, file paths, line numbers and short redacted excerpts from public third-party repositories, used only to measure accuracy. Each remains under its own license.
-- **Generated HTML docs:** the handbook site loads one script from the jsDelivr CDN to draw diagrams. That request exposes the visitor's IP address to the CDN operator, as any CDN request does. No analytics are included.
+- **Generated HTML docs:** the handbook site loads one script from the jsDelivr CDN to draw diagrams. That request exposes the visitor's IP address to the CDN operator, as any CDN request does.
+
+### Docs-site analytics
+
+The GitHub Pages site can load Google Tag Manager (`GTM-K44GTC7B`) and Google Analytics 4 (`G-1H89J940PF`, stream `ArchSutra AI`, stream ID `16573829675`) after the visitor Accepts the cookie banner. Reject keeps those tags off. Nothing is stored or sent until Accept. The choice is kept in `localStorage` as `as-docs-analytics`. Ads and ad personalization stay denied. The CLI still collects nothing.
 
 ## 3. Licensing
 

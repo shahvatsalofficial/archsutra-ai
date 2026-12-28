@@ -160,28 +160,36 @@ THEME = t;
 // ---------- 7. Anatomy of a finding (teaching figure) ----------
 {
   // Assembled from parts so this script does not trip the very rule the figure illustrates.
+  // Notes sit UNDER the card (2×3) so narrow viewports never clip a right-rail of labels.
   const DEMO_SQL_CALL = esc(['db.query(', '`SELECT * FROM users WHERE id = $', '{id}`', ')'].join(''));
-  const W = 900, H = 400;
-  const tag = (x, y, n) => `<circle cx="${x}" cy="${y}" r="13" fill="var(--a)"/><text x="${x}" y="${y + 5}" text-anchor="middle" style="fill:#fff;font-size:13px;font-weight:700">${n}</text>`;
+  const W = 900, H = 560;
+  const tag = (x, y, n) => `<circle cx="${x}" cy="${y}" r="12" fill="var(--a)"/><text x="${x}" y="${y + 4}" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:700">${n}</text>`;
   let g = `<text x="24" y="34" class="t">Anatomy of one finding</text><text x="24" y="54" class="s m">Real finding from the sample audit. Every field exists so you can check it, not just trust it.</text>
-<rect x="60" y="76" width="560" height="300" rx="12" fill="none" stroke="var(--line)" stroke-width="2"/>
-<text x="80" y="106" class="l" style="font-weight:700">AS-SEC-005#002</text><rect x="214" y="90" width="52" height="22" rx="11" fill="none" stroke="var(--bad)"/><text x="240" y="106" text-anchor="middle" class="s" style="fill:var(--bad);font-weight:700">HIGH</text>
-<text x="280" y="106" class="l">SQL built by string interpolation</text>
-<text x="80" y="140" class="s m">confidence: medium    category: security    effort: M</text>
-<text x="80" y="172" class="s m">EVIDENCE</text><text x="80" y="194" class="l"><tspan style="fill:var(--ok)">[observed]</tspan> src/services/user.ts:2</text>
-<text x="80" y="214" class="s" style="font-family:ui-monospace,Menlo,Consolas,monospace">${DEMO_SQL_CALL}</text>
-<text x="80" y="246" class="s m">IMPACT</text><text x="80" y="266" class="s">Possible SQL injection if id comes from a request.</text>
-<text x="80" y="296" class="s m">FIX</text><text x="80" y="316" class="s">Use a bound parameter: db.query(sql, [id]).</text>
-<text x="80" y="346" class="s m">VERIFY and ACCEPT</text><text x="80" y="366" class="s">Test with  1 OR 1=1  returns nothing; no interpolated SQL left in src/.</text>`;
+<rect x="24" y="72" width="852" height="268" rx="12" fill="none" stroke="var(--line)" stroke-width="2"/>
+${tag(48, 100, 1)}<text x="70" y="105" class="l" style="font-weight:700">AS-SEC-005#002</text>
+<rect x="214" y="88" width="52" height="22" rx="11" fill="none" stroke="var(--bad)"/><text x="240" y="104" text-anchor="middle" class="s" style="fill:var(--bad);font-weight:700">HIGH</text>
+${tag(280, 100, 2)}<text x="300" y="105" class="l">SQL built by string interpolation</text>
+<text x="48" y="138" class="s m">confidence: medium    category: security    effort: M</text>
+${tag(48, 168, 3)}<text x="70" y="172" class="s m">EVIDENCE</text><text x="70" y="194" class="l"><tspan style="fill:var(--ok)">[observed]</tspan> src/services/user.ts:2</text>
+<text x="70" y="214" class="s" style="font-family:ui-monospace,Menlo,Consolas,monospace">${DEMO_SQL_CALL}</text>
+${tag(48, 244, 4)}<text x="70" y="248" class="s m">IMPACT</text><text x="70" y="268" class="s">Possible SQL injection if id comes from a request.</text>
+${tag(48, 292, 5)}<text x="70" y="296" class="s m">FIX</text><text x="70" y="316" class="s">Use a bound parameter: db.query(sql, [id]).</text>
+${tag(430, 292, 6)}<text x="452" y="296" class="s m">VERIFY and ACCEPT</text><text x="452" y="316" class="s">Test with 1 OR 1=1 returns nothing; no interpolated SQL left in src/.</text>`;
   const notes = [
-    [660, 100, 1, 'Stable ID. Same rule, same ID next run.'],
-    [660, 140, 2, 'Severity = impact if true. Confidence = how sure.'],
-    [660, 194, 3, 'File and line. Label says observed, inferred or unknown.'],
-    [660, 262, 4, 'Impact in one sentence a manager can read.'],
-    [660, 312, 5, 'A concrete fix, not a lecture.'],
-    [660, 362, 6, 'How to prove it is fixed, and when you are done.'],
+    [1, 'Stable ID. Same rule, same ID next run.'],
+    [2, 'Severity = impact if true. Confidence = how sure.'],
+    [3, 'File and line. Label says observed, inferred or unknown.'],
+    [4, 'Impact in one sentence a manager can read.'],
+    [5, 'A concrete fix, not a lecture.'],
+    [6, 'How to prove it is fixed, and when you are done.'],
   ];
-  for (const [x, y, n, t] of notes) g += tag(x, y, n) + `<text x="${x + 24}" y="${y + 4}" class="s">${esc(t)}</text>`;
+  notes.forEach(([n, t], i) => {
+    const col = i % 3;
+    const row = Math.floor(i / 3);
+    const x = 24 + col * 292;
+    const y = 372 + row * 72;
+    g += `<rect x="${x}" y="${y}" width="280" height="56" rx="10" fill="none" stroke="var(--line)"/>${tag(x + 22, y + 28, n)}<text x="${x + 44}" y="${y + 24}" class="s">${esc(t)}</text>`;
+  });
   save('finding-anatomy.svg', wrap(W, H, 'Anatomy of a finding', 'A finding has a stable ID, severity and confidence, evidence with a file and line, impact, a fix, and a verification and acceptance test.', g));
 }
 

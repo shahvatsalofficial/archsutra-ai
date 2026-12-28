@@ -14,7 +14,7 @@ const REPO = 'https://github.com/shahvatsalofficial/archsutra-ai';
 const GROUPS = [
   { title: 'Start here', pages: ['guides/getting-started.md', 'guides/first-15-minutes.md', 'guides/unique-intelligence.md', 'guides/import-foreign-rules.md', 'guides/agent-tasks.md', 'guides/playbooks.md', 'guides/comparison.md', 'guides/troubleshooting.md', 'guides/real-world-scenarios.md', 'guides/how-it-works.md', 'guides/reading-a-report.md', 'guides/ci-recipes.md', 'guides/mcp-server.md', 'guides/cheat-sheet.md', 'guides/evidence-at-a-glance.md'] },
   { title: 'Handbook', pages: ['handbook/README.md', 'handbook/01-executive-summary.md', 'handbook/02-functional-specification.md', 'handbook/03-technical-specification.md', 'handbook/04-architecture.md', 'handbook/05-user-guide.md', 'handbook/06-cli-reference.md', 'handbook/07-security-privacy-legal.md', 'handbook/08-testing-and-proof.md', 'handbook/09-compatibility-and-roadmap.md', 'handbook/10-contributor-guide.md', 'handbook/11-glossary-and-faq.md', 'handbook/12-rule-catalog.md', 'handbook/13-trust-and-assurance.md', 'handbook/14-real-world-evaluation.md', 'handbook/15-supply-chain-and-release.md', 'handbook/16-performance-and-quality-metrics.md', 'handbook/17-trust-centre.md'] },
-  { title: 'Reference', pages: ['architecture/overview.md', 'architecture/threat-model.md', 'compatibility/matrix.md', 'rfc/0001-archsutra-v0.1.md', 'decisions/ADR-0001-deterministic-cli-plus-ide-skills.md', 'compatibility/smoke-tests/README.md', 'community/good-first-issues.md', 'brand/overview.md', 'legal/trademark-and-name-clearance.md', 'legal/legal-review-brief.md', 'proof/accessibility.md'] },
+  { title: 'Reference', pages: ['architecture/overview.md', 'architecture/threat-model.md', 'compatibility/matrix.md', 'rfc/0001-archsutra-v0.1.md', 'decisions/ADR-0001-deterministic-cli-plus-ide-skills.md', 'decisions/ADR-0002-signed-offline-intel-bundles.md', 'compatibility/smoke-tests/README.md', 'compatibility/smoke-tests/results-2026-11-07.md', 'community/good-first-issues.md', 'community/add-a-rule-in-30-minutes.md', 'brand/overview.md', 'brand/README.md', 'legal/trademark-and-name-clearance.md', 'legal/legal-review-brief.md', 'proof/accessibility.md', 'proof/benchmarks.md', 'proof/realworld/summary.md', 'proof/realworld/summary-holdout.md', 'proof/realworld/summary-holdout2.md', 'research/state-of-architecture-risk.md', 'assurance/independent-audit-scope.md', 'sample-report/overview.md'] },
 ];
 const ALL = GROUPS.flatMap((g) => g.pages);
 
@@ -286,6 +286,13 @@ ${landing ? `<main id="main">${body}</main>` : `<div class="layout">
   </div>
 </footer>
 <nav class="tabbar" aria-label="Mobile"><a href="${p}index.html">Start</a><a href="${p}guides/getting-started.html">Guides</a><a href="${p}handbook/12-rule-catalog.html">Rules</a><a href="${p}playground/index.html">Try</a></nav>
+<div id="consent" class="consent" role="dialog" aria-labelledby="consent-title" aria-describedby="consent-text" hidden>
+  <div class="consent-copy">
+    <p id="consent-title"><strong>We use cookies</strong></p>
+    <p id="consent-text">This docs site can set cookies and load Google Tag Manager and Google Analytics to count page visits. Nothing is stored or sent until you Accept. Reject keeps analytics off. The ArchSutra CLI on your computer still never phones home. <a href="${p}handbook/07-security-privacy-legal.html#docs-site-analytics">Learn more</a></p>
+  </div>
+  <div class="consent-actions"><button type="button" class="btn" id="consent-reject">Reject</button><button type="button" class="btn primary" id="consent-accept">Accept</button></div>
+</div>
 <script src="${p}assets/site.js" type="module"></script>
 </body>
 </html>
@@ -331,7 +338,7 @@ writeFileSync(path.join(DOCS, 'search-index.json'), JSON.stringify(searchIndex))
 const stats = [
   ['52', 'real repositories evaluated'],
   ['98', 'findings hand-labeled'],
-  ['30', 'audit rules'],
+  ['101', 'audit rules'],
   ['12', 'specialist agents'],
   ['0', 'runtime dependencies'],
   ['0', 'API keys required'],
@@ -355,6 +362,58 @@ const scenarios = [
   ['Strangler migration in six slices', 'Change a live system without a big-bang rewrite.', '#7-strangler-migration-in-six-slices'],
 ];
 const pair = (name, alt) => `<img class="theme-light" src="assets/charts/${name}.svg" alt="${esc(alt)}" loading="lazy" width="900"><img class="theme-dark" src="assets/charts/${name}-dark.svg" alt="${esc(alt)}" loading="lazy" width="900">`;
+/** Responsive teaching figure: replaces fixed SVG callouts that clip on narrow viewports. */
+const findingAnatomy = () => {
+  const sql = esc(['db.query(', '`SELECT * FROM users WHERE id = $', '{id}`', ')'].join(''));
+  const notes = [
+    ['1', 'Stable ID. Same rule, same ID next run.'],
+    ['2', 'Severity = impact if true. Confidence = how sure.'],
+    ['3', 'File and line. Label says observed, inferred or unknown.'],
+    ['4', 'Impact in one sentence a manager can read.'],
+    ['5', 'A concrete fix, not a lecture.'],
+    ['6', 'How to prove it is fixed, and when you are done.'],
+  ];
+  return `<figure class="finding-anatomy" aria-labelledby="fa-title">
+  <header class="fa-intro">
+    <h3 id="fa-title">Anatomy of one finding</h3>
+    <p>Real finding from the sample audit. Every field exists so you can check it, not just trust it.</p>
+  </header>
+  <div class="fa-layout">
+    <article class="fa-card" aria-label="Sample finding AS-SEC-005#002">
+      <div class="fa-row fa-head-row">
+        <span class="fa-mark" data-n="1" aria-hidden="true">1</span>
+        <code class="fa-id">AS-SEC-005#002</code>
+        <span class="fa-sev"><span class="fa-mark fa-mark-inline" data-n="2" aria-hidden="true">2</span>HIGH</span>
+        <span class="fa-name">SQL built by string interpolation</span>
+      </div>
+      <p class="fa-meta"><span>confidence: medium</span><span>category: security</span><span>effort: M</span></p>
+      <div class="fa-block" data-slot="evidence">
+        <span class="fa-mark" data-n="3" aria-hidden="true">3</span>
+        <p class="fa-k">Evidence</p>
+        <p class="fa-v"><span class="fa-obs">[observed]</span> <code>src/services/user.ts:2</code></p>
+        <pre class="fa-code"><code>${sql}</code></pre>
+      </div>
+      <div class="fa-block" data-slot="impact">
+        <span class="fa-mark" data-n="4" aria-hidden="true">4</span>
+        <p class="fa-k">Impact</p>
+        <p class="fa-v">Possible SQL injection if id comes from a request.</p>
+      </div>
+      <div class="fa-block" data-slot="fix">
+        <span class="fa-mark" data-n="5" aria-hidden="true">5</span>
+        <p class="fa-k">Fix</p>
+        <p class="fa-v">Use a bound parameter: <code>db.query(sql, [id])</code>.</p>
+      </div>
+      <div class="fa-block" data-slot="verify">
+        <span class="fa-mark" data-n="6" aria-hidden="true">6</span>
+        <p class="fa-k">Verify and accept</p>
+        <p class="fa-v">Test with <code>1 OR 1=1</code> returns nothing; no interpolated SQL left in <code>src/</code>.</p>
+      </div>
+    </article>
+    <ol class="fa-notes">${notes.map(([n, t]) => `<li><span class="fa-n">${n}</span><span class="fa-t">${esc(t)}</span></li>`).join('')}</ol>
+  </div>
+  <figcaption class="sr-only">A finding has a stable ID, severity and confidence, evidence with a file and line, impact, a fix, and a verification and acceptance test.</figcaption>
+</figure>`;
+};
 const features = [
   ['evidence', 'Evidence, not vibes', 'Every claim is labeled observed, inferred, proposed or unknown. Findings cite file and line, with fix and acceptance test.'],
   ['lock', 'Keyless and private', 'Offline CLI, no telemetry. The skills use the model you already have in your IDE. No ArchSutra account.'],
@@ -418,7 +477,7 @@ Security <span class="bad">weak</span> &middot; Reliability <span class="m">not 
 <section class="wrap"><p class="eyebrow-s">The report</p><h2>A report people actually open</h2>
   <p class="section-lede">This is the real output of <code>archsutra audit</code> on the sample project: severity cards, a filter, collapsible findings and diagrams. Every report also exists as Markdown, JSON and SARIF.</p>
   <div class="cta"><a class="btn primary" href="sample-report/audit-report.html">Open the sample audit</a><a class="btn" href="sample-report/current-state.html">Open the maps</a><a class="btn ghost" href="guides/reading-a-report.html">How to read one</a></div>
-  <figure class="figure">${pair('finding-anatomy', 'Anatomy of a finding: ID, severity, evidence, impact, fix, verification')}</figure>
+  ${findingAnatomy()}
 </section>
 
 <section class="band"><div class="wrap">
@@ -457,7 +516,8 @@ Security <span class="bad">weak</span> &middot; Reliability <span class="m">not 
   ].map(([t, h, d]) => `<a class="card link" href="${h}"><h3>${t}</h3><p>${d}</p></a>`).join('')}</div>
 </section>
 
-<section class="band"><div class="wrap faq"><p class="eyebrow-s">FAQ</p><h2>Frequently asked questions</h2>${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+<section class="band"><div class="wrap faq"><p class="eyebrow-s">FAQ</p><h2>Frequently asked questions</h2>
+  <div class="faq-list">${faq.map(([q, a], i) => `<details class="faq-item"${i === 0 ? ' open' : ''}><summary><span class="faq-chev" aria-hidden="true"></span><span class="faq-q">${esc(q)}</span></summary><div class="faq-panel"><p>${esc(a)}</p></div></details>`).join('')}</div>
   <p class="muted"><a href="handbook/11-glossary-and-faq.html">More questions and a glossary</a></p>
 </div></section>
 

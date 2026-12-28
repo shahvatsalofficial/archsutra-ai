@@ -10,7 +10,7 @@
 
 ## One release
 
-Claude Code, Cursor, and Antigravity follow this file. Local session notes live in `steering/` on this machine. That folder is git-excluded. Do not commit it. Do not copy it to ClickUp.
+Claude Code, Cursor, and Antigravity follow this file. Local session notes live in `steering/` on this machine. That folder is git-excluded. Do not commit it. Do not copy it to JIRA.
 
 After a change, in the same session:
 
@@ -19,6 +19,14 @@ After a change, in the same session:
 3. One pull request, one version bump, one tag. Do not open a second release for the same work.
 4. Merge only when every required check is green. `main` already requires those checks. Do not turn on a required approving review: one maintainer would be locked out.
 5. Tag `vX.Y.Z` on the merge commit. The release workflow publishes npm when `NPM_PUBLISH` is `true`. Do not publish an existing version again. Do not rerun a successful Release workflow for a version that is already on npm.
+
+## 0.8.3 notes
+
+Docs site only. Cookie consent gates Google Tag Manager `GTM-K44GTC7B` and Google Analytics `G-1H89J940PF`. CLI behavior matches 0.8.2. Do not republish 0.8.2.
+
+## 0.8.2 notes
+
+Docs only. The docs home says 101 audit rules. The roadmap marks shipped work through 0.8.2. CLI behavior matches 0.8.1. Do not republish 0.8.1.
 
 ## 0.8.1 notes
 
@@ -36,4 +44,13 @@ After a change, in the same session:
 
 Do not claim: a 1,000-repo public study, a live IDE smoke test, a Marketplace or JetBrains plugin, a Homebrew/Scoop/winget submission, a pushed container image, a single executable, a head-to-head leaderboard, OpenSSF Gold, or a Scorecard score above the floor file. `skills-eval` stays `adapter`. `explain --ollama` is loopback only. `plugin` has no network registry. `serve` binds `127.0.0.1` only.
 
-Do not mark a ClickUp task merged unless the acceptance criteria are true in this repository and a test or a committed file proves it.
+Do not transition a JIRA issue to Done unless the acceptance criteria are true in this repository and a test or a committed file proves it. Track work in JIRA `OSC` only. Do not use ClickUp.
+
+## Work tracker and review
+
+- Track work in JIRA project `OSC` only (`https://vatsalshahofficial.atlassian.net`). Do not create, comment, or transition ClickUp tasks. Old ClickUp IDs in history stay as history. Do not paste `steering/` into JIRA.
+- OpenSSF Gold needs a second unrelated contributor and two-person review. On every pull request, request review from `vatsalshah-ai` and `vatsalshah12`. Do not claim OpenSSF Gold. Requesting those two accounts does not by itself prove a second unrelated contributor.
+
+## Terminal timeout
+
+Every terminal command must finish within 1-2 minutes. Split longer work. Stop a hung command at 2 minutes.
