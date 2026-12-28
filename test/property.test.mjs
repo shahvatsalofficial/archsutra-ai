@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import path from 'node:path';
 import { test } from 'node:test';
 import { redact } from '../dist/redact.js';
