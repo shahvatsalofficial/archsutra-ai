@@ -9,6 +9,8 @@ export function moduleForImport(spec: string, moduleNames: Set<string>): string 
       if (moduleNames.has(cand) && (best === undefined || cand.length > best.length)) best = cand;
     }
   }
+  // `use crate::beta::Item` ends in an item, not a module: try again without the last segment.
+  if (best === undefined && /^crate::\w+::/.test(spec)) return moduleForImport(spec.replace(/::\w*$/, ''), moduleNames);
   return best;
 }
 
@@ -30,11 +32,7 @@ export function importSpecs(ext: string, line: string, fromRel: string): string[
   }
   if (ext === '.rs') {
     const use = RUST_USE.exec(line);
-    if (use) {
-      // `use crate::beta::Item` names a module (`beta`) followed by an item; keep only the module segment.
-      const segs = use[1].split('::');
-      return [segs[0] === 'crate' && segs.length > 2 ? segs.slice(0, 2).join('::') : use[1]];
-    }
+    if (use) return [use[1]];
     const mod = RUST_MOD.exec(line);
     if (!mod) return [];
     const dir = fromRel.split('/').slice(0, -1).join('/');
