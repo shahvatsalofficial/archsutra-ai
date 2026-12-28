@@ -2,6 +2,14 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
+## 0.8.5 - 2026-12-29
+
+### Changed
+- `AS-IAC-001` reads Kubernetes `Service` and `Ingress` ports. Public 80 and 443 are allowed; on an Ingress only admin and database backend ports are flagged. Thanks @Shubham-Mohite7.
+- `AS-CI-001` also reads a quoted `on` key and braced `refs/pull/...` checkouts. `AS-CI-005` and `AS-CI-006` accept uppercase commit SHAs. Thanks @Shubham-Mohite7.
+- Module cycles are found through Rust `use crate::module::Item` imports. Thanks @jay23606.
+- Development dependencies and pinned GitHub Actions updated. `fast-check` stays on 4 because 5 drops Node 20.
+
 ## 0.8.4 - 2026-12-18
 
 ### Changed
