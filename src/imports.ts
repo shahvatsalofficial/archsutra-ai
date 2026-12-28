@@ -24,7 +24,14 @@ export function importSpecs(ext: string, line: string, fromRel: string): string[
   if (ext === '.go') return [...line.matchAll(GO_IMPORT)].map((m) => m[1]).filter((s) => s.includes('/'));
   if (ext === '.java' || ext === '.kt') {
     const m = DOT_IMPORT.exec(line);
-    return m ? [m[1]] : [];
+    if (!m) return [];
+    // Packages are lowercase; the first class-like segment is a class, so the package is what comes before it.
+    // Class-like means a capital followed by a lowercase letter, or a single capital (`B`). All-caps segments
+    // such as `ACME` are treated as package names, not classes.
+    // `import com.x.beta.B;` and `import static com.x.beta.Util.run;` both point at package `com.x.beta`.
+    const parts = m[1].split('.');
+    const cls = parts.findIndex((p, i) => i > 0 && /^[A-Z](?:$|\w*[a-z])/.test(p));
+    return [cls > 0 ? parts.slice(0, cls).join('.') : m[1]];
   }
   if (ext === '.cs') {
     const m = CS_USING.exec(line);

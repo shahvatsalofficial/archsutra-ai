@@ -618,6 +618,24 @@ test('import graph links Go and Java modules by import suffix', async () => {
   await rm(r, { recursive: true, force: true });
 });
 
+test('Java package cycle through class imports is reported as a module cycle', async () => {
+  const r = await tmp('javacycle');
+  await put(r, 'src/alpha/A.java', 'package com.example.src.alpha;\nimport com.example.src.beta.B;\npublic class A {}\n');
+  await put(r, 'src/beta/B.java', 'package com.example.src.beta;\nimport com.example.src.alpha.A;\npublic class B {}\n');
+  const map = await buildMap(r);
+  assert.ok(map.cycles.length > 0, `cycles=${JSON.stringify(map.cycles)} edges=${JSON.stringify(map.edges.map((e) => `${e.from}->${e.to}`))}`);
+  await rm(r, { recursive: true, force: true });
+});
+
+test('Java package cycle keeps an all-caps package segment intact', async () => {
+  const r = await tmp('javaacronym');
+  await put(r, 'src/alpha/A.java', 'package com.ACME.src.alpha;\nimport com.ACME.src.beta.B;\npublic class A {}\n');
+  await put(r, 'src/beta/B.java', 'package com.ACME.src.beta;\nimport com.ACME.src.alpha.A;\npublic class B {}\n');
+  const map = await buildMap(r);
+  assert.ok(map.cycles.length > 0, `cycles=${JSON.stringify(map.cycles)} edges=${JSON.stringify(map.edges.map((e) => `${e.from}->${e.to}`))}`);
+  await rm(r, { recursive: true, force: true });
+});
+
 test('suppress.json drops a rule and an expired entry does not', async () => {
   const r = await badFixture();
   await put(r, '.archsutra/suppress.json', JSON.stringify([
