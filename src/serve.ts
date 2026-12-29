@@ -10,7 +10,7 @@ const ALLOWED = new Set(['.html', '.json', '.md', '.txt', '.css', '.svg']);
 
 function safeFile(root: string, urlPath: string): string | undefined {
   if (urlPath.length > 2048 || urlPath.includes('\0') || urlPath.includes('\\')) return undefined;
-  let rel = urlPath;
+  let rel: string;
   try {
     rel = decodeURIComponent(urlPath);
   } catch {

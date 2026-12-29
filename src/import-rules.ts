@@ -432,7 +432,7 @@ function continuation(lines: string[]): { name: string; type: string; fields: Re
       continue;
     }
     const row = /^([A-Za-z0-9_]+)\s*=\s*(.*)$/.exec(line.trim());
-    if (!row || !current) continue;
+    if (!row) continue;
     const key = row[1] ?? '';
     const value = (row[2] ?? '').trim();
     current.fields[key] = value ? [value] : [];

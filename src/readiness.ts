@@ -35,7 +35,7 @@ export async function readinessEntries(corpus: Corpus, map: ArchMap): Promise<Sc
   const integrity = has(corpus, /migration/i)
     ? { category: 'Data integrity', rating: 'adequate' as const, rules: 1, confidence: 'low' as const, basis: 'A migration path is present. Backups and restore drills are not proven.' }
     : unseen('Data integrity');
-  let cost = unseen('Cost');
+  let cost: ReturnType<typeof unseen>;
   try {
     await access(path.join(corpus.root, '.archsutra', 'budget.json'));
     cost = { category: 'Cost', rating: 'adequate', rules: 1, confidence: 'low', basis: 'A local budget file exists. Spend and invoices are not read.' };
