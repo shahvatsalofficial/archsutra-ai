@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Vatsal Shah
 
-import { lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, open, readFile, readdir, writeFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
 import path from 'node:path';
 import { type ArchConfig, type Boundary, type LayerDef, loadConfig, parseConfig } from './config.js';
 import { UsageError } from './write.js';
@@ -608,10 +609,18 @@ export function formatReport(notes: ImportNote[], wrote: boolean): string {
 }
 
 async function readCapped(file: string): Promise<string> {
-  const info = await lstat(file);
-  if (info.isSymbolicLink()) throw new UsageError(`AS-E003: ${path.basename(file)} is a symlink.`);
-  if (info.size > FILE_CAP) throw new UsageError(`AS-E003: ${path.basename(file)} is larger than 200000 bytes.`);
-  return readFile(file, 'utf8');
+  const link = new UsageError(`AS-E003: ${path.basename(file)} is a symlink.`);
+  // Open first, then check the open handle, so the file cannot be swapped in between.
+  const handle = await open(file, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0)).catch((error: NodeJS.ErrnoException) => {
+    throw error.code === 'ELOOP' ? link : error;
+  });
+  try {
+    if ((await lstat(file)).isSymbolicLink()) throw link;
+    if ((await handle.stat()).size > FILE_CAP) throw new UsageError(`AS-E003: ${path.basename(file)} is larger than 200000 bytes.`);
+    return await handle.readFile('utf8');
+  } finally {
+    await handle.close();
+  }
 }
 
 async function firstFile(root: string, names: string[]): Promise<string | undefined> {
