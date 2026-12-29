@@ -7,7 +7,7 @@ const PRE = ['dev', 'alpha', 'a', 'beta', 'b', 'preview', 'pre', 'rc', 'c', 'sna
 const POST = ['post', 'p', 'sp', 'patch', 'final', 'ga', 'release'];
 
 function tokens(version: string): string[] {
-  const clean = version.trim().toLowerCase().replace(/^v(?=\d)/, '').replace(/\+.*$/, '');
+  const clean = version.trim().toLowerCase().replace(/^v(?=\d)/, '').split('+', 1)[0]!;
   return clean.match(/\d+|[a-z]+/g) ?? [];
 }
 
