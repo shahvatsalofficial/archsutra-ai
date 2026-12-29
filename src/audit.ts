@@ -716,7 +716,7 @@ export async function runAudit(root: string, corpusIn?: Corpus, opts: AuditOptio
 
   // ---- Documentation ----------------------------------------------------
   const hasReadme = hasFile(/^readme(\.\w+)?$/i);
-  const hasAdr = hasFile(/(^|\/)(adr|adrs|decisions)\/.*\.md$/i);
+  const hasAdr = corpus.files.some((f) => /\.md$/i.test(f.rel) && /(^|\/)(adr|adrs|decisions)\//i.test(f.rel));
   if (codeCount > 0 && !hasReadme) {
     drafts.push({
       rule: 'AS-DOC-001', title: 'No README at repository root', category: 'developer-experience', severity: 'low', confidence: 'high',
