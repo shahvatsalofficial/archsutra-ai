@@ -20,6 +20,15 @@ One page that gathers what is proven about ArchSutra AI today. Not a certificati
 | Funding | `.github/FUNDING.yml` → GitHub Sponsors (`shahvatsalofficial`). OpenCollective and grants not set up |
 | Independent audit | Not done. Scope: [independent-audit-scope.md](../assurance/independent-audit-scope.md) |
 
+## How this repository protects itself
+
+- `main` takes changes only through a pull request, with one required check, `ci-gate`, which waits for every test, lint and security check. The branch must be up to date and history stays linear.
+- Release tags cannot be moved or deleted, and published releases cannot be edited.
+- Safe Dependabot updates merge by themselves. Anything else waits for a person.
+- An administrator can override only through a pull request; an issue is opened when `main` changes without a green `ci-gate`.
+- The rules live in `.github/rulesets/`. `npm run check-repo-settings` compares them with the live repository.
+- Review is requested from the code owners but not required: one maintainer would be locked out.
+
 ## Network behaviour
 
 See [CLI reference](06-cli-reference.md) for the per-command table. Every command except `intel-sync` opens no socket.

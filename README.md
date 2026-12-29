@@ -75,6 +75,15 @@ Detail: [comparison](docs/guides/comparison.md). Numbers: [evaluation](docs/hand
 - Scorecard floor is 7.5 and only goes up. Not claimed as 8+ or 10. OpenSSF Best Practices: passing. Silver and Gold are not claimed.
 - Not a certification. Legal text: [security and legal](docs/handbook/07-security-privacy-legal.md).
 
+## How this repository protects itself
+
+- `main` takes changes only through a pull request, with one required check, `ci-gate`, which waits for every test, lint and security check. The branch must be up to date and history stays linear.
+- Release tags cannot be moved or deleted, and published releases cannot be edited.
+- Safe Dependabot updates merge by themselves. Anything else waits for a person.
+- An administrator can override only through a pull request; an issue is opened when `main` changes without a green `ci-gate`.
+- The rules live in `.github/rulesets/`. `npm run check-repo-settings` compares them with the live repository.
+- Review is requested from the code owners but not required: one maintainer would be locked out.
+
 ## FAQ
 
 **Offline?** Yes, except `intel-sync`. `--offline` refuses a later socket.

@@ -2,6 +2,11 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Repository
+- One required check (`ci-gate`), rulesets kept as code with a drift check, a stricter Dependabot policy with a `needs-human` label and weekly summary, immutable releases, SHA pinning required for actions.
+
 ## 0.8.6 - 2026-12-29
 
 ### Fixed

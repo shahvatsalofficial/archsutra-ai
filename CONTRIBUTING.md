@@ -42,7 +42,7 @@ Small, focused PRs. Run `npm test`, `npm run verify`, and for redaction or heuri
 
 ## Dependency updates
 
-Dependabot opens them weekly. npm patch and minor updates merge by themselves once every required check on main is green. Major versions and GitHub Actions updates wait for a person. You can merge or close any of them by hand. To stop all automatic merging, set the repository variable `AUTOMERGE_ENABLED` to `false`.
+Dependabot opens them weekly. npm patch and minor updates merge by themselves once `ci-gate` is green (runtime dependencies: patch only). Never by themselves: major versions, GitHub Actions, a new or deprecated package, or a change outside `package.json` and `package-lock.json`. A stuck one gets the `needs-human` label and one comment. You can merge, close or comment `@dependabot rebase` on any of them. To stop all automatic merging, set the repository variable `AUTOMERGE_ENABLED` to `false`.
 
 ## Good first issues
 

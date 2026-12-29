@@ -74,7 +74,10 @@
     "repeat-build": "node scripts/repeat-build.mjs",
     "mutation": "npm run build && node scripts/run-mutation.mjs",
     "canary": "npm run build && node scripts/canary.mjs --list && node scripts/canary.mjs --self-check",
-    "canary:run": "npm run build && node scripts/canary.mjs --run"
+    "canary:run": "npm run build && node scripts/canary.mjs --run",
+    "test-automerge-policy": "node --test test/repo-guard.test.mjs",
+    "check-repo-settings": "node scripts/check-repo-settings.mjs",
+    "apply-ruleset": "node scripts/apply-ruleset.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
