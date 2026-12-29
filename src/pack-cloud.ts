@@ -77,8 +77,15 @@ export const CLOUD_CLASSIFICATION: Record<string, [string, string]> = Object.fro
   Object.entries(CLOUD_RULES).map(([id, r]) => [id, [r.cwe, r.owasp]]),
 );
 
+const CLOUD_DIRS = new Set(['k8s', 'kubernetes', 'helm', 'charts', 'manifests', 'deploy', 'infra', 'cloudformation', 'cdk']);
+
 export function isCloudFile(rel: string): boolean {
-  return /\.(?:tf|bicep)$/i.test(rel) || /(?:^|\/)(?:k8s|kubernetes|helm|charts|manifests|deploy|infra|cloudformation|cdk)\/.*\.ya?ml$/i.test(rel) || /(?:^|\/)(?:template|cloudformation|stack)[\w.-]*\.(?:ya?ml|json)$/i.test(rel);
+  // Split the path first: one regex over the whole path backtracks badly on repeated folder names.
+  const parts = rel.toLowerCase().split('/');
+  const base = parts.pop() ?? '';
+  if (/\.(?:tf|bicep)$/.test(base)) return true;
+  if (/\.ya?ml$/.test(base) && parts.some((dir) => CLOUD_DIRS.has(dir))) return true;
+  return /^(?:template|cloudformation|stack)[\w.-]*$/.test(base) && /\.(?:ya?ml|json)$/.test(base);
 }
 
 export function scanCloud(rel: string, lines: string[]): CloudHit[] {
