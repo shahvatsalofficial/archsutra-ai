@@ -4,6 +4,9 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Security
+- Fixed CodeQL findings: two slow path checks, a slow version-string regex, and two check-then-use file races in `import-rules`.
+
 ### Repository
 - One required check (`ci-gate`), rulesets kept as code with a drift check, a stricter Dependabot policy with a `needs-human` label and weekly summary, immutable releases, SHA pinning required for actions.
 
