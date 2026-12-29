@@ -29,7 +29,7 @@ test('Scorecard publishes results and fails below the committed floor', () => {
   assert.match(yml, /results_format: json/);
   assert.match(yml, /node scripts\/scorecard-floor\.mjs results\.json/);
   const floor = JSON.parse(read('docs/proof/scorecard-floor.json'));
-  assert.equal(floor.minScore, 7.2);
+  assert.ok(floor.minScore >= 7.5);
   assert.equal(floor.checks['Pinned-Dependencies'], 9);
 });
 
