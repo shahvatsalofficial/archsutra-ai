@@ -34,7 +34,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     gh('pr', 'edit', String(pr.number), '--add-label', LABEL);
     gh('pr', 'comment', String(pr.number), '--body', why);
   }
-  if (process.argv.includes('--summary')) {
+  if (process.env.SUMMARY === 'true') {
     const since = new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10);
     const merged = JSON.parse(gh('pr', 'list', '--author', 'app/dependabot', '--state', 'merged', '--search', `merged:>=${since}`, '--json', 'number,title'));
     const issue = JSON.parse(gh('issue', 'list', '--state', 'open', '--search', `"${TITLE}" in:title`, '--json', 'number,title')).find((i) => i.title === TITLE);
