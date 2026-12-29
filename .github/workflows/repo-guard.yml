@@ -63,15 +63,12 @@ jobs:
       pull-requests: read
       issues: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Open an issue when ci-gate was bypassed
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
-        run: |
-          head=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '[.[] | select(.merged_at != null)][0].head.sha // empty')
-          if [ -n "$head" ]; then
-            ok=$(gh api "repos/$REPO/commits/$head/check-runs?check_name=ci-gate" --jq '[.check_runs[] | select(.conclusion == "success")] | length')
-            [ "$ok" -gt 0 ] && exit 0
-          fi
-          gh issue create --repo "$REPO" --title "main changed without a green ci-gate: ${SHA:0:8}" --body "Commit $SHA reached main without a passing ci-gate check. Review it."
+        run: node scripts/bypass-alert.mjs
