@@ -22,7 +22,6 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIST = path.join(ROOT, 'docs', 'proof', 'canary', 'repos.txt');
-const CLI = path.join(ROOT, 'dist', 'cli.js');
 
 function key(f) {
   const e = f.evidence?.[0] ?? {};
