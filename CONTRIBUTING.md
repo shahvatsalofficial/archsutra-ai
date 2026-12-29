@@ -40,6 +40,10 @@ Use the [false-positive template](https://github.com/shahvatsalofficial/archsutr
 
 Small, focused PRs. Run `npm test`, `npm run verify`, and for redaction or heuristic changes also `npm run mutation`. Describe what changed and how you verified it. Mutation score must stay at or above 70% on the ranges in `stryker.config.json`. Release candidates also run `npm run canary` (list + broken-rule self-check); a full 100-repo scan is `npm run canary:run`.
 
+## Dependency updates
+
+Dependabot opens them weekly. npm patch and minor updates merge by themselves once every required check on main is green. Major versions and GitHub Actions updates wait for a person. You can merge or close any of them by hand. To stop all automatic merging, set the repository variable `AUTOMERGE_ENABLED` to `false`.
+
 ## Good first issues
 
 See [docs/community/good-first-issues.md](docs/community/good-first-issues.md) and [add a rule in 30 minutes](docs/community/add-a-rule-in-30-minutes.md). Credit: [CONTRIBUTORS.md](CONTRIBUTORS.md).

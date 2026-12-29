@@ -2,6 +2,10 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- Repository only: Dependabot npm patch and minor updates auto-merge after the required checks pass.
+
 ## 0.8.5 - 2026-12-29
 
 ### Changed
