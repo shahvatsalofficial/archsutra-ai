@@ -16,7 +16,7 @@ const res = spawnSync(npx, ['stryker', 'run'], {
   stdio: 'inherit',
   shell: process.platform === 'win32',
 });
-const rebuild = spawnSync(npx, ['tsc', '-p', 'tsconfig.json'], {
+spawnSync(npx, ['tsc', '-p', 'tsconfig.json'], {
   cwd: root,
   stdio: 'inherit',
   shell: process.platform === 'win32',

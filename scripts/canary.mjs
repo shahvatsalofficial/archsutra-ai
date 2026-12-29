@@ -14,7 +14,6 @@
  * macOS is out of scope. Ubuntu and Windows stay the CI platforms.
  */
 import { createHash } from 'node:crypto';
-import { promises as fs } from 'node:fs';
 import { mkdtemp, rm, writeFile, mkdir, readFile, cp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -48,10 +47,6 @@ async function loadRepos() {
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter((l) => l && !l.startsWith('#'));
-}
-
-function runCli(args, cwd, env = process.env) {
-  return spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: 'utf8', env, timeout: 120_000 });
 }
 
 async function auditJson(project, cliDir = ROOT) {
