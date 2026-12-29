@@ -14,7 +14,7 @@ test('inline diagram is SVG and keeps the source', () => {
   const html = inlineDiagram('flowchart TD\n  api --> db');
   assert.match(html, /<svg/);
   assert.match(html, /api/);
-  assert.doesNotMatch(html, /cdn\.jsdelivr\.net/);
+  assert.doesNotMatch(html, /jsdelivr/);
 });
 
 test('export HTML never loads the Mermaid CDN', async () => {
@@ -25,7 +25,7 @@ test('export HTML never loads the Mermaid CDN', async () => {
   const exported = run(['export', '.', '--output', 'out'], dir);
   assert.equal(exported.status, 0, exported.stderr);
   const page = await readFile(path.join(dir, 'out', 'current-state.html'), 'utf8');
-  assert.equal(page.includes('cdn.jsdelivr.net'), false);
+  assert.doesNotMatch(page, /jsdelivr/);
   assert.match(page, /<svg/);
   assert.match(page, /connect-src 'none'/);
   await rm(dir, { recursive: true, force: true });
