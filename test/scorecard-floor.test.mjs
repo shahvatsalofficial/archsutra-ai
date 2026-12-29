@@ -56,7 +56,7 @@ test('fails overall or check drop; notices a rise; missing check fails', () => {
 test('committed floor rounds to one decimal and lists 18 checks', () => {
   const floor = loadFloor();
   // Lowest values the floor may ever hold. Raise these with the floor; do not lower them.
-  assert.ok(round1(floor.minScore) >= 7.5);
+  assert.ok(round1(floor.minScore) >= 7.6);
   for (const [name, min] of Object.entries({ 'Code-Review': 2, Contributors: 10, SAST: 10, 'Signed-Releases': 10, 'Token-Permissions': 10, 'Branch-Protection': 3 })) assert.ok(floor.checks[name] >= min, `${name} floor was lowered`);
   assert.equal(Object.keys(floor.checks).length, 18);
 });

@@ -72,7 +72,7 @@ Detail: [comparison](docs/guides/comparison.md). Numbers: [evaluation](docs/hand
 
 - Heuristics. No findings does not mean no problems.
 - macOS is not in CI.
-- Scorecard floor is 7.5 and only goes up. Not claimed as 8+ or 10. OpenSSF Best Practices: passing. Silver and Gold are not claimed.
+- Scorecard floor is 7.6 and only goes up. Not claimed as 8+ or 10. OpenSSF Best Practices: passing. Silver and Gold are not claimed.
 - Not a certification. Legal text: [security and legal](docs/handbook/07-security-privacy-legal.md).
 
 ## How this repository protects itself

@@ -1,7 +1,7 @@
 {
-  "minScore": 7.5,
-  "commit": "af088b98fb1cf6517085fbf26554b839697c9268",
-  "date": "2026-12-29T04:30:00Z",
+  "minScore": 7.6,
+  "commit": "47b333cb13b2b3e0fa75cd32d528f0fad0a62c3d",
+  "date": "2026-12-29T18:59:49Z",
   "source": "Scorecard workflow on main (results.json)",
   "policy": "Fail when overall score or any named check drops below this floor. Raise numbers when a later public result is higher. Never lower them to make CI green.",
   "checks": {

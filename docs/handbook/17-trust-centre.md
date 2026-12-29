@@ -10,7 +10,7 @@ One page that gathers what is proven about ArchSutra AI today. Not a certificati
 | Coverage | Full `dist/` run on 2026-12-08: 93.69% lines, 87.58% branches, 92.50% functions. Not re-run for 0.8.3 |
 | Rules | 101 catalog ids; `archsutra rules list \| show \| test` |
 | Offline | `--offline` / `ARCHSUTRA_OFFLINE=1`; only `intel-sync` opens a socket |
-| Scorecard | **7.5 / 10** (2026-12-29). Floor: [`docs/proof/scorecard-floor.json`](../proof/scorecard-floor.json), raise-only. The workflow fails if the overall score or any check drops. OpenSSF Best Practices: passing. Gold is not claimed and not being pursued. Not claimed as 8+ |
+| Scorecard | **7.6 / 10** (2026-12-29). Floor: [`docs/proof/scorecard-floor.json`](../proof/scorecard-floor.json), raise-only. The workflow fails if the overall score or any check drops. OpenSSF Best Practices: passing. Gold is not claimed and not being pursued. Not claimed as 8+ |
 | Branch protection | Ruleset on `main`: PR required, required checks, no force-push, no delete |
 | Dependabot | Open Dependabot PRs cleared when this release lands (setup-node + dev-deps with `qs` override) |
 | Security contact | [SECURITY.md](../../SECURITY.md) — private GitHub advisories |
