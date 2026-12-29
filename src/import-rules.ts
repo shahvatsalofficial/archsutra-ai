@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Vatsal Shah
 
-import { lstat, mkdir, open, readFile, readdir, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, open, readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import path from 'node:path';
 import { type ArchConfig, type Boundary, type LayerDef, loadConfig, parseConfig } from './config.js';
@@ -690,7 +690,10 @@ export async function runImportRules(target: string, dry: boolean): Promise<{ co
     const existing = await lstat(dest).catch(() => undefined);
     if (existing?.isSymbolicLink()) throw new UsageError('AS-E003: .archsutra/config.json is a symlink.');
     await mkdir(destDir, { recursive: true });
-    await writeFile(dest, `${JSON.stringify(merged.config, null, 2)}\n`, 'utf8');
+    // Write beside it and rename: rename replaces a link, it never writes through one.
+    const temp = `${dest}.${process.pid}.tmp`;
+    await writeFile(temp, `${JSON.stringify(merged.config, null, 2)}\n`, { encoding: 'utf8', flag: 'wx' });
+    await rename(temp, dest);
   }
   return { code: 0, text, data: { copied: merged.notes.filter((note) => note.status === 'converted').length, skipped: merged.notes.filter((note) => note.status === 'unsupported').length, wrote: !dry } };
 }
