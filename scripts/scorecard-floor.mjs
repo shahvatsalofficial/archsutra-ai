@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Vatsal Shah
 // Fail when an OpenSSF Scorecard result is below docs/proof/scorecard-floor.json.
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -90,18 +90,30 @@ export function compareFloor(floor, result) {
   return { problems, notices };
 }
 
+/** Raise-only: each number becomes the larger of the floor and the result. A floor is never lowered. */
+export function ratchet(floor, result) {
+  const checks = Object.fromEntries(Object.entries(floor.checks).map(([name, min]) => [name, Math.max(min, result.checks[name] ?? min)]));
+  const rose = result.score > floor.minScore;
+  return { ...floor, minScore: Math.max(floor.minScore, result.score), commit: rose ? result.commit : floor.commit, date: rose ? result.date : floor.date, checks };
+}
+
 export function loadFloor(root = ROOT) {
   return JSON.parse(readFileSync(path.join(root, 'docs/proof/scorecard-floor.json'), 'utf8'));
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const file = process.argv[2];
+  const file = process.argv.slice(2).find((a) => a !== '--ratchet');
   if (!file) {
-    console.error('Usage: node scripts/scorecard-floor.mjs <results.sarif|results.json>');
+    console.error('Usage: node scripts/scorecard-floor.mjs <results.sarif|results.json> [--ratchet]');
     process.exit(2);
   }
   const result = extractResult(JSON.parse(readFileSync(file, 'utf8')));
   const floor = loadFloor();
+  if (process.argv.includes('--ratchet')) {
+    writeFileSync(path.join(ROOT, 'docs/proof/scorecard-floor.json'), `${JSON.stringify(ratchet(floor, result), null, 2)}\n`);
+    console.log('Floor raised where the result is higher. Review the diff and commit it.');
+    process.exit(0);
+  }
   const { problems, notices } = compareFloor(floor, result);
   for (const n of notices) {
     console.log(`notice: ${n}`);

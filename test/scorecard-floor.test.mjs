@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { compareFloor, extractResult, loadFloor, round1 } from '../scripts/scorecard-floor.mjs';
+import { compareFloor, extractResult, loadFloor, ratchet, round1 } from '../scripts/scorecard-floor.mjs';
 
 test('extracts OpenSSF JSON (api.securityscorecards.dev shape)', () => {
   const r = extractResult({
@@ -55,8 +55,14 @@ test('fails overall or check drop; notices a rise; missing check fails', () => {
 
 test('committed floor rounds to one decimal and lists 18 checks', () => {
   const floor = loadFloor();
-  assert.equal(round1(floor.minScore), 7.2);
+  // Lowest values the floor may ever hold. Raise these with the floor; do not lower them.
+  assert.ok(round1(floor.minScore) >= 7.5);
+  for (const [name, min] of Object.entries({ 'Code-Review': 2, Contributors: 10, SAST: 10, 'Signed-Releases': 10, 'Token-Permissions': 10, 'Branch-Protection': 3 })) assert.ok(floor.checks[name] >= min, `${name} floor was lowered`);
   assert.equal(Object.keys(floor.checks).length, 18);
-  assert.equal(floor.checks['Signed-Releases'], 10);
-  assert.equal(floor.checks['Code-Review'], 0);
+});
+
+test('ratchet only raises', () => {
+  const floor = { minScore: 7.5, commit: 'a', date: 'd', checks: { SAST: 10, Fuzzing: 0 } };
+  const next = ratchet(floor, { score: 7.4, commit: 'b', date: 'e', checks: { SAST: 9, Fuzzing: 3 } });
+  assert.deepEqual(next, { minScore: 7.5, commit: 'a', date: 'd', checks: { SAST: 10, Fuzzing: 3 } });
 });
