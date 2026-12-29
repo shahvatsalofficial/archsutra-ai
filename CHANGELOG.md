@@ -2,8 +2,12 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.8.6 - 2026-12-29
 
+### Fixed
+- Java and Kotlin module cycles are found through class-level imports such as `import com.x.beta.B;`. All-caps package segments stay part of the package. Thanks @jay23606.
+
+### Repository
 - Repository only: Dependabot npm patch and minor updates auto-merge after the required checks pass.
 
 ## 0.8.5 - 2026-12-29

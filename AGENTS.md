@@ -20,6 +20,10 @@ After a change, in the same session:
 4. Merge only when every required check is green. `main` already requires those checks. Do not turn on a required approving review: one maintainer would be locked out.
 5. Tag `vX.Y.Z` on the merge commit. The release workflow publishes npm when `NPM_PUBLISH` is `true`. Do not publish an existing version again. Do not rerun a successful Release workflow for a version that is already on npm.
 
+## 0.8.6 notes
+
+Java and Kotlin class-import cycles. See `CHANGELOG.md`. Do not republish 0.8.5.
+
 ## 0.8.5 notes
 
 Rule precision and Rust import cycles. See `CHANGELOG.md`. Do not republish 0.8.4.
