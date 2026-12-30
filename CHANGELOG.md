@@ -6,6 +6,7 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 
 ### Security
 - Fixed CodeQL findings: two slow path checks, a slow version-string regex, and two check-then-use file races in `import-rules`.
+- Development only: `minimatch` raised to 11.0.25 (GHSA-p9q2-3w37-w9wr). The published package has no runtime dependencies.
 
 ### Repository
 - Scorecard floor raised to 7.6.
