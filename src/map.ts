@@ -2,7 +2,7 @@ import path from 'node:path';
 import { promises as fs } from 'node:fs';
 import { readLines, walk } from './fsutil.js';
 import { TEST_PATH, commentMask } from './heuristics.js';
-import { importSpecs, moduleForImport, applyAlias } from './imports.js';
+import { goImportSpecs, importSpecs, moduleForImport, applyAlias } from './imports.js';
 import { loadConfig } from './config.js';
 import { excerpt } from './redact.js';
 import type { ArchMap, Corpus, ModuleNode, SourceFile } from './types.js';
@@ -219,7 +219,12 @@ export async function buildMap(root: string, corpus?: Corpus): Promise<ArchMap> 
         const first = (mt[1] ?? mt[2]).split('.')[0];
         for (const cand of [first, `src/${first}`]) if (moduleNames.has(cand)) addEdge(cand, i + 1, text);
       });
-    } else if (f.ext === '.go' || f.ext === '.java' || f.ext === '.kt' || f.ext === '.cs' || f.ext === '.rs' || f.ext === '.php' || f.ext === '.rb' || f.ext === '.swift' || f.ext === '.dart') {
+    } else if (f.ext === '.go') {
+      for (const imp of goImportSpecs(lines, cmask)) {
+        const to = moduleForImport(imp.spec, moduleNames);
+        if (to) addEdge(to, imp.line, imp.text);
+      }
+    } else if (f.ext === '.java' || f.ext === '.kt' || f.ext === '.cs' || f.ext === '.rs' || f.ext === '.php' || f.ext === '.rb' || f.ext === '.swift' || f.ext === '.dart') {
       lines.forEach((text, i) => {
         if (cmask[i]) return;
         for (const spec of importSpecs(f.ext, text, f.rel)) {

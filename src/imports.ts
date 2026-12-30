@@ -14,14 +14,48 @@ export function moduleForImport(spec: string, moduleNames: Set<string>): string 
   return best;
 }
 
-const GO_IMPORT = /"([^"]+)"/g;
+const GO_SINGLE_IMPORT = /^\s*import\s+(?:[A-Za-z_.]\w*\s+)?"([^"]+)"/;
+const GO_BLOCK_START = /^\s*import\s*\(/;
+const GO_BLOCK_ENTRY = /^\s*(?:[A-Za-z_.]\w*\s+)?"([^"]+)"/;
 const DOT_IMPORT = /^\s*import\s+(?:static\s+)?([A-Za-z_][\w.]*)/;
 const CS_USING = /^\s*(?:global\s+)?using\s+(?:static\s+|[A-Za-z_]\w*\s*=\s*)?(?:global::)?([A-Za-z_][\w.]*)\s*;/;
 const RUST_USE = /^\s*(?:pub\s+)?use\s+([A-Za-z_][\w:]*)/;
 const RUST_MOD = /^\s*(?:pub\s+)?mod\s+([A-Za-z_][\w]*)\s*;/;
 
+/** Extract Go import paths strictly from single-line imports and import (...) blocks. */
+export function goImportSpecs(lines: string[], cmask: boolean[]): Array<{ line: number; text: string; spec: string }> {
+  const out: Array<{ line: number; text: string; spec: string }> = [];
+  let inBlock = false;
+  for (let i = 0; i < lines.length; i++) {
+    if (cmask[i]) continue;
+    const text = lines[i];
+    // Import paths never contain comment markers, so drop comments before looking for ")".
+    // An unclosed /* takes the rest of the line, so the regex never rescans it (linear time).
+    let code = text.replace(/\/\/[\s\S]*|\/\*[\s\S]*?(?:\*\/|$)/g, '');
+    if (!inBlock) {
+      const single = GO_SINGLE_IMPORT.exec(code);
+      if (single) {
+        if (single[1].includes('/')) out.push({ line: i + 1, text, spec: single[1] });
+        continue;
+      }
+      if (!GO_BLOCK_START.test(code)) continue;
+      code = code.slice(code.indexOf('(') + 1);
+    }
+    const close = code.indexOf(')');
+    for (const part of (close < 0 ? code : code.slice(0, close)).split(';')) {
+      const entry = GO_BLOCK_ENTRY.exec(part);
+      if (entry && entry[1].includes('/')) out.push({ line: i + 1, text, spec: entry[1] });
+    }
+    inBlock = close < 0;
+  }
+  return out;
+}
+
 export function importSpecs(ext: string, line: string, fromRel: string): string[] {
-  if (ext === '.go') return [...line.matchAll(GO_IMPORT)].map((m) => m[1]).filter((s) => s.includes('/'));
+  if (ext === '.go') {
+    const m = GO_SINGLE_IMPORT.exec(line);
+    return m && m[1].includes('/') ? [m[1]] : [];
+  }
   if (ext === '.java' || ext === '.kt') {
     const m = DOT_IMPORT.exec(line);
     if (!m) return [];
