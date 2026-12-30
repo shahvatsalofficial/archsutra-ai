@@ -2,6 +2,11 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
+## 0.8.8 - 2026-12-30
+
+### Fixed
+- C# module edges now include `global using`, `using Alias = Namespace;` and `global::` names. Thanks @Shubham-Mohite7.
+
 ## 0.8.7 - 2026-12-30
 
 ### Security
