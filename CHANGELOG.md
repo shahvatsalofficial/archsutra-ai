@@ -2,7 +2,7 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.8.7 - 2026-12-30
 
 ### Security
 - Fixed CodeQL findings: two slow path checks, a slow version-string regex, and two check-then-use file races in `import-rules`.
@@ -17,7 +17,6 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 - Java and Kotlin module cycles are found through class-level imports such as `import com.x.beta.B;`. All-caps package segments stay part of the package. Thanks @jay23606.
 
 ### Repository
-- Scorecard floor raised to 7.6.
 - Repository only: Dependabot npm patch and minor updates auto-merge after the required checks pass.
 
 ## 0.8.5 - 2026-12-29

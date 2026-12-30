@@ -3,22 +3,22 @@
 One release, `0.6.0`, adds the commands below. They are static and offline unless a flag says otherwise. None of them is a certification.
 
 ```bash
-npx --yes archsutra-ai@0.8.6 config .
-npx --yes archsutra-ai@0.8.6 paths .
-npx --yes archsutra-ai@0.8.6 readiness .
-npx --yes archsutra-ai@0.8.6 comment .
-npx --yes archsutra-ai@0.8.6 living . --output arch-living
-npx --yes archsutra-ai@0.8.6 compliance .
-npx --yes archsutra-ai@0.8.6 fix .
-npx --yes archsutra-ai@0.8.6 hotspots .
-npx --yes archsutra-ai@0.8.6 portfolio .
-npx --yes archsutra-ai@0.8.6 arch-diff . --baseline map.json
-npx --yes archsutra-ai@0.8.6 trackers . --output arch-issues
-npx --yes archsutra-ai@0.8.6 explain .
-npx --yes archsutra-ai@0.8.6 demo
-npx --yes archsutra-ai@0.8.6 skills-eval
-npx --yes archsutra-ai@0.8.6 study .
-npx --yes archsutra-ai@0.8.6 audit . --changed-since HEAD --cache
+npx --yes archsutra-ai@0.8.7 config .
+npx --yes archsutra-ai@0.8.7 paths .
+npx --yes archsutra-ai@0.8.7 readiness .
+npx --yes archsutra-ai@0.8.7 comment .
+npx --yes archsutra-ai@0.8.7 living . --output arch-living
+npx --yes archsutra-ai@0.8.7 compliance .
+npx --yes archsutra-ai@0.8.7 fix .
+npx --yes archsutra-ai@0.8.7 hotspots .
+npx --yes archsutra-ai@0.8.7 portfolio .
+npx --yes archsutra-ai@0.8.7 arch-diff . --baseline map.json
+npx --yes archsutra-ai@0.8.7 trackers . --output arch-issues
+npx --yes archsutra-ai@0.8.7 explain .
+npx --yes archsutra-ai@0.8.7 demo
+npx --yes archsutra-ai@0.8.7 skills-eval
+npx --yes archsutra-ai@0.8.7 study .
+npx --yes archsutra-ai@0.8.7 audit . --changed-since HEAD --cache
 ```
 
 `.archsutra/config.json` holds a preset, module depth, boundaries, a cycle budget, path aliases, and literal custom rules. Custom rules are substrings, not regular expressions.
