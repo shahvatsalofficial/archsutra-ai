@@ -2,6 +2,11 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
+## 0.8.9 - 2026-12-30
+
+### Fixed
+- Go module edges come only from `import` statements and blocks, not from any quoted string with a `/`. Thanks @Shubham-Mohite7.
+
 ## 0.8.8 - 2026-12-30
 
 ### Fixed
@@ -12,9 +17,6 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 ### Security
 - Fixed CodeQL findings: two slow path checks, a slow version-string regex, and two check-then-use file races in `import-rules`.
 - Development only: `minimatch` raised to 11.0.25 (GHSA-p9q2-3w37-w9wr). The published package has no runtime dependencies.
-
-### Fixed
-- Go module edges come only from `import` statements and blocks, not from any quoted string with a `/`. Thanks @Shubham-Mohite7.
 
 ### Repository
 - Scorecard floor raised to 7.6.
