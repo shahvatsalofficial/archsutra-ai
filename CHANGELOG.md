@@ -4,6 +4,8 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- `Delivery rules` check: no macOS job, no human gate, `vatsalshah-ai` requested, no live check and at most 10 minutes per required job. (OSC-2020)
+
 - Release is guarded: tag must match `package.json`, be on main and have passed CI and `ci-gate`. A version raise merged to a green main is tagged and published by `auto-release.yml`. `npm run release:prepare <version>` updates every pin. (OSC-2014)
 - Auto release waits on a push to main until CI and `ci-gate` pass. The safety net starts the same workflow when a bot merge skipped the push. The workflow does not use `workflow_run`. (OSC-2014)
 
@@ -158,6 +160,8 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 - `--plain` and `--lang en|hi|gu|es|de|ja`. Unknown language is `AS-E002`.
 
 ## Unreleased
+
+- `Delivery rules` check: no macOS job, no human gate, `vatsalshah-ai` requested, no live check and at most 10 minutes per required job. (OSC-2020)
 
 - Release is guarded: tag must match `package.json`, be on main and have passed CI and `ci-gate`. A version raise merged to a green main is tagged and published by `auto-release.yml`. `npm run release:prepare <version>` updates every pin. (OSC-2014)
 

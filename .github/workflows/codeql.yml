@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   analyze:
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

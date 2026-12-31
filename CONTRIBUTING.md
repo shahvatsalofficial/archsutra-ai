@@ -62,3 +62,12 @@ A scheduled safety net checks the tip of `main`. If a bot commit turned it red, 
 ## Good first issues
 
 See [docs/community/good-first-issues.md](docs/community/good-first-issues.md) and [add a rule in 30 minutes](docs/community/add-a-rule-in-30-minutes.md). Credit: [CONTRIBUTORS.md](CONTRIBUTORS.md).
+
+## Delivery rules
+
+`npm run check:delivery-rules` enforces these on every pull request. Write tasks and changes to the same list.
+
+- No macOS runner in any workflow. CI is Windows and Linux.
+- No human gate: 0 required approvals, no required code owner review or conversation resolution, no deployment environment on a required job.
+- Request review from `vatsalshah-ai` (the `*` line of CODEOWNERS). Requested, not required.
+- A required job runs no Lighthouse and no live URL or link check, and has `timeout-minutes` of 10 or less.
