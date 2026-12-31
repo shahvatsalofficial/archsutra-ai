@@ -8,6 +8,7 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 - After-merge safety net: a scheduled sweep dispatches missing CI on `main`, and after a red bot commit stops auto-merge and opens a revert pull request. `npm run maintain` is the manual path. A release needs green CI on the tagged commit.
 
 ### Changed
+- Dependabot groups hold patch and minor updates only. With a GitHub App, a behind update branch is refreshed and conflicts get a rebase request; being behind no longer adds `needs-human`, and a green pull request loses the label.
 - Branch protection files: review comments no longer block merging, a CodeQL code scanning rule blocks errors and High or worse alerts, and Dependabot, secret scanning and private reporting settings are listed. `apply-ruleset` is a dry run unless `--apply` is given.
 - The CI gate reads its script and list from the base branch. Removing a check needs a reason in `.github/rulesets/ci-gate-removals.json`; `check:gate-list` fails when the list and the workflow jobs differ.
 

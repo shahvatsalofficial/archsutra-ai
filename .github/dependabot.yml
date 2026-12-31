@@ -12,8 +12,11 @@ updates:
     cooldown:
       default-days: 7
     groups:
+      # Patch and minor travel together. A major is not in any group, so it gets its own pull request
+      # and cannot hold the safe updates back.
       dev-dependencies:
         dependency-type: development
+        update-types: [minor, patch]
     ignore:
       # Major bumps of the compiler or Node typings need a deliberate migration, not an automatic PR.
       - dependency-name: typescript
@@ -37,3 +40,4 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+        update-types: [minor, patch]
