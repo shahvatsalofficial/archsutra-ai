@@ -58,7 +58,7 @@
 <blockquote><strong>Version.</strong> These steps need <code>0.2.0</code> or newer. The <code>mcp</code> command in <code>0.1.5</code> does not answer standard MCP clients.</blockquote>
 <blockquote><strong>Tested how far.</strong> An automated test drives the server like a client does (initialize, ping, list, call, keep stdin open). The configurations below follow each tool's documented format but have <strong>not</strong> been run inside those tools or MCP Inspector.</blockquote>
 <h2 id="how-it-fits">How it fits<a class="anchor" href="#how-it-fits" aria-label="Link to this section">#</a></h2>
-<figure class="diagram"><pre class="mermaid" tabindex="0">sequenceDiagram
+<figure class="diagram"><img class="theme-light" src="../assets/diagrams/2c63cfaedf5c39aa.svg" alt="Diagram: How it fits. The same content is in the text below." loading="lazy"><img class="theme-dark" src="../assets/diagrams/2c63cfaedf5c39aa-dark.svg" alt="Diagram: How it fits. The same content is in the text below." loading="lazy"><figcaption><details><summary>Diagram as text</summary><pre tabindex="0"><code>sequenceDiagram
   participant A as AI assistant
   participant S as archsutra mcp
   participant F as Files inside --root
@@ -68,7 +68,7 @@
   S-&gt;&gt;F: read only
   S--&gt;&gt;A: findings with file and line
   A-&gt;&gt;S: tools/call with a path outside --root
-  S--&gt;&gt;A: error, nothing read</pre><figcaption>Diagram (Mermaid). If it does not render, the source is shown above.</figcaption></figure>
+  S--&gt;&gt;A: error, nothing read</code></pre></details></figcaption></figure>
 <h2 id="tools">Tools<a class="anchor" href="#tools" aria-label="Link to this section">#</a></h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 1: Tools"><table><thead><tr><th scope="col">Tool</th><th scope="col">Arguments</th><th scope="col">Returns</th></tr></thead><tbody><tr><td><code>archsutra_audit</code></td><td><code>path</code></td><td>Findings JSON</td></tr><tr><td><code>archsutra_map</code></td><td><code>path</code></td><td>Modules, dependencies, cycles, blind spots</td></tr><tr><td><code>archsutra_drift</code></td><td><code>before</code>, <code>after</code> (two <code>findings.json</code> files)</td><td>Added, removed and changed locations</td></tr></tbody></table></div>
 <p>All three are read-only. Paths are relative to <code>--root</code>.</p>

@@ -10,8 +10,11 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 - `llms.txt` and `llms-full.txt` give current facts and limits in plain text.
 - HTML reports work with the keyboard: scrollable tables and code can be focused.
 - A release is published only from a commit on `main` that passed the checks.
+- Diagrams on the documentation site show without any third-party script, and one Architecture page covers every module.
 
 ### Repository
+
+- `npm run check:architecture` compares the module table with `src/` and checks every diagram is drawn. (OSC-2017)
 
 - Repository About text, topics and release notes are kept as files and checked. (OSC-134)
 

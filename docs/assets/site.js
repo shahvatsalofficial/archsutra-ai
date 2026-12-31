@@ -1,6 +1,5 @@
-// ArchSutra AI docs: theme toggle, mobile nav, copy buttons, active TOC, Mermaid rendering,
+// ArchSutra AI docs: theme toggle, mobile nav, copy buttons, active TOC,
 // and consent-gated Google Tag Manager / Analytics. No tags load until Accept.
-const MERMAID_SRC = 'https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.esm.min.mjs';
 const root = document.documentElement;
 const GTM_ID = 'GTM-K44GTC7B';
 const GA_ID = 'G-1H89J940PF';
@@ -92,7 +91,6 @@ document.querySelector('.theme-btn')?.addEventListener('click', () => {
   if (next === 'dark') root.setAttribute('data-theme', 'dark');
   else root.removeAttribute('data-theme');
   store.set('as-theme', next);
-  renderDiagrams();
 });
 
 // Mobile drawer: menu button opens it, scrim, close button, Escape and any link close it.
@@ -139,32 +137,6 @@ if (links.length && 'IntersectionObserver' in window) {
   }, { rootMargin: '-80px 0px -70% 0px' });
   map.forEach((_a, id) => { const el = id ? document.getElementById(id) : null; if (el) io.observe(el); });
 }
-
-const sources = new Map();
-let mermaidApi = null;
-async function renderDiagrams() {
-  const nodes = [...document.querySelectorAll('pre.mermaid')];
-  if (!nodes.length) return;
-  nodes.forEach((n) => {
-    if (!sources.has(n)) sources.set(n, n.textContent ?? '');
-    n.removeAttribute('data-processed');
-    n.textContent = sources.get(n) ?? '';
-  });
-  try {
-    mermaidApi ??= (await import(MERMAID_SRC)).default;
-    const dark = currentTheme() === 'dark';
-    mermaidApi.initialize({
-      startOnLoad: false, securityLevel: 'strict', theme: 'base', fontFamily: 'ui-sans-serif, system-ui, sans-serif',
-      themeVariables: dark
-        ? { background: '#131820', primaryColor: '#1f2340', primaryTextColor: '#e8ebf2', primaryBorderColor: '#a5a8ff', lineColor: '#a2abbb', secondaryColor: '#1a202a', tertiaryColor: '#131820', edgeLabelBackground: '#131820', textColor: '#e8ebf2', noteBkgColor: '#1a202a', noteTextColor: '#e8ebf2' }
-        : { background: '#ffffff', primaryColor: '#eceafd', primaryTextColor: '#15181e', primaryBorderColor: '#4338ca', lineColor: '#565e6e', secondaryColor: '#f2f3f8', tertiaryColor: '#ffffff', edgeLabelBackground: '#ffffff', textColor: '#15181e', noteBkgColor: '#f2f3f8', noteTextColor: '#15181e' },
-    });
-    await mermaidApi.run({ nodes });
-  } catch {
-    /* offline or blocked: the diagram source stays visible as text */
-  }
-}
-renderDiagrams();
 
 // FAQ: own open/close so height animates (UA hides closed details children instantly).
 (function initFaq() {
