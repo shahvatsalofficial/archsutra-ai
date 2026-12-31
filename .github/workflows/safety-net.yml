@@ -34,14 +34,16 @@ jobs:
           permission-pull-requests: write
           permission-issues: write
           permission-actions: write
-      # Credentials stay in the checkout only so the revert branch can be pushed with the app token.
+      # No credential is written to the checkout; gh auth setup-git hands GH_TOKEN to git for the revert push.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          token: ${{ steps.app.outputs.token || github.token }}
+          persist-credentials: false
           fetch-depth: 0
       - name: Check the tip of main
         env:
           GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
           REPO: ${{ github.repository }}
           CAN_OPEN_PR: ${{ steps.app.outputs.token != '' }}
-        run: node scripts/safety-net.mjs
+        run: |
+          gh auth setup-git
+          node scripts/safety-net.mjs
