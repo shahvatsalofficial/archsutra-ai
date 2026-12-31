@@ -6,6 +6,8 @@ By the end of this page you will have an **audit report you can open in a browse
 
 > **Tip.** Short on time? Run step 1 and step 2, then read [Reading a report](reading-a-report.md). That alone is a useful 3 minutes.
 
+This is a software architecture audit you run on your own machine: every finding names a file and a line.
+
 ## Pick your path
 
 Start from what you want, not from the tool.

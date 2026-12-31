@@ -121,6 +121,8 @@ By the end of this page you will have an **audit report you can open in a browse
 
 > **Tip.** Short on time? Run step 1 and step 2, then read [Reading a report](reading-a-report.md). That alone is a useful 3 minutes.
 
+This is a software architecture audit you run on your own machine: every finding names a file and a line.
+
 ## Pick your path
 
 Start from what you want, not from the tool.
@@ -355,6 +357,8 @@ You already wrote rules in dependency-cruiser, import-linter, or ArchUnit. `impo
 
 The command reads the files as text. It does not run the JavaScript, Python, or Java. It does not phone home.
 
+Imported folder rules become architecture rules as code: they live in your repository and run in CI.
+
 ## Copy the rules
 
 From the project root:
@@ -526,6 +530,8 @@ Seven situations teams actually face. Each one says **who you are**, **what you 
 | 7 | [Strangler migration in six slices](#7-strangler-migration-in-six-slices) | Architect | modernization skill |
 
 ---
+
+To see possible attack paths, run `archsutra paths .`. It lists inferred module paths from entry points to data stores; they are not proven attacks.
 
 ## 1. Day one on a legacy monolith
 
@@ -896,6 +902,8 @@ Source: https://shahvatsalofficial.github.io/archsutra-ai/guides/how-it-works.md
 
 
 You can use ArchSutra without reading this page. Read it when you want to know *why* the output looks the way it does and *how far to trust it*. Each picture answers one question.
+
+The architecture intelligence here comes from measured files and imports, not from a guess.
 
 ## 1. The big picture: who does what?
 
@@ -2098,6 +2106,8 @@ Source: https://shahvatsalofficial.github.io/archsutra-ai/handbook/04-architectu
 
 
 Notation: C4 model (Context, Container, Component), diagrams in Mermaid. Every element corresponds to something in the repository.
+
+ArchSutra gathers architecture intelligence in two steps: the CLI measures modules and imports, then your IDE model reasons over that evidence.
 
 ## 1. System context (C4 level 1)
 
@@ -3436,6 +3446,8 @@ Severity and confidence are the defaults emitted by the rule. IDs are stable; th
 | AS-FIT-002 | Module cycles exceed the fitness budget | medium | high | architecture |
 | AS-FIT-003 | Custom literal rule matched | low | high | architecture |
 | AS-PLG-001 | Signed local plugin rule matched | low | low | architecture |
+
+These are architecture rules as code: each has an id, a severity and a test.
 
 ## Details
 

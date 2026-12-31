@@ -235,11 +235,11 @@ function shell({ title, description, out, body, toc = [], current = '', landing 
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${canonical}">
 <meta property="og:site_name" content="ArchSutra AI">
-<meta property="og:image" content="${SITE}/brand/png/social-card-1200x630.png">
+<meta property="og:image" content="${SITE}/brand/png/github-social-preview-1280x640.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
-<meta name="twitter:image" content="${SITE}/brand/png/social-card-1200x630.png">
+<meta name="twitter:image" content="${SITE}/brand/png/github-social-preview-1280x640.png">
 <meta name="author" content="Vatsal Shah">
 <link rel="icon" href="${p}brand/svg/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="${p}brand/ico/favicon.ico" sizes="any">
@@ -434,7 +434,7 @@ const hero = `
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <p class="eyebrow">Open source &middot; Apache-2.0 &middot; v${pkg.version}</p>
+      <p class="eyebrow">Software architecture audit &middot; Apache-2.0 &middot; v${pkg.version}</p>
       <h1>Know what your architecture is <em>really</em> doing. With proof.</h1>
       <p class="hero-lede">ArchSutra AI turns Claude Code, Cursor, Codex, GitHub Copilot and Gemini CLI into an evidence-first architect. Audit, design, threat-model and modernize, with <code>file:line</code> evidence, severity and confidence. No extra API key.</p>
       <div class="cta">

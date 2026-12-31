@@ -1,4 +1,4 @@
-Open source · Apache-2.0 · v0.8.9
+Software architecture audit · Apache-2.0 · v0.8.9
 
 # Know what your architecture is really doing. With proof.
 

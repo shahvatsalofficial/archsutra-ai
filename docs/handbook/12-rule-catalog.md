@@ -108,6 +108,8 @@ Severity and confidence are the defaults emitted by the rule. IDs are stable; th
 | AS-FIT-003 | Custom literal rule matched | low | high | architecture |
 | AS-PLG-001 | Signed local plugin rule matched | low | low | architecture |
 
+These are architecture rules as code: each has an id, a severity and a test.
+
 ## Details
 
 ### AS-SEC-001 Possible hard-coded credential

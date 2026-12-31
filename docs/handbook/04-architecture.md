@@ -4,6 +4,8 @@
 
 Notation: C4 model (Context, Container, Component), diagrams in Mermaid. Every element corresponds to something in the repository.
 
+ArchSutra gathers architecture intelligence in two steps: the CLI measures modules and imports, then your IDE model reasons over that evidence.
+
 ## 1. System context (C4 level 1)
 
 ```mermaid
