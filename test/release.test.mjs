@@ -136,7 +136,7 @@ test('release:prepare updates every pin and leaves history alone', () => {
     ['CHANGELOG.md', '## Unreleased\n\n- a\n\n## 1.0.0\n'],
     ['README.md', 'npx archsutra-ai@1.0.0 audit . **ArchSutra AI** (v1.0.0) JSON (v1.1.0) Pin `@1.0.0`'],
     ['examples/a.yml', 'with:\n  version: "1.0.0"\n'],
-    ['llms.txt', '(`0.9.0`, and `1.0.0`). Windows'],
+    ['data/facts.json', '{\n  "version": "1.0.0"\n}'],
     ['CITATION.cff', 'cff-version: 1.2.0\nversion: 0.4.1\ndate-released: 2026-01-01\n'],
     ['docs/handbook/09-compatibility-and-roadmap.md', '## 2. Host matrix (1.0.0)\n| 1.0.0 (done) | x | y |\n'],
   ];
@@ -145,7 +145,7 @@ test('release:prepare updates every pin and leaves history alone', () => {
   assert.match(out.get('CHANGELOG.md'), /## Unreleased\n\n## 1\.1\.0 - 2027-01-01/);
   assert.equal(out.get('README.md'), 'npx archsutra-ai@1.1.0 audit . **ArchSutra AI** (v1.1.0) JSON (v1.1.0) Pin `@1.1.0`');
   assert.equal(out.get('examples/a.yml'), 'with:\n  version: "1.1.0"\n');
-  assert.match(out.get('llms.txt'), /`1\.0\.0`, and `1\.1\.0`\)/);
+  assert.equal(out.get('data/facts.json'), '{\n  "version": "1.1.0"\n}');
   assert.equal(out.get('CITATION.cff'), 'cff-version: 1.2.0\nversion: 1.1.0\ndate-released: 2027-01-01\n');
   assert.match(out.get('docs/handbook/09-compatibility-and-roadmap.md'), /Host matrix \(1\.1\.0\)\n\| 1\.0\.0 \(done\) \| x \| y \|\n\| 1\.1\.0 \(done\)/);
   assert.throws(() => prepare(files, 'v2', '2027-01-01'), /digits/);

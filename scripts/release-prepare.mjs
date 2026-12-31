@@ -15,7 +15,7 @@ const NUM = String.raw`\d+\.\d+\.\d+`;
 
 /** Files that describe old releases on purpose, plus generated output. */
 const HISTORY =
-  /^(CHANGELOG\.md|package(-lock)?\.json|test\/|editors\/|node_modules\/|reports\/|docs\/(proof|compatibility|decisions|releases|sample-report)\/)|(13-trust-and-assurance|15-supply-chain-and-release)\.md$|\.html$|search-index\.json$/;
+  /^(CHANGELOG\.md|package(-lock)?\.json|test\/|editors\/|node_modules\/|reports\/|docs\/(proof|compatibility|decisions|releases|sample-report)\/)|(13-trust-and-assurance|15-supply-chain-and-release)\.md$|\.html$|search-index\.json$|llms-full\.txt$|^docs\/index\.md$/;
 const TEXT = /\.(md|txt|ya?ml|json|rb|cff)$|^templates\/pre-commit$/;
 /** Only these workflows carry our own version. */
 const OWN_WORKFLOWS = /^\.github\/workflows\/(weekly-audit|archsutra-reusable)\.yml$/;
@@ -25,7 +25,7 @@ const PINS = [
   new RegExp(String.raw`^(## (?:2\. Host matrix|6\. Known gaps) \()${NUM}`, 'gm'),
 ];
 const FIELDS = new RegExp(String.raw`^(\s*(?:version|default|"version"|PackageVersion):\s*"?)${NUM}`, 'gm');
-const hasFields = (file) => OWN_WORKFLOWS.test(file) || /^(examples|packaging)\/|^CITATION\.cff$/.test(file);
+const hasFields = (file) => OWN_WORKFLOWS.test(file) || /^(examples|packaging|data)\/|^CITATION\.cff$/.test(file);
 
 export const pinned = (file) => TEXT.test(file) && !HISTORY.test(file) && (!file.startsWith('.github/workflows/') || OWN_WORKFLOWS.test(file));
 
@@ -51,7 +51,6 @@ export function prepare(files, version, date) {
       // The first one (package) or two (lock) "version" fields are ours; dependencies come later.
       for (let i = 0; i < (file === 'package.json' ? 1 : 2); i += 1) next = next.replace(`"version": "${from}"`, `"version": "${version}"`);
     }
-    if (file === 'llms.txt' && !next.includes(`\`${version}\``)) next = next.replace(`and \`${from}\`)`, `\`${from}\`, and \`${version}\`)`);
     if (file === 'CITATION.cff') next = next.replace(/^date-released: .*$/m, `date-released: ${date}`);
     if (file === 'CHANGELOG.md' && !next.includes(`## ${version}`)) next = next.replace(/^## Unreleased\s*$/m, `## Unreleased\n\n## ${version} - ${date}`);
     if (file.endsWith('09-compatibility-and-roadmap.md') && !next.includes(`| ${version} (done) |`)) {
@@ -79,5 +78,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const changes = prepare(repoFiles(), version, new Date().toISOString().slice(0, 10));
   for (const [file, text] of changes) writeFileSync(path.join(ROOT, file), text);
   console.log(`release:prepare ${version}: ${changes.length} file(s) updated`);
-  for (const script of ['build-charts.mjs', 'build-docs.mjs']) execFileSync(process.execPath, [path.join(ROOT, 'scripts', script)], { cwd: ROOT, stdio: 'inherit' });
+  for (const script of ['build-charts.mjs', 'build-docs.mjs', 'build-ai.mjs']) execFileSync(process.execPath, [path.join(ROOT, 'scripts', script)], { cwd: ROOT, stdio: 'inherit' });
 }

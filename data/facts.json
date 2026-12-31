@@ -1,0 +1,22 @@
+{
+  "name": "ArchSutra AI",
+  "version": "0.8.9",
+  "license": "Apache-2.0",
+  "offline": true,
+  "install": "npx archsutra-ai audit .",
+  "installSkills": "npx archsutra-ai install --host <claude|cursor|codex|copilot|gemini> --target .",
+  "summary": "Open-source software architecture design, audit, threat-modeling and modernization agent. Portable Agent Skills (SKILL.md) plus a keyless, offline, deterministic CLI. Works with Claude Code, Cursor, OpenAI Codex, GitHub Copilot and Gemini CLI using the IDE's own model; no extra API key. Findings cite file and line. Created by Vatsal Shah.",
+  "does": [
+    "Audits a repository offline and cites file and line for each finding.",
+    "Maps modules and imports, and compares two findings files with `drift` and `compare`.",
+    "Writes starters for `design`, `review`, `threat-model`, `modernize` and `cost`; undecided sections stay `unknown`.",
+    "Serves `archsutra_audit`, `archsutra_map` and `archsutra_drift` over MCP on stdio with `archsutra mcp`."
+  ],
+  "doesNot": [
+    "It does not certify compliance or security. Reports are review aids.",
+    "The CLI makes no network or model calls except `intel-sync` (explicit advisory download), `explain --ollama` (127.0.0.1 only) and `serve` (listens on 127.0.0.1 only). `--offline` refuses all three.",
+    "Host adapters are adapter level: files follow the vendor docs checked on 2026-11-01; none has been smoke-tested in a live host.",
+    "The name has not been trademark-cleared by a professional; there is no independent security review or lawyer review."
+  ],
+  "accuracy": "Measured on 52 public repositories with 98 hand-labeled findings: precision 50% at baseline, then 69% and 95% on repositories not used for tuning (small samples, one labeler). About half of valid findings were judged worth acting on."
+}

@@ -211,7 +211,7 @@ function navHtml(p, current) {
   }).join('')}</ul></div>`).join('');
 }
 
-function shell({ title, description, out, body, toc = [], current = '', landing = false, jsonld = '', pn = '' }) {
+function shell({ title, description, out, body, toc = [], current = '', landing = false, jsonld = '', pn = '', markdown = '' }) {
   const p = prefix(out);
   const canonical = `${SITE}/${out === 'index.html' ? '' : out.replace(/index\.html$/, '')}`;
   const nav = navHtml(p, current);
@@ -227,6 +227,7 @@ function shell({ title, description, out, body, toc = [], current = '', landing 
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${canonical}">
+<link rel="alternate" type="text/markdown" href="${markdown}">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="${landing ? 'website' : 'article'}">
@@ -317,7 +318,7 @@ for (const src of ALL) {
   const title = `${r.title} | ArchSutra AI`;
   const desc = r.summary || `${r.title} - ArchSutra AI documentation.`;
   const crumb = `<p class="crumbs"><a href="${prefix(out)}index.html">ArchSutra AI</a> / ${src.startsWith('guides/') ? 'Start here' : src.startsWith('handbook/') ? 'Handbook' : 'Reference'}</p>`;
-  const meta = `<p class="meta">Version ${pkg.version} &middot; Source: <a href="${REPO}/blob/main/docs/${src}" rel="noopener">docs/${src}</a></p>`;
+  const meta = `<p class="meta">Version ${pkg.version} &middot; Source: <a href="${REPO}/blob/main/docs/${src}" rel="noopener">docs/${src}</a> &middot; <a href="${path.posix.basename(src)}">Markdown</a></p>`;
   const body = r.html.replace(/^(<h1[^>]*>.*?<\/h1>)/, `${crumb}$1\n${r.summary ? `<p class="lede">${esc(r.summary)}</p>` : ''}${meta}`);
   const ld = `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'TechArticle', headline: r.title, description: desc, author: { '@type': 'Person', name: 'Vatsal Shah', url: 'https://shahvatsal.com' }, inLanguage: 'en', isPartOf: { '@type': 'WebSite', name: 'ArchSutra AI', url: SITE } })}</script>`;
   const grp = GROUPS.find((g) => g.pages.includes(src));
@@ -326,7 +327,7 @@ for (const src of ALL) {
   const prevP = grp && gi > 0 ? grp.pages[gi - 1] : null;
   const nextP = grp && gi >= 0 && gi < grp.pages.length - 1 ? grp.pages[gi + 1] : null;
   const pn = '<nav class="pn" aria-label="Previous and next page">' + (prevP ? '<a class="prev" href="' + relTo(out, outRel(prevP)) + '"><small>Previous</small><span>' + esc(lab(prevP)) + '</span></a>' : '<span></span>') + (nextP ? '<a class="next" href="' + relTo(out, outRel(nextP)) + '"><small>Next</small><span>' + esc(lab(nextP)) + '</span></a>' : '') + '</nav><p class="edit"><a href="' + REPO + '/edit/main/docs/' + src + '" rel="noopener">Edit this page on GitHub</a></p>';
-  const full = shell({ title, description: desc, out, body, toc: r.headings, current: out, jsonld: ld, pn });
+  const full = shell({ title, description: desc, out, body, toc: r.headings, current: out, jsonld: ld, pn, markdown: path.posix.basename(src) });
   mkdirSync(path.dirname(path.join(DOCS, out)), { recursive: true });
   writeFileSync(path.join(DOCS, out), full);
   pages.push(out);
@@ -343,15 +344,7 @@ const stats = [
   ['0', 'runtime dependencies'],
   ['0', 'API keys required'],
 ];
-const faq = [
-  ['What is ArchSutra AI?', 'An open-source software architecture agent: portable Agent Skills plus a deterministic offline CLI that help AI coding assistants audit, design, threat-model and modernize software with file-and-line evidence.'],
-  ['Do I need an API key?', 'No. The CLI is offline. Inside a supported AI IDE the skills use that IDE\'s own model, so you need access to the IDE, not an ArchSutra key.'],
-  ['Does it send my code anywhere?', 'The CLI does not upload your source. intel-sync is the only command that contacts a public host, and only when you run it. explain --ollama and serve stay on 127.0.0.1. There is no telemetry. When you use the skills, your AI IDE\'s model provider processes your prompts and code under its own terms.'],
-  ['How accurate is it?', 'On repositories not used for tuning, 69% then 95% of sampled findings were genuine instances of the rule, and about half were worth acting on. Samples are small and one labeler did the labeling; every label is published.'],
-  ['Which AI tools does it support?', 'Adapters exist for Claude Code, Cursor, OpenAI Codex, GitHub Copilot and Gemini CLI. All are adapter level: files follow each vendor\'s documented layout, and live smoke tests are still pending.'],
-  ['Does it certify compliance or security?', 'No. Reports are review aids. Absence of findings is not proof of absence of vulnerabilities, and nothing here is legal advice or a compliance attestation.'],
-  ['Can an AI agent fix a finding?', 'Yes. findings.json and the Markdown report include agent_tasks with a goal, constraints, files, and the validation command archsutra audit . --fail-on high. Paste one task into Claude Code, Cursor, or GitHub Copilot. Nothing is uploaded by the CLI.'],
-];
+const faq = JSON.parse(readFileSync(path.join(ROOT, 'data', 'faq.json'), 'utf8'));
 const scenarios = [
   ['Day one on a legacy monolith', 'A new tech lead gets the real risks in two hours.', '#1-day-one-on-a-legacy-monolith'],
   ['Stop regressions at the door', 'Fail the build only on new problems, with a baseline.', '#2-stop-regressions-at-the-door'],
@@ -521,6 +514,10 @@ Security <span class="bad">weak</span> &middot; Reliability <span class="m">not 
   <p class="muted"><a href="handbook/11-glossary-and-faq.html">More questions and a glossary</a></p>
 </div></section>
 
+<section class="wrap"><p class="eyebrow-s">For AI assistants</p><h2>Plain facts to read and quote</h2>
+  <p class="section-lede">Current facts, limits and every guide as plain text: <a href="llms.txt">llms.txt</a>, <a href="llms-full.txt">llms-full.txt</a> and a <a href="index.md">Markdown copy of this page</a>.</p>
+</section>
+
 <section class="wrap cta-band"><h2>See what your architecture is really doing</h2>
   <p class="section-lede">One command, no account, no key. Five minutes to a report you can open in a browser.</p>
   <div class="cta"><a class="btn primary" href="guides/getting-started.html">Get started in 5 minutes</a><a class="btn" href="${REPO}" rel="noopener">Star on GitHub</a></div>
@@ -532,7 +529,7 @@ const swLd = { '@context': 'https://schema.org', '@type': 'SoftwareSourceCode', 
 writeFileSync(path.join(DOCS, 'index.html'), shell({
   title: 'ArchSutra AI - Software Architecture Audit Agent for Claude Code, Cursor, Codex, Copilot & Gemini CLI',
   description: 'Open-source software architecture agent: audit, design, threat-model and modernize with file-and-line evidence. Agent Skills plus an offline CLI. No extra API key. Apache-2.0.',
-  out: 'index.html', body: hero, landing: true, current: 'index.html',
+  out: 'index.html', body: hero, landing: true, current: 'index.html', markdown: 'index.md',
   jsonld: `<script type="application/ld+json">${JSON.stringify(swLd)}</script>\n<script type="application/ld+json">${JSON.stringify(faqLd)}</script>`,
 }));
 pages.unshift('index.html');
