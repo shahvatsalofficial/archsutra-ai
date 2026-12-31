@@ -1,0 +1,139 @@
+{
+  "generatedAt": "2026-12-31T18:28:55.317Z",
+  "archsutraVersion": "0.8.9",
+  "match": "same file, lines within 2",
+  "rows": [
+    {
+      "target": "fixtures/brownfield-monolith",
+      "tool": "Semgrep",
+      "archsutra": 9,
+      "other": 3,
+      "both": 5,
+      "archsutraOnly": 4,
+      "otherOnly": 0,
+      "archsutraMs": 137,
+      "otherMs": 47482
+    },
+    {
+      "target": "fixtures/brownfield-monolith",
+      "tool": "gitleaks",
+      "archsutra": 9,
+      "other": 0,
+      "both": 0,
+      "archsutraOnly": 9,
+      "otherOnly": 0,
+      "archsutraMs": 137,
+      "otherMs": 1975
+    },
+    {
+      "target": "fixtures/brownfield-monolith",
+      "tool": "Trivy",
+      "archsutra": 9,
+      "other": 2,
+      "both": 3,
+      "archsutraOnly": 6,
+      "otherOnly": 0,
+      "archsutraMs": 137,
+      "otherMs": 6356
+    },
+    {
+      "target": "fixtures/brownfield-monolith",
+      "tool": "dependency-cruiser",
+      "archsutra": 9,
+      "other": 0,
+      "both": 0,
+      "archsutraOnly": 9,
+      "otherOnly": 0,
+      "archsutraMs": 137,
+      "otherMs": 3612
+    },
+    {
+      "target": "fixtures/clean-service",
+      "tool": "Semgrep",
+      "archsutra": 0,
+      "other": 0,
+      "both": 0,
+      "archsutraOnly": 0,
+      "otherOnly": 0,
+      "archsutraMs": 124,
+      "otherMs": 41004
+    },
+    {
+      "target": "fixtures/clean-service",
+      "tool": "gitleaks",
+      "archsutra": 0,
+      "other": 0,
+      "both": 0,
+      "archsutraOnly": 0,
+      "otherOnly": 0,
+      "archsutraMs": 124,
+      "otherMs": 1642
+    },
+    {
+      "target": "fixtures/clean-service",
+      "tool": "Trivy",
+      "archsutra": 0,
+      "other": 0,
+      "both": 0,
+      "archsutraOnly": 0,
+      "otherOnly": 0,
+      "archsutraMs": 124,
+      "otherMs": 6202
+    },
+    {
+      "target": "fixtures/clean-service",
+      "tool": "dependency-cruiser",
+      "archsutra": 0,
+      "other": 0,
+      "both": 0,
+      "archsutraOnly": 0,
+      "otherOnly": 0,
+      "archsutraMs": 124,
+      "otherMs": 2458
+    },
+    {
+      "target": "sindresorhus/is@ebf76d9",
+      "tool": "Semgrep",
+      "archsutra": 1,
+      "other": 3,
+      "both": 0,
+      "archsutraOnly": 1,
+      "otherOnly": 3,
+      "archsutraMs": 230,
+      "otherMs": 42459
+    },
+    {
+      "target": "sindresorhus/is@ebf76d9",
+      "tool": "gitleaks",
+      "archsutra": 1,
+      "other": 0,
+      "both": 0,
+      "archsutraOnly": 1,
+      "otherOnly": 0,
+      "archsutraMs": 230,
+      "otherMs": 1768
+    },
+    {
+      "target": "sindresorhus/is@ebf76d9",
+      "tool": "Trivy",
+      "archsutra": 1,
+      "other": 0,
+      "both": 0,
+      "archsutraOnly": 1,
+      "otherOnly": 0,
+      "archsutraMs": 230,
+      "otherMs": 6566
+    },
+    {
+      "target": "sindresorhus/is@ebf76d9",
+      "tool": "dependency-cruiser",
+      "archsutra": 1,
+      "other": 0,
+      "both": 0,
+      "archsutraOnly": 1,
+      "otherOnly": 0,
+      "archsutraMs": 230,
+      "otherMs": 2765
+    }
+  ]
+}

@@ -92,6 +92,8 @@
     "check:installers": "node scripts/check-installers.mjs",
     "apply-repo-metadata": "node scripts/apply-repo-metadata.mjs",
     "check:accuracy": "npm run build && node scripts/check-accuracy.mjs",
+    "check:comparison": "node scripts/comparison.mjs --check",
+    "build:comparison": "node scripts/comparison.mjs",
     "build:benchmarks": "npm run build && node scripts/build-benchmarks.mjs",
     "release:prepare": "node scripts/release-prepare.mjs"
   },

@@ -85,4 +85,4 @@ Each fix has a regression test in `test/archsutra.test.mjs`.
 
 ## Comparison with other tools
 
-A manual workflow (`.github/workflows/comparison.yml`, `scripts/compare.mjs`) runs ArchSutra and a pinned Semgrep on the same repositories and reports overlap. **It has not been run yet**; results will be published in `docs/proof/comparison/` after the first run. A comparison against "a plain AI prompt" is not offered because it cannot be made reproducible. See [Trust and assurance](13-trust-and-assurance.md).
+A weekly workflow (`.github/workflows/comparison.yml`, `scripts/compare.mjs`) runs ArchSutra and pinned tools on the same pinned code and opens a pull request with the counts. The scanned code is never executed. The page is [Comparison](../guides/comparison.md). A tool that was not run is marked NOT_MEASURED. A comparison against "a plain AI prompt" is not offered because it cannot be made reproducible. See [Trust and assurance](13-trust-and-assurance.md).

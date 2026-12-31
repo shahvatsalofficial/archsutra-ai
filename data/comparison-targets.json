@@ -1,0 +1,7 @@
+{
+  "note": "What the comparison scans. Fixtures are committed. The public repository is cloned at this commit and its code is never executed. The audit reads at most 5000 files.",
+  "fixtures": ["brownfield-monolith", "clean-service"],
+  "repos": [
+    { "name": "sindresorhus/is", "sha": "ebf76d950e570188d1edb44dffdcb659de12e5ae" }
+  ]
+}

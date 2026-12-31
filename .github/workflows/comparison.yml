@@ -1,14 +1,12 @@
-name: Tool comparison (manual)
+name: Tool comparison
 
-# Runs ArchSutra and Semgrep (pinned) on the same pinned set of public repositories and publishes an overlap report.
-# Manual only: it clones third-party repositories and downloads Semgrep. Nothing from those repositories is executed.
+# Weekly: run ArchSutra and pinned tools on the same pinned code, then open a pull request with the results.
+# Repository code is never executed. Tools only read files. Not a required pull-request check.
+
 on:
+  schedule:
+    - cron: "41 5 * * 3"
   workflow_dispatch:
-    inputs:
-      batch:
-        description: "Repository batch from scripts/realworld-repos.json"
-        default: "holdout2"
-        required: true
 
 permissions:
   contents: read
@@ -16,31 +14,57 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
+      - id: app
+        if: vars.APP_ID != ''
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
+        with:
+          app-id: ${{ vars.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
-          cache: npm
+          node-version: 24
+          package-manager-cache: false
       - run: npm ci
-      - run: npm run build
-      - name: Install Semgrep (version-pinned)
-        # A hash-pinned requirements file pulls mcp 1.29.0, which dependency review
-        # rejects for GHSA-qx49-fqc8-xw99 (high). The install stays on this version
-        # until Semgrep depends on an mcp release without that advisory.
-        run: python3 -m pip install --user "semgrep==1.183.0"
-      - name: Run both tools and compare
-        env:
-          BATCH: ${{ inputs.batch }}
-          SEMGREP_SEND_METRICS: "off"
+      - name: Install pinned tools
         run: |
-          export PATH="$HOME/.local/bin:$PATH"
-          node scripts/compare.mjs "$RUNNER_TEMP/compare" "$BATCH"
+          mkdir -p "$HOME/.local/bin"
+          python3 -m pip install --user "semgrep==1.183.0"
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz" | tar -xz -C "$HOME/.local/bin" gitleaks
+          curl -sSfL "https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz" | tar -xz -C "$HOME/.local/bin" trivy
+          npm install --no-save --package-lock=false dependency-cruiser@18.9.1
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Compare, without running the scanned code
+        env:
+          SEMGREP_SEND_METRICS: "off"
+        run: node scripts/compare.mjs "$RUNNER_TEMP/compare"
+      - name: Rebuild the docs that quote the page
+        run: |
+          node scripts/build-docs.mjs
+          node scripts/build-ai.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: comparison
-          path: |
-            docs/proof/comparison/*.json
-            docs/proof/comparison/*.md
+          path: docs/proof/comparison/results.json
+      - name: Open a pull request with the results
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "NOT_RUN: no GitHub App; results are in the comparison artifact"; exit 0; fi
+          if git diff --quiet -- docs/proof/comparison docs/guides/comparison.md; then echo "results unchanged"; exit 0; fi
+          branch="comparison/${GITHUB_RUN_ID}"
+          gh auth setup-git
+          git switch -c "$branch"
+          git add docs llms.txt AGENTS.md
+          git -c user.name=comparison-bot -c user.email=comparison-bot@users.noreply.github.com commit --signoff -m "docs: comparison results"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "docs: comparison results" --body "Measured by the scheduled comparison. Run time is report only."

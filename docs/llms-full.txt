@@ -116,7 +116,6 @@ Source: https://shahvatsalofficial.github.io/archsutra-ai/guides/getting-started
 # Get started in 5 minutes
 
 
-
 By the end of this page you will have an **audit report you can open in a browser**, you will know what each part means, and you will know the next step for your situation. You do not need an account, an API key or network access for the first four steps.
 
 > **Tip.** Short on time? Run step 1 and step 2, then read [Reading a report](reading-a-report.md). That alone is a useful 3 minutes.
@@ -284,7 +283,6 @@ Source: https://shahvatsalofficial.github.io/archsutra-ai/guides/first-15-minute
 # First 15 minutes
 
 
-
 Pick one role. Each path uses the offline CLI and ends with a file you can open.
 
 | Role | Command | Artefact |
@@ -409,7 +407,6 @@ A workflow you can copy is `examples/import-rules.yml`. This repository's CI run
 
 Source: https://shahvatsalofficial.github.io/archsutra-ai/guides/agent-tasks.md
 
-
 # Agent repair tasks
 
 When a rule fails, `findings.json` and `audit-report.md` include an `agent_tasks` block. Each task has a goal, constraints, files, and a validation command. The CLI stays offline. Nothing is uploaded.
@@ -455,7 +452,6 @@ Source: https://shahvatsalofficial.github.io/archsutra-ai/guides/playbooks.md
 # Playbooks
 
 
-
 These use this repository's fixtures and the published CLI. They are not separate product repos.
 
 | Situation | Start | Does not cover |
@@ -477,17 +473,69 @@ Source: https://shahvatsalofficial.github.io/archsutra-ai/guides/comparison.md
 # Comparison
 
 
+Each tool below was read on its own page. The date is the day the fact was read. Counts come from `docs/proof/comparison/results.json`. Run time is reported and never blocks a change.
 
-| Tool | Best at | ArchSutra |
-|---|---|---|
-| Semgrep | Custom code rules, large rule ecosystem | Architecture map, skills, offline report |
-| CodeQL | Deep semantic queries on supported languages | No query language; file:line heuristics |
-| Trivy | Container and lockfile CVEs with a feed | `intel-sync` is optional and explicit |
-| gitleaks | Secret history at scale | Secret checks plus redaction in the report |
-| SonarQube | Quality gate server | No server; one HTML file |
-| dependency-cruiser | Import rules you write | Built-in cycle and layer checks |
+## Where others are better
 
-Measured numbers stay in [real-world evaluation](../handbook/14-real-world-evaluation.md). This table is not a bake-off score.
+- **Semgrep.** Semgrep ships a large registry of security and bug rules and lets you write custom rules in its own pattern syntax. ArchSutra has a fixed rule catalog and no rule language.
+- **gitleaks.** gitleaks scans the whole git history for secrets, including values that were deleted later. ArchSutra scans the files on disk.
+- **Trivy.** Trivy matches dependencies and container images against vulnerability databases and scans many infrastructure formats. ArchSutra has no vulnerability database; its advisory feed is optional and explicit.
+- **CodeQL.** CodeQL follows data flow across functions with a query language. ArchSutra uses file and line heuristics and has no query language.
+- **dependency-cruiser.** dependency-cruiser enforces import rules you write yourself, down to single modules, and draws the graph in several formats. ArchSutra checks built-in cycle and layer rules and does not take per-module rules.
+- **archfit.** archfit scores each dependency against a declared module surface and records owner decisions. ArchSutra has no owner-decision record.
+- **drift-analyzer.** drift-analyzer tracks pattern fragmentation and duplicate drift across commits. ArchSutra looks at the files as they are now.
+- **archy.** archy keeps a trended health score and ranks refactor targets by complexity and churn. ArchSutra reports findings and does not rank files by churn.
+- **MorphArch.** MorphArch walks git history and shows how the dependency graph changed over time. ArchSutra reads one snapshot.
+
+## Measured overlap
+
+Measured on 2026-12-31 with ArchSutra 0.8.9. A finding matches when both tools name the same file and the lines are within 2. A unique finding is unreviewed, so it is not evidence that one tool is right. Trivy counts are secret and misconfiguration findings. Vulnerability matching needs a downloaded database and is NOT_MEASURED. dependency-cruiser counts circular-dependency hits. An import that ends in .js and points at a .ts file may not resolve, so a cycle can be missed.
+
+| Target | Tool | Found by both | ArchSutra alone | Other tool alone | ArchSutra ms | Other tool ms |
+|---|---|---|---|---|---|---|
+| fixtures/brownfield-monolith | Semgrep | 5 | 4 | 0 | 137 | 47482 |
+| fixtures/brownfield-monolith | gitleaks | 0 | 9 | 0 | 137 | 1975 |
+| fixtures/brownfield-monolith | Trivy | 3 | 6 | 0 | 137 | 6356 |
+| fixtures/brownfield-monolith | dependency-cruiser | 0 | 9 | 0 | 137 | 3612 |
+| fixtures/clean-service | Semgrep | 0 | 0 | 0 | 124 | 41004 |
+| fixtures/clean-service | gitleaks | 0 | 0 | 0 | 124 | 1642 |
+| fixtures/clean-service | Trivy | 0 | 0 | 0 | 124 | 6202 |
+| fixtures/clean-service | dependency-cruiser | 0 | 0 | 0 | 124 | 2458 |
+| sindresorhus/is@ebf76d9 | Semgrep | 0 | 1 | 3 | 230 | 42459 |
+| sindresorhus/is@ebf76d9 | gitleaks | 0 | 1 | 0 | 230 | 1768 |
+| sindresorhus/is@ebf76d9 | Trivy | 0 | 1 | 0 | 230 | 6566 |
+| sindresorhus/is@ebf76d9 | dependency-cruiser | 0 | 1 | 0 | 230 | 2765 |
+
+## Tools
+
+| Tool | Setup | Works offline | Licence | Measured |
+|---|---|---|---|---|
+| Semgrep | pip install semgrep==1.183.0, then semgrep scan --config p/default | No for the default rules: the p/default rules are downloaded from the Semgrep registry. | LGPL-2.1 (Community Edition engine) | yes |
+| gitleaks | Download the release binary, then gitleaks dir <path> | Yes. Rules are built in and a directory scan needs no network. | MIT | yes |
+| Trivy | Download the release binary, then trivy fs --scanners secret,misconfig <path> | Yes for the counts on this page: secret and misconfiguration checks are built in. Vulnerability matching needs a database and is NOT_MEASURED here. | Apache-2.0 | yes |
+| CodeQL | Install the CodeQL CLI, create a database, then run a query suite | Yes after the CLI and query packs are downloaded. | CodeQL CLI terms: free for open-source and research use; other use needs a GitHub Advanced Security license | NOT_MEASURED: A CodeQL run builds a database per language and needs a runner sized for that. The scheduled job does not install it yet. |
+| dependency-cruiser | npm install dependency-cruiser@18.9.1, then depcruise with the committed circular-dependency rule | Yes. | MIT | yes |
+| archfit | See the project page | NOT_MEASURED | Apache-2.0 | NOT_MEASURED: Verified to exist on 2026-12-31. Not installed in the scheduled job yet. |
+| drift-analyzer | pip install drift-analyzer, then drift analyze | Yes for the deterministic core, per its project page | MIT | NOT_MEASURED: Verified to exist on 2026-12-31. Not installed in the scheduled job yet. |
+| archy | pip install archy | Its HTML export is described as offline | MIT | NOT_MEASURED: Verified to exist on 2026-12-31. Not installed in the scheduled job yet. |
+| MorphArch | npm install -g morpharch | NOT_MEASURED | MIT | NOT_MEASURED: Verified to exist on 2026-12-31. Not installed in the scheduled job yet. |
+
+## Sources
+
+- Semgrep: The Semgrep Community Edition engine is licensed under LGPL 2.1. [source](https://docs.semgrep.dev/licensing), read 2026-12-31.
+- gitleaks: gitleaks is published under the MIT license. [source](https://github.com/gitleaks/gitleaks/blob/HEAD/LICENSE), read 2026-12-31.
+- gitleaks: gitleaks dir scans a directory without git history. [source](https://github.com/gitleaks/gitleaks/blob/master/README.md), read 2026-12-31.
+- Trivy: Trivy is published under the Apache License 2.0. [source](https://github.com/aquasecurity/trivy/blob/main/LICENSE), read 2026-12-31.
+- Trivy: trivy fs scans a local filesystem and can emit JSON. [source](https://github.com/aquasecurity/trivy/blob/main/docs/guide/references/configuration/cli/trivy_filesystem.md), read 2026-12-31.
+- CodeQL: The CodeQL CLI is free for open-source analysis and research; other use requires a GitHub Advanced Security license. [source](https://docs.github.com/en/code-security/codeql-cli/getting-started-with-the-codeql-cli/about-the-codeql-cli), read 2026-12-31.
+- dependency-cruiser: dependency-cruiser is published under the MIT license. [source](https://github.com/sverweij/dependency-cruiser/blob/main/LICENSE), read 2026-12-31.
+- dependency-cruiser: dependency-cruiser can emit its dependency graph as JSON. [source](https://github.com/sverweij/dependency-cruiser/blob/main/doc/cli.md), read 2026-12-31.
+- archfit: archfit checks a change against module boundaries declared in .archfit.yaml. [source](https://github.com/coupling-dev/archfit), read 2026-12-31.
+- drift-analyzer: drift-analyzer reports cross-file structural drift with deterministic signals and no language model. [source](https://pypi.org/project/drift-analyzer/), read 2026-12-31.
+- archy: archy builds a module graph, detects import cycles and enforces layer rules from archy.yaml. [source](https://github.com/tarun-bandi/Archy), read 2026-12-31.
+- MorphArch: MorphArch scans git history, builds dependency graphs and shows drift in a terminal UI. [source](https://github.com/onplt/morpharch), read 2026-12-31.
+
+Use the tools together. This page is not a score.
 
 
 ---
@@ -495,7 +543,6 @@ Measured numbers stay in [real-world evaluation](../handbook/14-real-world-evalu
 Source: https://shahvatsalofficial.github.io/archsutra-ai/guides/troubleshooting.md
 
 # Troubleshooting
-
 
 
 | Code | When | Fix |
@@ -514,7 +561,6 @@ Diagrams do not load a CDN. If a box label looks odd, open "Diagram source" in t
 Source: https://shahvatsalofficial.github.io/archsutra-ai/guides/real-world-scenarios.md
 
 # Real-world scenarios
-
 
 
 Seven situations teams actually face. Each one says **who you are**, **what you run**, **what you see**, and **what you decide**. People and companies are invented; command output marked *Real output* was produced by the tool on the sample project in this repository, and anything marked *Illustrative* is what an AI IDE session typically produces with the skills, shown to teach the flow, not captured from a live run.
@@ -900,7 +946,6 @@ Source: https://shahvatsalofficial.github.io/archsutra-ai/guides/how-it-works.md
 # How it works, in pictures
 
 
-
 You can use ArchSutra without reading this page. Read it when you want to know *why* the output looks the way it does and *how far to trust it*. Each picture answers one question.
 
 The architecture intelligence here comes from measured files and imports, not from a guess.
@@ -1056,7 +1101,6 @@ Source: https://shahvatsalofficial.github.io/archsutra-ai/guides/reading-a-repor
 # Reading and triaging a report
 
 
-
 A report is only useful if you can decide what to do with it in a few minutes. This page gives you a reading order, a triage flowchart you can follow without thinking, and the rules for accepting a finding on purpose.
 
 ## The reading order (5 minutes)
@@ -1171,7 +1215,6 @@ False positives are the most valuable feedback we get. They became the regressio
 Source: https://shahvatsalofficial.github.io/archsutra-ai/guides/ci-recipes.md
 
 # CI recipes
-
 
 
 ArchSutra's CLI is offline and deterministic, so it fits any pipeline: it needs only Node.js 20 or newer, no secrets and no network access to your code.
@@ -1355,7 +1398,6 @@ Source: https://shahvatsalofficial.github.io/archsutra-ai/guides/mcp-server.md
 # Use ArchSutra as an MCP server
 
 
-
 Your AI assistant can run ArchSutra itself: ask for an audit and it receives findings with `file:line` evidence.
 
 > **Version.** These steps need `0.2.0` or newer. The `mcp` command in `0.1.5` does not answer standard MCP clients.
@@ -1440,7 +1482,6 @@ args = ["--yes", "archsutra-ai@latest", "mcp", "--root", "/path/to/project"]
 Source: https://shahvatsalofficial.github.io/archsutra-ai/guides/cheat-sheet.md
 
 # Cheat sheet
-
 
 
 Print it, pin it, or keep this tab open.
@@ -1594,7 +1635,6 @@ Source: https://shahvatsalofficial.github.io/archsutra-ai/guides/evidence-at-a-g
 # Evidence at a glance
 
 
-
 Claims are cheap, so here is the evidence, drawn directly from the data files in the repository. Every chart is regenerated by `node scripts/build-charts.mjs`, so the pictures cannot drift from the numbers. The honest limits are written under each one.
 
 ## 1. Is it accurate on real code?
@@ -1663,7 +1703,6 @@ node scripts/build-charts.mjs                  # regenerate every chart on this 
 Source: https://shahvatsalofficial.github.io/archsutra-ai/handbook/README.md
 
 # ArchSutra AI Handbook
-
 
 
 This handbook is the complete reference for **ArchSutra AI** (v0.8.9): what it is, what it does, how it is built, how to use it, how far you can trust it, and where it is going. It is written so that a new engineer, an executive, an auditor, or a future maintainer can understand the whole system without asking anyone.
@@ -1738,7 +1777,6 @@ Source: https://shahvatsalofficial.github.io/archsutra-ai/handbook/01-executive-
 # Executive summary
 
 
-
 ## The problem
 
 Software architecture decays quietly. Dependencies tangle, boundaries blur, secrets leak, and the reasons behind decisions are forgotten. Traditional architecture reviews are expensive, infrequent and hard to reproduce. Generic AI assistants can discuss architecture, but they tend to guess: they invent components, cite no evidence, and give different answers each time.
@@ -1806,7 +1844,6 @@ Free and open source under Apache-2.0. Running the CLI costs nothing. Using the 
 Source: https://shahvatsalofficial.github.io/archsutra-ai/handbook/02-functional-specification.md
 
 # Functional specification
-
 
 
 ## 1. Purpose and scope
@@ -1933,7 +1970,6 @@ Each requirement marked **T** maps to an automated test in `test/archsutra.test.
 Source: https://shahvatsalofficial.github.io/archsutra-ai/handbook/03-technical-specification.md
 
 # Technical specification
-
 
 
 ## 1. Stack
@@ -2102,7 +2138,6 @@ CI runs the same on Ubuntu and Windows x Node 20, 22, 24, plus Ubuntu on the new
 Source: https://shahvatsalofficial.github.io/archsutra-ai/handbook/04-architecture.md
 
 # Architecture
-
 
 
 Notation: C4 model (Context, Container, Component), diagrams in Mermaid. Every element corresponds to something in the repository. The one-page view with every source module is the [Architecture page](../architecture/overview.md).
@@ -2291,7 +2326,6 @@ Source: https://shahvatsalofficial.github.io/archsutra-ai/handbook/05-user-guide
 # User guide
 
 
-
 > **Short on time?** The illustrated [Get started in 5 minutes](../guides/getting-started.md) covers the same ground with diagrams, and [CI recipes](../guides/ci-recipes.md) has copy-paste pipelines for GitHub, GitLab and pre-commit.
 
 ## 1. Requirements
@@ -2455,53 +2489,12 @@ AS-SEC-005#002  high  SQL built by string concatenation or interpolation
 4. Re-run after major refactors; compare findings by rule ID.
 5. Never treat a clean report as a security sign-off.
 
-### Baseline workflow (`baseline create|update` and `--fail-on-new`)
-
-Use a baseline file to fail CI only when new finding locations appear (or when a baseline location changes severity) at or above `--fail-on`:
-
-- `archsutra baseline create [path]` writes `.archsutra/baseline.json` (or `--baseline <file>`) and refuses to overwrite an existing file.
-- `archsutra baseline update [path]` refreshes the baseline file with the current findings.
-- `archsutra audit [path] --fail-on-new [--fail-on <severity>] [--baseline <file>]` exits `1` only for locations not in the baseline (or with a changed severity) at `--fail-on` or above.
-
-Add `--dry-run` to `baseline create` or `baseline update` to preview what would be written without modifying disk.
-
-#### Smoke example
-
-Starting from a clean directory containing a `Dockerfile` with `FROM node:22` and `CMD ["node", "server.js"]`:
-
-```sh
-# 1. Record the initial baseline (2 existing locations: AS-OPS-003, AS-DK-005).
-archsutra baseline create .
-# -> Wrote <dir>/.archsutra/baseline.json (2 location(s)). Commit it, then gate with: archsutra audit . --fail-on-new
-# exit 0
-
-# 2. Gate against the baseline with no changes.
-archsutra audit . --fail-on-new --fail-on info
-# -> 0 location(s) not in the baseline.
-# exit 0
-
-# 3. Change CMD to shell form (`CMD node server.js`), introducing AS-DK-006.
-archsutra audit . --fail-on-new --fail-on info
-# -> 1 location(s) not in the baseline.
-# exit 1
-
-# 4. Accept the updated state into the baseline and re-check.
-archsutra baseline update .
-# -> Wrote <dir>/.archsutra/baseline.json (3 location(s)). Commit it, then gate with: archsutra audit . --fail-on-new
-# exit 0
-
-archsutra audit . --fail-on-new --fail-on info
-# -> 0 location(s) not in the baseline.
-# exit 0
-```
-
 
 ---
 
 Source: https://shahvatsalofficial.github.io/archsutra-ai/handbook/06-cli-reference.md
 
 # CLI reference
-
 
 
 ```text
@@ -2782,7 +2775,6 @@ Source: https://shahvatsalofficial.github.io/archsutra-ai/handbook/07-security-p
 # Security, privacy and legal
 
 
-
 > This document describes the project's design and intentions. It is **not legal advice**. For decisions with legal effect, consult a qualified lawyer.
 
 ## 1. Security model
@@ -2868,7 +2860,6 @@ Source: https://shahvatsalofficial.github.io/archsutra-ai/handbook/08-testing-an
 # Testing and proof
 
 
-
 Trust should be earned with evidence you can re-run. Everything below is reproducible from a clean clone. For accuracy on real repositories see [Real-world evaluation](14-real-world-evaluation.md); for the register of open trust gaps see [Trust and assurance](13-trust-and-assurance.md).
 
 ## 1. Reproduce it yourself
@@ -2916,7 +2907,7 @@ The symlink test returns early (passes without asserting) on systems where creat
 
 ## 4. Continuous integration
 
-Workflow: [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml). Matrix: Ubuntu and Windows x Node 20, 22, 24, plus Ubuntu on the newest Node = 7 test jobs; each runs `npm ci`, typecheck, tests, `verify`, a self-audit with `--fail-on high`, and a check that production dependencies are empty. Quality workflow: coverage floor, Biome `noExplicitAny` on `src/`, a second `tsc` that must match the first byte for byte, packed install, and the parser fuzzer. DCO sign-off runs on pull requests. The Checks workflow builds and scans the Docker image, runs the installers from a packed tarball on Windows and Ubuntu, runs gitleaks, and checks built docs links and axe at 390 px and 1440 px. Pages deploys only after tests, the link check and the accessibility check pass. Other workflows: CodeQL, OpenSSF Scorecard, docs-site deploy, tagged release, manual tool comparison.
+Workflow: [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml). Matrix: Ubuntu and Windows x Node 20, 22, 24, plus Ubuntu on the newest Node = 7 test jobs; each runs `npm ci`, typecheck, tests, `verify`, a self-audit with `--fail-on high`, and a check that production dependencies are empty. Quality workflow: coverage floor, Biome `noExplicitAny` on `src/`, a second `tsc` that must match the first byte for byte, packed install, and the parser fuzzer. DCO sign-off runs on pull requests. Other workflows: CodeQL, OpenSSF Scorecard, docs-site deploy, tagged release, manual tool comparison.
 
 History worth knowing: the first CI run **failed on Node 20** (a test glob unsupported there); the fix was committed and the matrix passed 6 of 6 on the v0.1.0 commit. Later macOS jobs never received a runner (no steps ran) and GitHub cancelled them. Those jobs are no longer in CI. CI is Ubuntu and Windows only. Check: https://github.com/shahvatsalofficial/archsutra-ai/actions
 
@@ -2990,7 +2981,6 @@ If you can verify one of these, please open a "Host smoke test report" or "False
 Source: https://shahvatsalofficial.github.io/archsutra-ai/handbook/09-compatibility-and-roadmap.md
 
 # Compatibility and roadmap
-
 
 
 ## 1. Support levels
@@ -3085,7 +3075,7 @@ Still open:
 - Independent audit is not done. The scope page is [independent-audit-scope.md](../assurance/independent-audit-scope.md).
 - The marketing page on shahvatsal.com was not updated for 0.6.0 through 0.8.9.
 - `HEALTHCHECK NONE` still satisfies `AS-DK-005`. The rule checks the final stage, and `NONE` counts as a check.
-- Scorecard floor is 7.6 (see [`docs/proof/scorecard-floor.json`](../proof/scorecard-floor.json), commit `47b333c`, 2026-12-29; `Code-Review` floor is 2). Higher scores are not claimed. Gold is not claimed. Required approving reviews stay off so one maintainer is not locked out.
+- Scorecard floor is 7.2. The last quoted public score is **7.2 / 10** on `7910068` (2026-12-13). This docs release did not remeasure it. Gold is not claimed. Required approving reviews stay off so one maintainer is not locked out. Code-Review stays 0 for that reason.
 - v1.0 is not released. npm provenance on tagged releases has shipped since 0.2.0.
 - Formal trademark search and lawyer review are not done. `NOTICE` states the Apache-2.0 license and that the name ArchSutra is not a registered trademark.
 - `design`, `review`, `threat-model`, `modernize`, and `cost` write starters. Undecided sections stay `unknown`.
@@ -3101,7 +3091,6 @@ Closed since the old 0.2.0 gap list, so this page does not keep them open: the s
 Source: https://shahvatsalofficial.github.io/archsutra-ai/handbook/10-contributor-guide.md
 
 # Contributor guide
-
 
 
 Short rules are in [CONTRIBUTING.md](../../CONTRIBUTING.md). This is the detailed version.
@@ -3192,11 +3181,11 @@ Every commit needs `Signed-off-by` (`git commit -s`). See [DCO.md](../../DCO.md)
 
 ## 9. Release process (maintainers)
 
-1. Run `npm run release:prepare X.Y.Z` so `CHANGELOG.md`, `package.json` and every other pin name the new version.
+1. Update `CHANGELOG.md` and `package.json` version (semantic versioning).
 2. `npm test`, `npm run verify`, `npm run coverage`, `node scripts/eval.mjs`, `node scripts/labeled-recall.mjs <workdir>`, `node scripts/bench.mjs`, `node scripts/build-docs.mjs`.
 3. Regenerate proof files under `docs/proof/` and sample outputs.
 4. Commit, push, wait for CI (Ubuntu and Windows, Node 20, 22, and 24, plus Ubuntu on the newest Node).
-5. When that version raise is on green `main` and `ci-gate` passed, `auto-release.yml` creates tag `vX.Y.Z` and starts `release.yml`. The same version twice creates no second tag. A manual tag or dispatch still runs the same guard: the tag must match `package.json`, the commit must be on `main`, and CI and `ci-gate` must be green. The `Release` workflow creates the release with tarball, SBOMs, checksums and a GitHub attestation ([Supply chain and release](15-supply-chain-and-release.md)).
+5. Push the tag `vX.Y.Z`; the `Release` workflow creates the release with tarball, SBOMs, checksums and a GitHub attestation ([Supply chain and release](15-supply-chain-and-release.md)).
 6. npm: versions up to 0.1.5 are published and cannot be replaced. The next version needs `npm publish --provenance` from Actions. The name `archsutra` (no `-ai`) was still unclaimed on 2026-11-06; do not publish the parent-folder stub.
 
 ## 10. Regenerating the documentation site
@@ -3219,7 +3208,6 @@ Maintainer: Vatsal Shah. Decisions are made in issues and pull requests, recorde
 Source: https://shahvatsalofficial.github.io/archsutra-ai/handbook/11-glossary-and-faq.md
 
 # Glossary and FAQ
-
 
 
 ## Glossary
@@ -3338,7 +3326,6 @@ Created by Vatsal Shah, with Claude assisting in implementation. Contributors ar
 Source: https://shahvatsalofficial.github.io/archsutra-ai/handbook/12-rule-catalog.md
 
 # Audit rule catalog
-
 
 
 Severity and confidence are the defaults emitted by the rule. IDs are stable; the `#NNN` suffix counts findings within one rule. Each evidence location also carries a `fingerprint` that survives line moves.
@@ -3701,7 +3688,6 @@ Source: https://shahvatsalofficial.github.io/archsutra-ai/handbook/13-trust-and-
 # Trust and assurance
 
 
-
 An independent-style review of this project listed 15 gaps that stop people from trusting a young open-source tool. This page tracks each one. Status values: **Done** (evidence in the repository), **Partly** (some evidence, limits stated), **Pending** (cannot be done by the maintainer alone or needs a first run), **Not possible yet** (needs time or third parties).
 
 | # | Gap | Status | Evidence and honest limits |
@@ -3756,7 +3742,6 @@ An independent-style review of this project listed 15 gaps that stop people from
 Source: https://shahvatsalofficial.github.io/archsutra-ai/handbook/14-real-world-evaluation.md
 
 # Real-world evaluation
-
 
 
 This is the evidence behind the accuracy claims. It replaces the earlier fixture-only numbers, which were a regression guarantee and not an accuracy estimate.
@@ -3842,7 +3827,7 @@ Each fix has a regression test in `test/archsutra.test.mjs`.
 
 ## Comparison with other tools
 
-A manual workflow (`.github/workflows/comparison.yml`, `scripts/compare.mjs`) runs ArchSutra and a pinned Semgrep on the same repositories and reports overlap. **It has not been run yet**; results will be published in `docs/proof/comparison/` after the first run. A comparison against "a plain AI prompt" is not offered because it cannot be made reproducible. See [Trust and assurance](13-trust-and-assurance.md).
+A weekly workflow (`.github/workflows/comparison.yml`, `scripts/compare.mjs`) runs ArchSutra and pinned tools on the same pinned code and opens a pull request with the counts. The scanned code is never executed. The page is [Comparison](../guides/comparison.md). A tool that was not run is marked NOT_MEASURED. A comparison against "a plain AI prompt" is not offered because it cannot be made reproducible. See [Trust and assurance](13-trust-and-assurance.md).
 
 
 ---
@@ -3850,7 +3835,6 @@ A manual workflow (`.github/workflows/comparison.yml`, `scripts/compare.mjs`) ru
 Source: https://shahvatsalofficial.github.io/archsutra-ai/handbook/15-supply-chain-and-release.md
 
 # Supply chain and release
-
 
 
 ## Controls
@@ -3873,12 +3857,16 @@ Source: https://shahvatsalofficial.github.io/archsutra-ai/handbook/15-supply-cha
 
 ## Release procedure
 
-1. Run `npm run release:prepare X.Y.Z`. It updates `CHANGELOG.md`, `package.json`, `CITATION.cff`, `llms.txt` and the other pins. `node scripts/build-docs.mjs` reads the version from `package.json`.
+1. Update `CHANGELOG.md` and the version in `package.json`, `CITATION.cff`, `llms.txt` and the docs (`node scripts/build-docs.mjs` reads the version).
 2. Run `npm test`, `npm run verify`, `npm run mutation`, `npm run canary`, `node scripts/eval.mjs`, `node scripts/labeled-recall.mjs <workdir>`, `node scripts/bench.mjs`, `node scripts/build-docs.mjs`.
 3. For a release candidate, run `npm run canary:run` (shallow-clones the 100 repos in `docs/proof/canary/repos.txt` and audits each). Compare the new findings digests with the previous release baseline using `node scripts/canary.mjs --compare old.json new.json`. Any unexpected delta blocks the release.
 4. Commit with sign-off (`git commit -s`), push, wait for the CI matrix, Quality (including mutation and canary self-check), and CodeQL.
-5. A merged version raise on green `main` is tagged by `auto-release.yml` after CI and `ci-gate` pass. A person may still push a tag. Either way the guard refuses a tag whose commit is not on `main`, whose CI or `ci-gate` is not green, or whose name differs from `package.json`.
-6. The `Release` workflow runs the same guard and the tests again, then publishes the release with the tarball, `sbom-production.cdx.json`, `sbom-full.cdx.json`, `SHA256SUMS` and the attestation.
+5. Tag and push the tag:
+   ```bash
+   git tag -s vX.Y.Z -m "ArchSutra AI vX.Y.Z"   # or an unsigned annotated tag: git tag -a
+   git push origin vX.Y.Z
+   ```
+6. The `Release` workflow runs tests again, then publishes the release with the tarball, `sbom-production.cdx.json`, `sbom-full.cdx.json`, `SHA256SUMS` and the attestation.
 7. Verify (see below) and update `docs/handbook/13-trust-and-assurance.md`.
 
 ## Rollback
@@ -3933,7 +3921,6 @@ A successful `gh attestation verify` proves the tarball was built by the reposit
 Source: https://shahvatsalofficial.github.io/archsutra-ai/handbook/16-performance-and-quality-metrics.md
 
 # Performance and quality metrics
-
 
 
 All numbers are measured, reproducible, and from a developer laptop (Windows 11), so absolute timings are pessimistic compared with Linux CI because of slower file-system access and antivirus scanning.
