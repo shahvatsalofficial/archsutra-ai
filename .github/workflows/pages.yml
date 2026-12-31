@@ -30,7 +30,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: node scripts/check-links.mjs docs
+      - run: node scripts/check-links.mjs docs && node scripts/check-seo.mjs docs
       - run: node scripts/check-a11y.mjs docs
 
   deploy:
