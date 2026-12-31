@@ -12,8 +12,11 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 - A release is published only from a commit on `main` that passed the checks.
 - Diagrams on the documentation site show without any third-party script, and one Architecture page covers every module.
 - The comparison page shows where other tools are better, with a source and a date for each fact.
+- Short question pages answer what people ask before they install. The FAQ, the README and the AI files use the same text.
 
 ### Repository
+
+- FAQ answers come from one file. A check fails on a long answer, a missing date, hype wording, or a number that is not in a data file. (OSC-132)
 
 - The comparison page is written from data files. A weekly job measures pinned tools and opens a pull request with the counts. (OSC-2016)
 - The Benchmarks page is written from data files; fixture precision and recall floors block a pull request. Speed numbers were measured again on 0.8.9. (OSC-2015)

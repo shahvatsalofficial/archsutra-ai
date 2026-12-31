@@ -1,9 +1,213 @@
-[
-  ["What is ArchSutra AI?", "An open-source software architecture agent: portable Agent Skills plus a deterministic offline CLI that help AI coding assistants audit, design, threat-model and modernize software with file-and-line evidence."],
-  ["Do I need an API key?", "No. The CLI is offline. Inside a supported AI IDE the skills use that IDE's own model, so you need access to the IDE, not an ArchSutra key."],
-  ["Does it send my code anywhere?", "The CLI does not upload your source. intel-sync is the only command that contacts a public host, and only when you run it. explain --ollama and serve stay on 127.0.0.1. There is no telemetry. When you use the skills, your AI IDE's model provider processes your prompts and code under its own terms."],
-  ["How accurate is it?", "On repositories not used for tuning, 69% then 95% of sampled findings were genuine instances of the rule, and about half were worth acting on. Samples are small and one labeler did the labeling; every label is published."],
-  ["Which AI tools does it support?", "Adapters exist for Claude Code, Cursor, OpenAI Codex, GitHub Copilot and Gemini CLI. All are adapter level: files follow each vendor's documented layout, and live smoke tests are still pending."],
-  ["Does it certify compliance or security?", "No. Reports are review aids. Absence of findings is not proof of absence of vulnerabilities, and nothing here is legal advice or a compliance attestation."],
-  ["Can an AI agent fix a finding?", "Yes. findings.json and the Markdown report include agent_tasks with a goal, constraints, files, and the validation command archsutra audit . --fail-on high. Paste one task into Claude Code, Cursor, or GitHub Copilot. Nothing is uploaded by the CLI."]
-]
+{
+  "updated": "2027-01-01",
+  "entries": [
+    {
+      "id": "what-is",
+      "question": "What is ArchSutra AI?",
+      "date": "2027-01-01",
+      "page": true,
+      "answer": "ArchSutra AI is an open-source architecture audit. It pairs portable Agent Skills for an AI coding assistant with a command-line tool that runs offline and cites a file and line for each finding. The command-line tool does not call a model. Skills use the model already inside the coding assistant. A clean report is not proof of safety.",
+      "sources": [
+        {
+          "title": "Getting started",
+          "href": "../guides/getting-started.md"
+        }
+      ]
+    },
+    {
+      "id": "free",
+      "question": "Is ArchSutra AI free to use?",
+      "date": "2027-01-01",
+      "page": true,
+      "answer": "Yes. ArchSutra AI is published under the Apache-2.0 license, and the package price is 0. You do not create an account, and the command-line tool does not ask for a key. An AI coding assistant may still charge for its own model under that vendor's terms. The license text ships with the package.",
+      "sources": [
+        {
+          "title": "License",
+          "href": "https://www.apache.org/licenses/LICENSE-2.0"
+        }
+      ]
+    },
+    {
+      "id": "offline",
+      "question": "Does the audit run offline?",
+      "date": "2027-01-01",
+      "page": true,
+      "answer": "Yes. The default audit reads the files on disk and makes no network call. The intel-sync command is the exception: it downloads a public advisory feed, and it runs when you ask for it. The explain command can talk to a local model. The serve command listens locally. The offline flag refuses those three commands.",
+      "sources": [
+        {
+          "title": "Security and privacy",
+          "href": "../handbook/07-security-privacy-legal.md"
+        }
+      ]
+    },
+    {
+      "id": "data-leaves",
+      "question": "Does ArchSutra send my code anywhere?",
+      "date": "2027-01-01",
+      "page": true,
+      "answer": "The command-line tool does not upload your source. It writes reports on your machine. There is no telemetry in the tool. When you use the skills, your coding assistant sends prompts and code to its own model provider, under that provider's terms. ArchSutra does not add a second upload. Read those terms before you paste private code.",
+      "sources": [
+        {
+          "title": "Security and privacy",
+          "href": "../handbook/07-security-privacy-legal.md"
+        }
+      ]
+    },
+    {
+      "id": "vs-rivals",
+      "question": "How does ArchSutra compare with other tools?",
+      "date": "2027-01-01",
+      "page": true,
+      "answer": "Use the tools together. On the pinned copy of sindresorhus/is, Semgrep reported 3 findings that ArchSutra did not report. ArchSutra reported 1 finding that Semgrep did not report. Semgrep has a large rule registry and a pattern language. ArchSutra has a fixed catalog and no rule language. The comparison page shows rows where another tool found more.",
+      "sources": [
+        {
+          "title": "Comparison",
+          "href": "../guides/comparison.md"
+        }
+      ]
+    },
+    {
+      "id": "install",
+      "question": "How do I install ArchSutra AI?",
+      "date": "2027-01-01",
+      "page": true,
+      "answer": "Run the audit with npx and the package name, pointed at the repository you want to read. To copy the skills into a project, use the install command and name the host: Claude Code, Cursor, Codex, Copilot, or Gemini. The install writes inside that project. Pin the package version in CI so a release does not change the command unreviewed.",
+      "sources": [
+        {
+          "title": "Getting started",
+          "href": "../guides/getting-started.md"
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "question": "What are the limits of an ArchSutra audit?",
+      "date": "2027-01-01",
+      "page": true,
+      "answer": "The audit uses heuristics. No findings does not mean no problems. A scan stops at fixed limits and says when it truncated the file list. On the synthetic benchmark, the case at the default limit scanned 5000 files and reported that it truncated. Speed on that page is a report from one machine. Recall on real code is not measured.",
+      "sources": [
+        {
+          "title": "Benchmarks",
+          "href": "../proof/benchmarks.md"
+        }
+      ]
+    },
+    {
+      "id": "api-key",
+      "question": "Do I need an API key?",
+      "date": "2027-01-01",
+      "page": false,
+      "answer": "No. The command-line audit does not ask for a key and does not call a hosted model. Inside a supported coding assistant, the skills use that assistant's own model, so you need access to the assistant, not an ArchSutra key. If the assistant cannot reach its model, the skills cannot run, and the command-line audit still can.",
+      "sources": [
+        {
+          "title": "Getting started",
+          "href": "guides/getting-started.md"
+        }
+      ]
+    },
+    {
+      "id": "accuracy",
+      "question": "How accurate are the findings?",
+      "date": "2027-01-01",
+      "page": false,
+      "answer": "On repositories that were not used for tuning, 69 percent and then 95 percent of sampled findings were real instances of the rule. About half were judged worth acting on. The samples are small, and one person labeled every finding. Every label is published with the study. Rules added after that study are not in those percentages.",
+      "sources": [
+        {
+          "title": "Real-world evaluation",
+          "href": "handbook/14-real-world-evaluation.md"
+        }
+      ]
+    },
+    {
+      "id": "hosts",
+      "question": "Which AI tools does it support?",
+      "date": "2027-01-01",
+      "page": false,
+      "answer": "Adapters exist for Claude Code, Cursor, OpenAI Codex, GitHub Copilot, and Gemini CLI. Each adapter copies skill files in the layout that vendor documents. A live session inside those products has not been run for this release. Support means the files are in place, not that a person watched the assistant follow them.",
+      "sources": [
+        {
+          "title": "Compatibility",
+          "href": "compatibility/matrix.md"
+        }
+      ]
+    },
+    {
+      "id": "certify",
+      "question": "Does it certify security or compliance?",
+      "date": "2027-01-01",
+      "page": false,
+      "answer": "No. A report is a review aid. It does not certify security, privacy, or compliance, and it is not legal advice. Absence of findings is not proof that a weakness is absent. The name has not been cleared by a trademark professional. There is no independent security review and no lawyer review in this repository.",
+      "sources": [
+        {
+          "title": "Trust and assurance",
+          "href": "handbook/13-trust-and-assurance.md"
+        }
+      ]
+    },
+    {
+      "id": "agent-fix",
+      "question": "Can an AI agent fix a finding?",
+      "date": "2027-01-01",
+      "page": false,
+      "answer": "The JSON and Markdown reports include agent tasks. Each task names a goal, constraints, files, and a validation command. You can paste one task into Claude Code, Cursor, or GitHub Copilot, then run the validation command yourself. The command-line tool does not apply the fix and does not upload the task. The change still needs review.",
+      "sources": [
+        {
+          "title": "Agent repair tasks",
+          "href": "guides/agent-tasks.md"
+        }
+      ]
+    },
+    {
+      "id": "windows",
+      "question": "Does it run on Windows?",
+      "date": "2027-01-01",
+      "page": false,
+      "answer": "Yes. The package supports Windows and Linux, and continuous integration runs the tests on both. Pin the package version when you run it, so the command name stays the one you reviewed. macOS is not in the test matrix. A Windows shell and a Linux shell both run the same audit command. Paths in a report use forward slashes.",
+      "sources": [
+        {
+          "title": "CLI reference",
+          "href": "handbook/06-cli-reference.md"
+        }
+      ]
+    },
+    {
+      "id": "languages",
+      "question": "Can the command print another language?",
+      "date": "2027-01-01",
+      "page": false,
+      "answer": "The lang flag can print a short banner in English, Hindi, Gujarati, Spanish, German, or Japanese. The report itself stays in English. The plain flag prints linear text for a screen reader or a narrow terminal. These flags change the command output. They do not translate the rule catalog, the handbook, or the HTML report.",
+      "sources": [
+        {
+          "title": "CLI reference",
+          "href": "handbook/06-cli-reference.md"
+        }
+      ]
+    },
+    {
+      "id": "rules",
+      "question": "How many audit rules are there?",
+      "date": "2027-01-01",
+      "page": false,
+      "answer": "The catalog lists 101 rules. Each rule has an identifier, a severity, and a note on what it looks for. A finding cites the rule and the file and line. You can fail a build on a severity you choose. A new rule needs a fixture that should fire and a clean file that should stay quiet.",
+      "sources": [
+        {
+          "title": "Rule catalog",
+          "href": "handbook/12-rule-catalog.md"
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "question": "What does an audit write?",
+      "date": "2027-01-01",
+      "page": false,
+      "answer": "An audit can write a report you open in a browser, plus Markdown, JSON, and SARIF. The HTML file is meant to be read without a server. Findings include a severity, a rule identifier, and evidence with a path and a line. The report also lists what the scan did not cover, including a truncated file list.",
+      "sources": [
+        {
+          "title": "Reading a report",
+          "href": "guides/reading-a-report.md"
+        }
+      ]
+    }
+  ]
+}
