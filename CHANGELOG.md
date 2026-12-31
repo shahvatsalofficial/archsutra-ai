@@ -2,6 +2,11 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+- Required checks no longer block safe pull requests: the speed gate only reports, the SARIF schema and validator are pinned in the repository, and npm audit and OSV run on `main` and weekly (one issue per advisory). Dependency review still blocks what a pull request adds.
+
 ## 0.8.9 - 2026-12-30
 
 ### Fixed

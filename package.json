@@ -77,12 +77,15 @@
     "canary:run": "npm run build && node scripts/canary.mjs --run",
     "test-automerge-policy": "node --test test/repo-guard.test.mjs",
     "check-repo-settings": "node scripts/check-repo-settings.mjs",
-    "apply-ruleset": "node scripts/apply-ruleset.mjs"
+    "apply-ruleset": "node scripts/apply-ruleset.mjs",
+    "check:required-jobs": "node scripts/check-required-jobs.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
     "@stryker-mutator/core": "^10.1.1",
     "@types/node": "^26.6.6",
+    "ajv": "^8.21.0",
+    "ajv-formats": "^3.0.1",
     "fast-check": "^4.11.0",
     "typescript": "^7.0.2"
   },

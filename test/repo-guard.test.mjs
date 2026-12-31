@@ -47,7 +47,8 @@ test('ci-gate: passes only when every named check succeeded', () => {
 
 test('ci-gate list names jobs that exist', () => {
   const names = JSON.parse(readFileSync('.github/rulesets/ci-gate-checks.json', 'utf8'));
-  assert.ok(names.length >= 23 && names.includes('dco'));
+  // 21 since npm audit and OSV left the pull request gate (they run on main and on schedule).
+  assert.ok(names.length >= 21 && names.includes('dco'));
 });
 
 test('dependabot report flags a failed check once and lists work', () => {
