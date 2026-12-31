@@ -45,12 +45,21 @@ jobs:
       - name: Package contents must not have failed
         if: needs.package-contents.result == 'failure' || needs.package-contents.result == 'cancelled'
         run: exit 1
+      # The gate script and its list come from the base branch; the pull request can only add names,
+      # or remove one with a written reason.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          path: base
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          path: head
       - name: Wait for every required check
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           SHA: ${{ github.event.pull_request.head.sha }}
-        run: node scripts/ci-gate.mjs
+          HEAD_ROOT: head
+        run: node base/scripts/ci-gate.mjs

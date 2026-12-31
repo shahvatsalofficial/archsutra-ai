@@ -4,6 +4,10 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Changed
+- Branch protection files: review comments no longer block merging, a CodeQL code scanning rule blocks errors and High or worse alerts, and Dependabot, secret scanning and private reporting settings are listed. `apply-ruleset` is a dry run unless `--apply` is given.
+- The CI gate reads its script and list from the base branch. Removing a check needs a reason in `.github/rulesets/ci-gate-removals.json`; `check:gate-list` fails when the list and the workflow jobs differ.
+
 ### Fixed
 - Required checks no longer block safe pull requests: the speed gate only reports, the SARIF schema and validator are pinned in the repository, and npm audit and OSV run on `main` and weekly (one issue per advisory). Dependency review still blocks what a pull request adds.
 

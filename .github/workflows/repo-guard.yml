@@ -40,6 +40,9 @@ jobs:
     if: github.event.schedule == '47 5 * * 1' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,6 +50,7 @@ jobs:
       - name: Live settings match .github/rulesets
         env:
           GH_TOKEN: ${{ github.token }}
+          DRIFT_ISSUE: "true"
         run: |
           code=0
           node scripts/check-repo-settings.mjs || code=$?

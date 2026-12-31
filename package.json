@@ -78,7 +78,8 @@
     "test-automerge-policy": "node --test test/repo-guard.test.mjs",
     "check-repo-settings": "node scripts/check-repo-settings.mjs",
     "apply-ruleset": "node scripts/apply-ruleset.mjs",
-    "check:required-jobs": "node scripts/check-required-jobs.mjs"
+    "check:required-jobs": "node scripts/check-required-jobs.mjs",
+    "check:gate-list": "node scripts/check-gate-list.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
@@ -87,7 +88,8 @@
     "ajv": "^8.18.0",
     "ajv-formats": "^3.0.1",
     "fast-check": "^4.11.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "yaml": "^2.9.1"
   },
   "overrides": {
     "@babel/core": "^7.29.6",

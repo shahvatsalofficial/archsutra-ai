@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Vatsal Shah
+# Deliberately broken: the workflow lint job must reject this file (missing dependency job).
+name: Planted bad workflow
+on: push
+jobs:
+  a:
+    needs: does-not-exist
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo bad

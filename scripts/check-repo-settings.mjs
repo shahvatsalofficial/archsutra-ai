@@ -27,7 +27,7 @@ export function diff(want, live, at = '') {
 }
 
 export function api(repo, endpoint, method = 'GET', body) {
-  const args = ['api', '-X', method, `repos/${repo}/${endpoint}`];
+  const args = ['api', '-X', method, endpoint ? `repos/${repo}/${endpoint}` : `repos/${repo}`];
   if (body) args.push('--input', '-');
   const out = execFileSync('gh', args, { encoding: 'utf8', input: body ? JSON.stringify(body) : undefined, stdio: ['pipe', 'pipe', 'pipe'] });
   return out.trim() ? JSON.parse(out) : {};
@@ -36,6 +36,20 @@ export function api(repo, endpoint, method = 'GET', body) {
 export function liveRuleset(repo, name) {
   const found = api(repo, 'rulesets').find((r) => r.name === name);
   return found ? api(repo, `rulesets/${found.id}`) : null;
+}
+
+export const DRIFT_TITLE = 'Repository settings drift';
+const ghCli = (args) => execFileSync('gh', args, { encoding: 'utf8' });
+
+/** Keep one open issue for drift: create it, or update the body of the existing one. */
+export function reportDrift(problems, gh = ghCli) {
+  if (!problems.length) return 'none';
+  const body = `Live settings differ from .github/rulesets/:\n\n${problems.map((p) => `- ${p}`).join('\n')}`;
+  const open = JSON.parse(gh(['issue', 'list', '--state', 'open', '--limit', '500', '--json', 'number,title']))
+    .find((i) => i.title === DRIFT_TITLE);
+  if (open) gh(['issue', 'edit', String(open.number), '--body', body]);
+  else gh(['issue', 'create', '--title', DRIFT_TITLE, '--body', body]);
+  return open ? 'updated' : 'created';
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -60,6 +74,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       notRun.push(`${endpoint}: ${String(error.stderr ?? error.message).trim()}`);
     }
   }
+  if (process.env.DRIFT_ISSUE === 'true') reportDrift(problems);
   for (const p of problems) console.error(`DIFFERENT: ${p}`);
   for (const n of notRun) console.log(`NOT_RUN: ${n}`);
   if (!problems.length && !notRun.length) console.log('Live settings match .github/rulesets/.');
