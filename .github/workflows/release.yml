@@ -121,3 +121,48 @@ jobs:
           title="Published $GITHUB_REF_NAME failed the install check"
           gh issue list --state open --limit 500 --json title --jq '.[].title' | grep -Fxq "$title" ||
             gh issue create --title "$title" --body "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+  # Speed numbers are refreshed here and proposed as a pull request. Report only: nothing blocks on them.
+  speed:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - id: app
+        if: vars.APP_ID != ''
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
+        with:
+          app-id: ${{ vars.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci
+      - name: Time the scan and rebuild the page
+        run: |
+          node scripts/bench.mjs
+          node scripts/build-docs.mjs
+          node scripts/build-ai.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: benchmarks
+          path: docs/proof/benchmarks.json
+      - name: Propose the new numbers
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "NOT_RUN: no GitHub App; the numbers are in the benchmarks artifact"; exit 0; fi
+          branch="bench/$GITHUB_REF_NAME"
+          gh auth setup-git
+          git switch -c "$branch"
+          git add docs llms.txt AGENTS.md
+          git -c user.name=release-bot -c user.email=release-bot@users.noreply.github.com commit --signoff -m "docs: benchmark speed for $GITHUB_REF_NAME"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "docs: benchmark speed for $GITHUB_REF_NAME" --body "Timed by the release workflow. Report only."

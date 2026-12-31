@@ -100,7 +100,7 @@ Yes. findings.json and the Markdown report include agent_tasks with a goal, cons
 - [Name and trademark clearance](https://shahvatsalofficial.github.io/archsutra-ai/legal/trademark-and-name-clearance.md)
 - [Legal review brief](https://shahvatsalofficial.github.io/archsutra-ai/legal/legal-review-brief.md)
 - [Accessibility audit of the documentation site](https://shahvatsalofficial.github.io/archsutra-ai/proof/accessibility.md)
-- [Benchmarks (synthetic repositories)](https://shahvatsalofficial.github.io/archsutra-ai/proof/benchmarks.md)
+- [Benchmarks](https://shahvatsalofficial.github.io/archsutra-ai/proof/benchmarks.md)
 - [Real-world evaluation summary (tuning)](https://shahvatsalofficial.github.io/archsutra-ai/proof/realworld/summary.md)
 - [Real-world evaluation summary (holdout, holdout)](https://shahvatsalofficial.github.io/archsutra-ai/proof/realworld/summary-holdout.md)
 - [Real-world evaluation summary (holdout2, holdout2)](https://shahvatsalofficial.github.io/archsutra-ai/proof/realworld/summary-holdout2.md)

@@ -1,0 +1,5 @@
+{
+  "fixturePrecision": 1,
+  "fixtureRecall": 1,
+  "policy": "Fail a pull request when fixture precision or recall drops below this. Never lower a number to make CI green."
+}

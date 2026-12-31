@@ -28,6 +28,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run check:delivery-rules
       - run: npm run check:architecture
+      - run: npm ci && npm run check:accuracy
   image:
     name: Docker image build, run and scan
     runs-on: ubuntu-latest
