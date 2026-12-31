@@ -5,6 +5,8 @@ name: Release
 on:
   push:
     tags: ["v*.*.*"]
+  # auto-release.yml and the manual path dispatch this with --ref <tag>.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -17,15 +19,17 @@ jobs:
       id-token: write       # keyless signing for the attestation
       attestations: write   # store the attestation
       actions: read         # read the CI result of the tagged commit
+      checks: read          # read ci-gate
+      pull-requests: read   # find the pull request of the tagged commit
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: No release from a red main
+      - name: Tag matches package.json, is on main, and passed ci-gate
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-        run: node scripts/safety-net.mjs --release-check "$GITHUB_SHA"
+        run: node scripts/release.mjs guard "$GITHUB_REF_NAME" "$GITHUB_SHA"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -76,4 +80,43 @@ jobs:
         if: vars.NPM_PUBLISH == 'true'
         run: |
           node -e "const [a,b,c]=require('child_process').execSync('npm --version').toString().trim().split('.').map(Number); if (a<11||(a===11&&(b<5||(b===5&&c<1)))) { console.error('npm 11.5.1 or newer is required'); process.exit(1) }"
+          version=$(node -p "require('./package.json').version")
+          if [ "$(npm view "archsutra-ai@$version" version 2>/dev/null)" = "$version" ]; then echo "$version is already published"; exit 0; fi
           npm publish --provenance --access public
+
+  # Report only: a failure opens one issue and never undoes the release.
+  smoke:
+    needs: release
+    if: vars.NPM_PUBLISH == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install the published version and audit a fixture
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          for i in 1 2 3 4 5 6; do [ -n "$(npm view "archsutra-ai@$version" version 2>/dev/null)" ] && break; sleep 20; done
+          node scripts/release.mjs smoke "$version"
+      - name: Open one issue on failure
+        if: failure()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Published $GITHUB_REF_NAME failed the install check"
+          gh issue list --state open --limit 500 --json title --jq '.[].title' | grep -Fxq "$title" ||
+            gh issue create --title "$title" --body "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

@@ -95,6 +95,6 @@ test('manual path: every command calls gh and is listed in CONTRIBUTING', () => 
 test('CI can be dispatched, release and auto-merge honour the net', () => {
   const read = (f) => readFileSync(`.github/workflows/${f}`, 'utf8');
   assert.match(read('ci.yml'), /^ {2}workflow_dispatch:/m);
-  assert.match(read('release.yml'), /safety-net\.mjs --release-check "\$GITHUB_SHA"/);
+  assert.match(read('release.yml'), /release\.mjs guard "\$GITHUB_REF_NAME" "\$GITHUB_SHA"/);
   assert.match(read('dependabot-automerge.yml'), /Auto-merge stopped:/);
 });
