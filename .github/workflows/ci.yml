@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The safety net dispatches CI for commits on main that no push event covered.
+  workflow_dispatch:
 
 permissions:
   contents: read

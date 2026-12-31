@@ -22,6 +22,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      issues: read
     steps:
       - id: meta
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
@@ -41,7 +42,9 @@ jobs:
           ECOSYSTEM: ${{ steps.meta.outputs.package-ecosystem }}
           UPDATE_TYPE: ${{ steps.meta.outputs.update-type }}
         run: |
-          if node scripts/automerge-policy.mjs; then
+          # The safety net opens this issue when main is red after a bot merge. Closing it restarts auto-merge.
+          stopped=$(gh issue list --repo "$REPO" --state open --limit 500 --json title --jq '[.[] | select(.title | startswith("Auto-merge stopped:"))] | length')
+          if [ "$stopped" = 0 ] && node scripts/automerge-policy.mjs; then
             gh pr merge --auto --squash --match-head-commit "$HEAD_SHA" "$PR_URL"
           else
             gh pr merge --disable-auto "$PR_URL" || true

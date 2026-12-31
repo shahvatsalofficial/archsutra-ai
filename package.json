@@ -79,7 +79,8 @@
     "check-repo-settings": "node scripts/check-repo-settings.mjs",
     "apply-ruleset": "node scripts/apply-ruleset.mjs",
     "check:required-jobs": "node scripts/check-required-jobs.mjs",
-    "check:gate-list": "node scripts/check-gate-list.mjs"
+    "check:gate-list": "node scripts/check-gate-list.mjs",
+    "maintain": "node scripts/maintain.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",

@@ -44,6 +44,21 @@ Small, focused PRs. Run `npm test`, `npm run verify`, and for redaction or heuri
 
 Dependabot opens them weekly. npm patch and minor updates merge by themselves once `ci-gate` is green (runtime dependencies: patch only). Never by themselves: major versions, GitHub Actions, a new or deprecated package, or a change outside `package.json` and `package-lock.json`. A stuck one gets the `needs-human` label and one comment. You can merge, close or comment `@dependabot rebase` on any of them. To stop all automatic merging, set the repository variable `AUTOMERGE_ENABLED` to `false`.
 
+## Manual path
+
+Each command needs a signed-in `gh` with write access.
+
+| To | Run |
+|---|---|
+| Merge a pull request | `npm run maintain -- merge <number>` |
+| Close it | `npm run maintain -- close <number>` |
+| Ask Dependabot to rebase it | `npm run maintain -- rebase <number>` |
+| Revert a merged one | `npm run maintain -- revert <number>` |
+| Stop auto-merge | `npm run maintain -- stop` |
+| Restart auto-merge | `npm run maintain -- restart` |
+
+A scheduled safety net checks the tip of `main`. If a bot commit turned it red, it opens an `Auto-merge stopped:` issue and a revert pull request (the pull request needs the GitHub App; without it that step is NOT_RUN). A person's commit is never reverted. No release is made unless CI is green for the tagged commit.
+
 ## Good first issues
 
 See [docs/community/good-first-issues.md](docs/community/good-first-issues.md) and [add a rule in 30 minutes](docs/community/add-a-rule-in-30-minutes.md). Credit: [CONTRIBUTORS.md](CONTRIBUTORS.md).
