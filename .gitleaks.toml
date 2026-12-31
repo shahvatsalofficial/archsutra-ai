@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Vatsal Shah
+# Second secret scanner. Fixtures, tests and sample output hold fake values on purpose.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "deliberately fake values used to test the scanner"
+paths = [
+  '''^fixtures/''',
+  '''^test/''',
+  '''^examples/''',
+]

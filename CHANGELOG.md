@@ -5,6 +5,10 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 ## Unreleased
 
 ### Added
+- Checks for the Docker image (build, run, scan for new fixable High findings), the installers on Windows and Linux, a second secret scanner, and the built docs (internal links, anchors, axe at 390 and 1440 px). Pages deploys only a commit that passed them.
+
+### Fixed
+- Accessibility of the docs site and HTML reports: contrast, keyboard access to scrollable tables and code, search and file input labels. Two broken anchors.
 - After-merge safety net: a scheduled sweep dispatches missing CI on `main`, and after a red bot commit stops auto-merge and opens a revert pull request. `npm run maintain` is the manual path. A release needs green CI on the tagged commit.
 
 ### Changed

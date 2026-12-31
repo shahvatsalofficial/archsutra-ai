@@ -129,7 +129,7 @@ function md(source, srcRel, curOut) {
       while (i < lines.length && !/^```\s*$/.test(lines[i])) buf.push(lines[i++]);
       i++;
       const code = buf.join('\n');
-      if (fence[1] === 'mermaid') html.push(`<figure class="diagram"><pre class="mermaid">${esc(code)}</pre><figcaption>Diagram (Mermaid). If it does not render, the source is shown above.</figcaption></figure>`);
+      if (fence[1] === 'mermaid') html.push(`<figure class="diagram"><pre class="mermaid" tabindex="0">${esc(code)}</pre><figcaption>Diagram (Mermaid). If it does not render, the source is shown above.</figcaption></figure>`);
       else html.push(`<div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre tabindex="0"><code${fence[1] ? ` class="language-${fence[1]}"` : ''}>${esc(code)}</code></pre></div>`);
       continue;
     }
@@ -255,7 +255,7 @@ ${jsonld}
     <a class="brand" href="${p}index.html" aria-label="ArchSutra AI home">${mark(p)}<span>ArchSutra <b>AI</b></span></a>
     <nav class="top-links" aria-label="Primary">${topLinks}</nav>
     <span class="spacer"></span>
-    <div class="search" role="search"><label class="sr-only" for="q">Search the documentation</label><input id="q" type="search" placeholder="Search docs  ( / )" autocomplete="off" aria-controls="results" aria-expanded="false"><ul id="results" class="results" role="listbox" hidden></ul></div>
+    <div class="search" role="search"><label class="sr-only" for="q">Search the documentation</label><input id="q" type="search" role="combobox" placeholder="Search docs  ( / )" autocomplete="off" aria-controls="results" aria-expanded="false"><ul id="results" class="results" role="listbox" hidden></ul></div>
     <a class="gh-btn" href="${REPO}" rel="noopener">${icon('github')}<span>GitHub</span></a>
     <button class="icon-btn theme-btn" type="button" aria-label="Switch between light and dark theme"><span class="sun">${icon('sun')}</span><span class="moon">${icon('moon')}</span></button>
     <button class="icon-btn menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">${icon('menu')}</button>
@@ -391,7 +391,7 @@ const findingAnatomy = () => {
         <span class="fa-mark" data-n="3" aria-hidden="true">3</span>
         <p class="fa-k">Evidence</p>
         <p class="fa-v"><span class="fa-obs">[observed]</span> <code>src/services/user.ts:2</code></p>
-        <pre class="fa-code"><code>${sql}</code></pre>
+        <pre class="fa-code" tabindex="0"><code>${sql}</code></pre>
       </div>
       <div class="fa-block" data-slot="impact">
         <span class="fa-mark" data-n="4" aria-hidden="true">4</span>
@@ -438,7 +438,7 @@ const hero = `
     </div>
     <div class="terminal" role="img" aria-label="Example terminal session running archsutra audit and showing three findings">
       <div class="term-bar"><span></span><span></span><span></span><b>~/shop-api</b></div>
-      <pre><code><span class="p">$</span> npx archsutra-ai audit . --output arch-report
+      <pre tabindex="0"><code><span class="p">$</span> npx archsutra-ai audit . --output arch-report
 
 <span class="m">Files scanned: 7   Stack: TypeScript, Node.js</span>
 <span class="m">Findings: 12  (critical 0, high 3, medium 7, low 2)</span>
@@ -524,7 +524,7 @@ Security <span class="bad">weak</span> &middot; Reliability <span class="m">not 
 <section class="wrap cta-band"><h2>See what your architecture is really doing</h2>
   <p class="section-lede">One command, no account, no key. Five minutes to a report you can open in a browser.</p>
   <div class="cta"><a class="btn primary" href="guides/getting-started.html">Get started in 5 minutes</a><a class="btn" href="${REPO}" rel="noopener">Star on GitHub</a></div>
-  <div class="code" style="max-width:520px;margin:18px auto 0;text-align:left"><button class="copy" type="button" aria-label="Copy command">Copy</button><pre><code>npx archsutra-ai audit .</code></pre></div>
+  <div class="code" style="max-width:520px;margin:18px auto 0;text-align:left"><button class="copy" type="button" aria-label="Copy command">Copy</button><pre tabindex="0"><code>npx archsutra-ai audit .</code></pre></div>
 </section>`;
 
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
