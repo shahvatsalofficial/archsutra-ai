@@ -2,7 +2,8 @@ name: Dependabot auto-merge
 
 # Turns on GitHub auto-merge for safe Dependabot updates. GitHub still waits for every required check on main,
 # so a failing update stays open for a person. Nothing from the pull request is checked out or run here.
-# GitHub Actions updates are not handled: the workflow token may not merge changes under .github/workflows.
+# GitHub Actions and Docker updates need a GitHub App (variable APP_ID, Dependabot secret APP_PRIVATE_KEY);
+# without it they are NOT_RUN and wait.
 # Kill switch: set the repository variable AUTOMERGE_ENABLED to false.
 
 on:
@@ -31,9 +32,21 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
+      # Action and base image updates change files the workflow token may not merge. A Dependabot run reads
+      # APP_PRIVATE_KEY from the Dependabot secrets.
+      - id: app
+        if: vars.APP_ID != '' && steps.meta.outputs.package-ecosystem != 'npm_and_yarn'
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
+        with:
+          app-id: ${{ vars.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-workflows: write
       - name: Enable auto-merge when the policy allows it
         env:
           GH_TOKEN: ${{ github.token }}
+          APP_TOKEN: ${{ steps.app.outputs.token }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
           PR_URL: ${{ github.event.pull_request.html_url }}
@@ -44,8 +57,12 @@ jobs:
         run: |
           # The safety net opens this issue when main is red after a bot merge. Closing it restarts auto-merge.
           stopped=$(gh issue list --repo "$REPO" --state open --limit 500 --json title --jq '[.[] | select(.title | startswith("Auto-merge stopped:"))] | length')
+          if [ "$ECOSYSTEM" != npm_and_yarn ] && [ -z "$APP_TOKEN" ]; then
+            echo "NOT_RUN: no GitHub App token, so this update waits."
+            exit 0
+          fi
           if [ "$stopped" = 0 ] && node scripts/automerge-policy.mjs; then
-            gh pr merge --auto --squash --match-head-commit "$HEAD_SHA" "$PR_URL"
+            GH_TOKEN="${APP_TOKEN:-$GH_TOKEN}" gh pr merge --auto --squash --match-head-commit "$HEAD_SHA" "$PR_URL"
           else
             gh pr merge --disable-auto "$PR_URL" || true
           fi
