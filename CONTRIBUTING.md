@@ -42,7 +42,7 @@ Small, focused PRs. Run `npm test`, `npm run verify`, and for redaction or heuri
 
 ## Dependency updates
 
-Dependabot opens them weekly. npm patch and minor updates merge by themselves once `ci-gate` is green (runtime dependencies: patch only). Never by themselves: major versions, GitHub Actions, a new or deprecated package, or a change outside `package.json` and `package-lock.json`. A stuck one gets the `needs-human` label and one comment. You can merge, close or comment `@dependabot rebase` on any of them. To stop all automatic merging, set the repository variable `AUTOMERGE_ENABLED` to `false`.
+Dependabot opens them weekly. npm patch and minor updates merge by themselves once `ci-gate` is green (runtime dependencies: patch only). GitHub Actions patch and minor updates merge by themselves only with the GitHub App, when nothing but pinned `uses:` lines change and each commit matches its tag; Docker base images may change digest or patch version. Never by themselves: major versions, a new action or package, a deprecated package, or a change to `release.yml`, the auto-merge workflows or the ruleset files. A stuck one gets the `needs-human` label and one comment. You can merge, close or comment `@dependabot rebase` on any of them. To stop all automatic merging, set the repository variable `AUTOMERGE_ENABLED` to `false`.
 
 ## Manual path
 
