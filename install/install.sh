@@ -3,4 +3,5 @@
 set -eu
 host="${1:?usage: install.sh <claude|cursor|codex|copilot|gemini> [--dry-run]}"
 shift || true
-exec npx --yes github:shahvatsalofficial/archsutra-ai install --host "$host" --target . "$@"
+# ARCHSUTRA_PACKAGE installs from a local tarball instead (used by the installer check).
+exec npx --yes "${ARCHSUTRA_PACKAGE:-github:shahvatsalofficial/archsutra-ai}" install --host "$host" --target . "$@"

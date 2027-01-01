@@ -1,0 +1,139 @@
+name: Checks
+
+# Container image, installers, a second secret scanner and the built docs site.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "23 4 * * 4"
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    name: Docker image build, run and scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Build and run the image
+        run: |
+          docker build -t archsutra:head .
+          docker run --rm --network none archsutra:head version
+          docker run --rm --network none -v "$PWD/fixtures:/fixtures:ro" archsutra:head audit /fixtures/clean-service --offline
+      - uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: archsutra:head
+          output-format: json
+          output-file: head.json
+          fail-build: false
+      - name: Build the base branch image
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git worktree add "$RUNNER_TEMP/base" "$BASE"
+          docker build -t archsutra:base "$RUNNER_TEMP/base"
+      - uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        if: github.event_name == 'pull_request'
+        with:
+          image: archsutra:base
+          output-format: json
+          output-file: base.json
+          fail-build: false
+      - name: Nothing fixable and High is new in this pull request
+        if: github.event_name == 'pull_request'
+        run: node scripts/image-vulns.mjs head.json base.json
+      - name: Full scan opens an issue
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! node scripts/image-vulns.mjs head.json 2> found.txt; then
+            title="Image scan: fixable High or Critical vulnerabilities"
+            open=$(gh issue list --state open --limit 500 --json title --jq "[.[] | select(.title == \"$title\")] | length")
+            if [ "$open" = 0 ]; then gh issue create --title "$title" --body-file found.txt; fi
+          fi
+
+  installers:
+    name: Installers (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/check-installers.mjs
+
+  gitleaks:
+    name: Second secret scanner (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      IMAGE: ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f # v8.30.1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: A planted fake key is found
+        run: |
+          mkdir "$RUNNER_TEMP/planted"
+          # Built at run time so that no key-shaped string is ever committed.
+          node -e "const c=require('node:crypto');console.log('token = \"ghp_'+c.randomBytes(27).toString('base64').replace(/[+\/=]/g,'a').slice(0,36)+'\"')" > "$RUNNER_TEMP/planted/config.txt"
+          code=0
+          docker run --rm -v "$RUNNER_TEMP/planted:/scan:ro" "$IMAGE" dir /scan --redact --exit-code 1 || code=$?
+          [ "$code" = 1 ]
+      - name: Scan the history
+        run: docker run --rm -v "$PWD:/repo:ro" "$IMAGE" git /repo --config /repo/.gitleaks.toml --redact --exit-code 1
+
+  docs-site:
+    name: Docs links and accessibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: The planted bad page is rejected
+        run: |
+          for check in check-links check-a11y; do
+            code=0; node "scripts/$check.mjs" fixtures/bad-site || code=$?
+            [ "$code" = 1 ]
+          done
+      - run: node scripts/check-links.mjs docs
+      - run: node scripts/check-a11y.mjs docs
+        env:
+          SCREENSHOTS: screenshots
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: docs-screenshots
+          path: screenshots
+          if-no-files-found: ignore

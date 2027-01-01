@@ -107,7 +107,7 @@ export function inlineDiagram(src: string): string {
   }).join('');
   const h = 24 + Math.ceil(Math.max(uniq.length, 1) / 3) * 58;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram" width="100%" viewBox="0 0 640 ${h}">${boxes || `<text x="12" y="28" font-size="14" fill="#15181e">No nodes</text>`}</svg>`;
-  return `${svg}<details><summary>Diagram source</summary><pre class="mermaid">${esc(src)}</pre></details>`;
+  return `${svg}<details><summary>Diagram source</summary><pre class="mermaid" tabindex="0">${esc(src)}</pre></details>`;
 }
 
 const diagram = (src: string, caption: string): string => `<figure class="diagram">${inlineDiagram(src)}<figcaption class="muted">${esc(caption)} Inline SVG. No CDN.</figcaption></figure>`;
@@ -117,7 +117,7 @@ function heatMap(r: AuditResult): string {
   const sevs = ['critical', 'high', 'medium', 'low', 'info'] as const;
   if (!cats.length) return '';
   const cell = (sev: string, cat: string) => r.findings.filter((f) => f.severity === sev && f.category === cat).length;
-  return `<h2>Severity by category</h2><div class="table-wrap"><table><thead><tr><th scope="col">Category</th>${sevs.map((s) => `<th scope="col">${s}</th>`).join('')}</tr></thead><tbody>${cats.map((cat) => `<tr><th scope="row">${esc(cat)}</th>${sevs.map((s) => `<td>${cell(s, cat)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return `<h2>Severity by category</h2><div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Category</th>${sevs.map((s) => `<th scope="col">${s}</th>`).join('')}</tr></thead><tbody>${cats.map((cat) => `<tr><th scope="row">${esc(cat)}</th>${sevs.map((s) => `<td>${cell(s, cat)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 
 function sevCounts(r: AuditResult): Record<string, number> {
@@ -136,7 +136,7 @@ export function renderAuditHtml(r: AuditResult, opts: HtmlOpts = {}): string {
 ${heatMap(r)}
 <p>Files scanned: <b>${r.map.coverage.filesScanned}</b>${r.map.coverage.truncated ? ' <span class="badge sev-high">truncated by budget</span>' : ''}. Stack observed: ${esc(r.map.ecosystems.join(', ') || 'none recognised')}.</p>
 ${r.scorecard.length ? `<h2>Scorecard</h2>
-<div class="table-wrap"><table><thead><tr><th scope="col">Category</th><th scope="col">Rating</th><th scope="col">Confidence</th><th scope="col">Basis</th></tr></thead><tbody>${r.scorecard.map((s) => `<tr><td>${esc(s.category)}</td><td><span class="badge ${ratingClass(s.rating)}">${esc(s.rating)}</span></td><td>${esc(s.confidence)}</td><td>${esc(s.basis)}</td></tr>`).join('')}</tbody></table></div>` : ''}
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Category</th><th scope="col">Rating</th><th scope="col">Confidence</th><th scope="col">Basis</th></tr></thead><tbody>${r.scorecard.map((s) => `<tr><td>${esc(s.category)}</td><td><span class="badge ${ratingClass(s.rating)}">${esc(s.rating)}</span></td><td>${esc(s.confidence)}</td><td>${esc(s.basis)}</td></tr>`).join('')}</tbody></table></div>` : ''}
 <h2>Findings</h2>
 ${r.findings.length ? `<div class="filters" role="group" aria-label="Filter by severity"><button type="button" data-sev="all" aria-pressed="true">All (${r.findings.length})</button>${(['critical', 'high', 'medium', 'low', 'info'] as const).filter((s) => c[s]).map((s) => `<button type="button" data-sev="${s}" aria-pressed="false">${s} (${c[s]})</button>`).join('')}</div>${r.findings.map(findingHtml).join('\n')}` : '<p class="notice">No findings from the implemented rules. This does not prove the absence of problems.</p>'}
 <h2>Scope and blind spots</h2>
@@ -150,12 +150,12 @@ export function renderCurrentStateHtml(map: ArchMap, opts: HtmlOpts = {}): strin
   const row = (k: string, v: string): string => `<tr><th scope="row">${k}</th><td>${esc(v || 'none detected')}</td></tr>`;
   const body = `
 <h2 style="border-top:0;margin-top:0">Stack</h2>
-<div class="table-wrap"><table><tbody>${row('Ecosystems', map.ecosystems.join(', '))}${row('Frameworks (from manifests)', map.frameworks.join(', '))}${row('Datastores / messaging (from manifests)', map.datastores.join(', '))}${row('Infrastructure files', map.infra.join(', '))}${row('Entry points', map.entrypoints.join(', '))}</tbody></table></div>
+<div class="table-wrap" tabindex="0"><table><tbody>${row('Ecosystems', map.ecosystems.join(', '))}${row('Frameworks (from manifests)', map.frameworks.join(', '))}${row('Datastores / messaging (from manifests)', map.datastores.join(', '))}${row('Infrastructure files', map.infra.join(', '))}${row('Entry points', map.entrypoints.join(', '))}</tbody></table></div>
 <h2>System context (C4 level 1, inferred from manifests)</h2>
 ${diagram(mermaidContext(map), 'Diagram source is shown if it cannot be rendered offline.')}
 <h2>Modules and dependencies (observed imports)</h2>
 ${diagram(mermaidContainers(map), 'Numbers on arrows are import counts.')}
-<div class="table-wrap"><table><thead><tr><th scope="col">Module</th><th scope="col">Files</th><th scope="col">Lines</th><th scope="col">Languages</th></tr></thead><tbody>${map.modules.slice(0, 40).map((m) => `<tr><td><code>${esc(m.name)}</code></td><td>${m.files}</td><td>${m.lines}</td><td>${esc(m.ecosystems.join(', '))}</td></tr>`).join('')}</tbody></table></div>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Module</th><th scope="col">Files</th><th scope="col">Lines</th><th scope="col">Languages</th></tr></thead><tbody>${map.modules.slice(0, 40).map((m) => `<tr><td><code>${esc(m.name)}</code></td><td>${m.files}</td><td>${m.lines}</td><td>${esc(m.ecosystems.join(', '))}</td></tr>`).join('')}</tbody></table></div>
 <h2>Dependency cycles</h2>
 ${map.cycles.length ? `<ul>${map.cycles.map((cy) => `<li><code>${esc(cy.join(' <-> '))}</code></li>`).join('')}</ul>` : '<p class="muted">None detected at module level.</p>'}
 <h2>Blind spots</h2>
@@ -239,7 +239,7 @@ function markdownBody(markdown: string): { html: string; mermaid: boolean } {
       if (lang === 'mermaid') {
         mermaid = true;
         blocks.push(`<figure class="diagram">${inlineDiagram(code)}</figure>`);
-      } else blocks.push(`<pre><code>${esc(code)}</code></pre>`);
+      } else blocks.push(`<pre tabindex="0"><code>${esc(code)}</code></pre>`);
       continue;
     }
     if (!line.trim()) {
@@ -273,7 +273,7 @@ function markdownBody(markdown: string): { html: string; mermaid: boolean } {
       }
       const th = head.map((c) => `<th scope="col">${inlineMd(c)}</th>`).join('');
       const tb = rows.map((r) => `<tr>${r.map((c) => `<td>${inlineMd(c)}</td>`).join('')}</tr>`).join('');
-      blocks.push(`<div class="table-wrap"><table><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table></div>`);
+      blocks.push(`<div class="table-wrap" tabindex="0"><table><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table></div>`);
       continue;
     }
     const item = /^(\s*)([-*]|\d+\.)\s+(.*)$/.exec(line);
@@ -316,7 +316,7 @@ export function renderOverviewHtml(r: AuditResult, opts: HtmlOpts = {}): string 
   const c = sevCounts(r);
   const body = `
 <h2 style="border-top:0;margin-top:0">Reports</h2>
-<div class="table-wrap"><table><thead><tr><th scope="col">Report</th><th scope="col">What it shows</th><th scope="col">Formats</th></tr></thead><tbody>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Report</th><th scope="col">What it shows</th><th scope="col">Formats</th></tr></thead><tbody>
 <tr><td><a href="audit-report.html">Audit report</a></td><td>${r.findings.length} finding(s): ${c.critical} critical, ${c.high} high, ${c.medium} medium, ${c.low} low, ${c.info} info; scorecard; blind spots</td><td><a href="audit-report.html">HTML</a>, <a href="audit-report.md">Markdown</a>, <a href="findings.json">JSON</a>, <a href="findings.sarif">SARIF</a></td></tr>
 <tr><td><a href="current-state.html">Current state</a></td><td>Stack, system context and module diagrams, dependency cycles</td><td><a href="current-state.html">HTML</a>, <a href="current-state.md">Markdown</a></td></tr>
 <tr><td>Artifact register</td><td>SHA-256 of every generated file</td><td><a href="architecture-register.json">JSON</a></td></tr>

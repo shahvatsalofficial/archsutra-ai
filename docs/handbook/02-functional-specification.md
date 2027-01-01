@@ -104,7 +104,7 @@ Twelve roles with a fixed contract (purpose, when to invoke, inputs, tools and p
 | N-04 | Portability | Node 20+ | CI on Ubuntu and Windows. macOS is not in CI |
 | N-05 | Supply chain | Zero runtime dependencies | CI `npm ls --omit=dev` |
 | N-06 | Determinism | Same input, same findings and IDs | repeated eval runs |
-| N-07 | Accessibility (docs site) | Semantic HTML, keyboard navigation, contrast, reduced motion | [site notes](04-architecture.md#documentation-site) |
+| N-07 | Accessibility (docs site) | Semantic HTML, keyboard navigation, contrast, reduced motion | [site notes](04-architecture.md#8-documentation-site) |
 
 ## 5. Primary scenarios
 
@@ -118,4 +118,4 @@ Twelve roles with a fixed contract (purpose, when to invoke, inputs, tools and p
 
 ## 6. Acceptance tests
 
-Each requirement marked **T** maps to an automated test in `test/archsutra.test.mjs` or `test/eval.test.mjs`. The mapping is in [Testing and proof](08-testing-and-proof.md#requirement-to-test-map).
+Each requirement marked **T** maps to an automated test in `test/archsutra.test.mjs` or `test/eval.test.mjs`. The mapping is in [Testing and proof](08-testing-and-proof.md#9-requirement-to-test-map).
