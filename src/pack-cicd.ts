@@ -357,7 +357,8 @@ function scanDockerfile(rel: string, lines: string[], ctx: CicdContext): PackHit
     const e = /^(?:ENV|ARG)\s+(\w*(?:PASSWORD|SECRET|TOKEN|API_?KEY|PRIVATE_KEY)\w*)(?:\s*=\s*|\s+)(\S+)/i.exec(t);
     if (e && !/^\$/.test(e[2]) && !/^["']?\$/.test(e[2]) && e[2].replace(/["']/g, '').length >= 4) add('AS-DK-002', n, `${t.split(/[=\s]/)[0]} ${e[1]}=[REDACTED]`);
     if (/^(?:COPY|ADD)\s+(?:--\S+\s+)*\.\s+\S+/i.test(t)) copyAll ??= n;
-    if (/^HEALTHCHECK\s/i.test(t)) health = true;
+    if (/^HEALTHCHECK\s+(?:--\S+\s+)*NONE(?:\s|$)/i.test(t)) health = false;
+    else if (/^HEALTHCHECK\s/i.test(t)) health = true;
     if (/^RUN\b.*\bapt(?:-get)?\s+install\b/i.test(t) && !/\bapt(?:-get)?\s+install\b[^|;&]*=\S/i.test(t)) aptInstall ??= n;
     if (/^(?:CMD|ENTRYPOINT)\s+(?!\[)\S/i.test(t) && !/^(?:CMD|ENTRYPOINT)\s+\[/.test(t)) add('AS-DK-006', n, t);
   }

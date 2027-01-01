@@ -232,7 +232,9 @@ test('every CI/CD rule has a must-fire sample and the safe form stays silent', (
   fire('Dockerfile', 'FROM node:22\nCMD ["node", "server.js"]', 'AS-DK-005');
   fire('Dockerfile', 'FROM node:22 AS builder\nHEALTHCHECK CMD true\nFROM node:22-slim\nCMD ["node", "server.js"]', 'AS-DK-005');
   quiet('Dockerfile', 'FROM node:22\nHEALTHCHECK CMD true\nCMD ["node", "server.js"]', 'AS-DK-005');
-  quiet('Dockerfile', 'FROM node:22\nHEALTHCHECK NONE\nCMD ["node", "server.js"]', 'AS-DK-005');
+  fire('Dockerfile', 'FROM node:22\nHEALTHCHECK NONE\nCMD ["node", "server.js"]', 'AS-DK-005');
+  fire('Dockerfile', 'FROM node:22\nHEALTHCHECK CMD true\nHEALTHCHECK NONE\nCMD ["node", "server.js"]', 'AS-DK-005');
+  quiet('Dockerfile', 'FROM node:22\nHEALTHCHECK NONE\nHEALTHCHECK CMD true\nCMD ["node", "server.js"]', 'AS-DK-005');
   quiet('Dockerfile', 'FROM node:22 AS builder\nFROM node:22-slim\nHEALTHCHECK CMD true\nCMD ["node", "server.js"]', 'AS-DK-005');
   fire('Dockerfile', 'FROM node:22\nCMD node server.js', 'AS-DK-006');
   quiet('Dockerfile', 'FROM node:22\nCMD ["node", "server.js"]', 'AS-DK-006');
