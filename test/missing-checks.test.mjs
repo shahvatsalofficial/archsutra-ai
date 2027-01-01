@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import Module from 'node:module';
 import { test } from 'node:test';
 import { parse } from 'yaml';
-import { brokenLinks } from '../scripts/check-links.mjs';
+import { brokenLinks, withoutSamples } from '../scripts/check-links.mjs';
 import { newFindings } from '../scripts/image-vulns.mjs';
 
 test('VS Code extension loads and registers its command with a stubbed vscode module', () => {
@@ -37,6 +37,12 @@ test('link check: the built site resolves, the planted bad page does not', () =>
   assert.deepEqual(brokenLinks('docs'), []);
   const bad = brokenLinks('fixtures/bad-site');
   assert.equal(bad.length, 2, bad.join('\n'));
+});
+
+test('sample markup is removed even when a tag is nested inside itself', () => {
+  assert.equal(withoutSamples('<p>keep</p><script>href="missing.html"</script>'), '<p>keep</p>');
+  assert.doesNotMatch(withoutSamples('<scr<script>ipt>alert(1)</script>'), /<script/i);
+  assert.match(withoutSamples('<a href="gone.html">x</a>'), /href="gone.html"/);
 });
 
 const match = (id, severity, state) => ({ vulnerability: { id, severity, fix: { state } }, artifact: { name: 'p' } });

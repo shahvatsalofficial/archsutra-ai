@@ -12,13 +12,24 @@ export const pages = (dir) => readdirSync(dir, { recursive: true }).map(String).
 
 const idsOf = (html) => new Set([...html.matchAll(/\s(?:id|name)="([^"]+)"/g)].map((m) => m[1]));
 
+/** Drop script, style, pre and code blocks. Repeat until stable so a nested opener cannot survive one pass. */
+export function withoutSamples(html) {
+  const block = /<(script|style|pre|code)\b[\s\S]*?<\/\1>/gi;
+  let prev;
+  do {
+    prev = html;
+    html = html.replace(block, '');
+  } while (html !== prev);
+  return html;
+}
+
 export function brokenLinks(dir) {
   const list = pages(dir);
   if (!list.length) return [`NOT_RUN: no HTML pages in ${dir}`];
   const problems = [];
   for (const page of list) {
     // Code samples show markup as text; they are not links.
-    const html = readFileSync(path.join(dir, page), 'utf8').replace(/<(script|style|pre|code)\b[\s\S]*?<\/\1>/g, '');
+    const html = withoutSamples(readFileSync(path.join(dir, page), 'utf8'));
     for (const [, url] of html.matchAll(/\s(?:href|src)="([^"]*)"/g)) {
       if (!url || /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(url)) continue;
       const [file, anchor] = url.split('#');
