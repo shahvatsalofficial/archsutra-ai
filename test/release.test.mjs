@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { autotag, guard, smoke } from '../scripts/release.mjs';
+import { autotag, autotagWhenReady, guard, smoke } from '../scripts/release.mjs';
 import { pin, prepare, repoFiles, stale } from '../scripts/release-prepare.mjs';
 
 const REPO = 'o/r';
@@ -79,6 +79,41 @@ test('auto tag creates nothing for a red commit or an unreadable tag', () => {
     return broken.gh(args);
   }), /500/);
   assert.throws(() => autotag({ repo: REPO, sha: 'x' }, broken.gh), /not a commit id/);
+});
+
+test('auto tag does not wait when CI is already green', () => {
+  const run = fakeGh();
+  const pauses = [];
+  assert.equal(autotagWhenReady({ repo: REPO, sha: SHA, tries: 2, pause: () => pauses.push(1) }, run.gh), 'tagged v1.1.0');
+  assert.equal(pauses.length, 0);
+});
+
+test('auto tag waits while CI or ci-gate is still open, then tags', () => {
+  let ci = 'queued';
+  const run = fakeGh();
+  const gh = (args) => {
+    if ((args[1] ?? '').includes('/actions/workflows/ci.yml/runs')) {
+      return JSON.stringify({ workflow_runs: [{ status: ci === 'queued' ? 'in_progress' : 'completed', conclusion: ci === 'queued' ? null : 'success', created_at: '1' }] });
+    }
+    return run.gh(args);
+  };
+  const pauses = [];
+  assert.equal(autotagWhenReady({ repo: REPO, sha: SHA, tries: 3, pauseMs: 1, pause: () => { pauses.push(1); ci = 'success'; } }, gh), 'tagged v1.1.0');
+  assert.equal(pauses.length, 1);
+});
+
+test('auto tag stops after the wait when CI stays red', () => {
+  const red = fakeGh({ ci: 'failure' });
+  assert.throws(() => autotagWhenReady({ repo: REPO, sha: SHA, tries: 2, pauseMs: 1, pause: () => {} }, red.gh), /CI is not green/);
+  assert.ok(!red.calls.some((c) => c.includes('ref=refs/tags')));
+});
+
+test('auto release starts from a push or a dispatch, never from workflow_run', () => {
+  const yml = readFileSync(new URL('../.github/workflows/auto-release.yml', import.meta.url), 'utf8');
+  assert.match(yml, /push:\n\s+branches: \[main\]/);
+  assert.match(yml, /workflow_dispatch:/);
+  assert.doesNotMatch(yml, /^\s+workflow_run:/m);
+  assert.match(yml, /github\.sha/);
 });
 
 test('the smoke check reports a wrong or failing install', () => {

@@ -42,7 +42,7 @@ Small, focused PRs. Run `npm test`, `npm run verify`, and for redaction or heuri
 
 ## Dependency updates
 
-Dependabot opens them weekly. npm patch and minor updates merge by themselves once `ci-gate` is green (runtime dependencies: patch only). GitHub Actions patch and minor updates merge by themselves only with the GitHub App, when nothing but pinned `uses:` lines change and each commit matches its tag; Docker base images may change digest or patch version. Never by themselves: major versions, a new action or package, a deprecated package, or a change to `release.yml`, the auto-merge workflows or the ruleset files. A stuck one gets the `needs-human` label and one comment. You can merge, close or comment `@dependabot rebase` on any of them. To stop all automatic merging, set the repository variable `AUTOMERGE_ENABLED` to `false`.
+Dependabot opens them weekly. npm patch and minor updates merge by themselves once `ci-gate` is green (runtime dependencies: patch only). GitHub Actions patch and minor updates merge by themselves only with the GitHub App, when nothing but pinned `uses:` lines change and each commit matches its tag; Docker base images may change digest or patch version. Never by themselves: major versions, a new action or package, a deprecated package, or a change to `release.yml`, `auto-release.yml`, the auto-merge workflows or the ruleset files. A stuck one gets the `needs-human` label and one comment. You can merge, close or comment `@dependabot rebase` on any of them. To stop all automatic merging, set the repository variable `AUTOMERGE_ENABLED` to `false`.
 
 ## Manual path
 
@@ -57,7 +57,7 @@ Each command needs a signed-in `gh` with write access.
 | Stop auto-merge | `npm run maintain -- stop` |
 | Restart auto-merge | `npm run maintain -- restart` |
 
-A scheduled safety net checks the tip of `main`. If a bot commit turned it red, it opens an `Auto-merge stopped:` issue and a revert pull request (the pull request needs the GitHub App; without it that step is NOT_RUN). A person's commit is never reverted. No release is made unless CI is green for the tagged commit.
+A scheduled safety net checks the tip of `main`. If a bot commit turned it red, it opens an `Auto-merge stopped:` issue and a revert pull request (the pull request needs the GitHub App; without it that step is NOT_RUN). A person's commit is never reverted. When CI on the tip is green, the sweep starts `auto-release.yml`, because a bot merge starts no push workflow. No release is made unless CI is green for the tagged commit.
 
 ## Good first issues
 

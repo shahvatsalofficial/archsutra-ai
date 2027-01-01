@@ -4,7 +4,7 @@
 //
 // Release guard, auto tag and post-publish check.
 //   node scripts/release.mjs guard <tag> <sha>   exit 0 only if this commit may be published
-//   node scripts/release.mjs autotag <sha>       tag and dispatch release.yml when <sha> raised the version
+//   node scripts/release.mjs autotag <sha>       wait for CI, then tag and dispatch release.yml when <sha> raised the version
 //   node scripts/release.mjs smoke <version>     install the published package and audit a fixture
 
 import { execFileSync } from 'node:child_process';
@@ -61,6 +61,9 @@ const newer = (a, b) => {
   return i >= 0 && x[i] > y[i];
 };
 
+const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+const stillWaiting = (message) => /CI is not green|no green ci-gate/.test(message);
+
 /** Tag <sha> and start the release, only when this commit raised the version. Safe to run twice. */
 export function autotag({ repo, sha }, gh = ghCli) {
   if (!SHA.test(sha)) throw new Error('not a commit id');
@@ -76,6 +79,21 @@ export function autotag({ repo, sha }, gh = ghCli) {
   gh(['api', `repos/${repo}/git/refs`, '-f', `ref=refs/tags/${tag}`, '-f', `sha=${sha}`]);
   gh(['workflow', 'run', 'release.yml', '--repo', repo, '--ref', tag]);
   return `tagged ${tag}`;
+}
+
+/** Same as autotag, but a push can start before CI and ci-gate finish. Retries only those two waits. */
+export function autotagWhenReady({ repo, sha, tries = 60, pauseMs = 20000, pause = sleep } = {}, gh = ghCli) {
+  let last;
+  for (let n = 0; n < tries; n += 1) {
+    try {
+      return autotag({ repo, sha }, gh);
+    } catch (error) {
+      last = error;
+      if (!stillWaiting(String(error.message)) || n === tries - 1) throw error;
+      pause(pauseMs);
+    }
+  }
+  throw last;
 }
 
 const npmCli = (args, cwd) =>
@@ -111,7 +129,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     if (!problems.length) console.log(`release guard: ${first} may be published`);
     process.exit(problems.length ? 1 : 0);
   } else if (command === 'autotag') {
-    console.log(`auto release: ${autotag({ repo, sha: first ?? '' })}`);
+    console.log(`auto release: ${autotagWhenReady({ repo, sha: first ?? '' })}`);
   } else if (command === 'smoke') {
     const failure = smoke(first ?? '');
     console.log(failure ? `smoke: ${failure}` : `smoke: archsutra-ai@${first} installs and audits`);

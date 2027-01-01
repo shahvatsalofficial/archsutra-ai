@@ -5,6 +5,7 @@
 // After-merge safety net. A merge made with the workflow token starts no push workflows, so a
 // scheduled sweep looks at the tip of main:
 //   no CI result        -> dispatch CI
+//   green CI            -> dispatch auto-release (a bot merge starts no push workflow)
 //   red, bot commit     -> stop auto-merge (open the stop issue) and open a revert pull request
 //   red, human commit   -> open an issue only; a person's commit is never reverted
 // Usage: node scripts/safety-net.mjs                     sweep (needs REPO)
@@ -69,6 +70,7 @@ export function sweep(repo, { gh = ghCli, git = gitCli, canOpenPr = false } = {}
     const runs = ciRuns(repo, head.sha, gh);
     const action = decide({ author: head.author?.login, runs });
     if (action === 'dispatch') gh(['workflow', 'run', 'ci.yml', '--repo', repo, '--ref', 'main']);
+    if (action === 'nothing' && ciState(runs) === 'green') gh(['workflow', 'run', 'auto-release.yml', '--repo', repo, '--ref', 'main']);
     if (action === 'issue' || action === 'revert') {
       const link = runs[0].html_url;
       const short = head.sha.slice(0, 8);

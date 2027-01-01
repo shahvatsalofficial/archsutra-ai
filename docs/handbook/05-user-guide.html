@@ -120,8 +120,37 @@ jobs:
 <h2 id="9-troubleshooting">9. Troubleshooting<a class="anchor" href="#9-troubleshooting" aria-label="Link to this section">#</a></h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 2: 9. Troubleshooting"><table><thead><tr><th scope="col">Symptom</th><th scope="col">Cause</th><th scope="col">Fix</th></tr></thead><tbody><tr><td><code>Unknown command</code></td><td>typo</td><td><code>archsutra --help</code></td></tr><tr><td><code>Blocked: N conflicting file(s)</code></td><td>a file already exists</td><td><code>--dry-run</code> to inspect; <code>--force</code> to overwrite with backup</td></tr><tr><td>Scan says TRUNCATED</td><td>repo larger than limits</td><td>run on a subdirectory, or see <a href="03-technical-specification.html#32-fsutilts">technical spec</a></td></tr><tr><td>No findings but you expect some</td><td>rule coverage is limited</td><td>see <a href="12-rule-catalog.html">rule catalog</a> and the blind spots in the report</td></tr><tr><td>Skill not discovered in IDE</td><td>host layout changed or unsupported version</td><td>run <code>doctor</code>, check <a href="09-compatibility-and-roadmap.html">compatibility</a>, open a smoke-test issue</td></tr><tr><td><code>npx</code> fails to build</td><td>Node &lt; 20 or no Git</td><td>upgrade Node; install Git</td></tr><tr><td>PowerShell blocks <code>install.ps1</code></td><td>execution policy</td><td>use <code>npx</code> directly instead</td></tr></tbody></table></div>
 <h2 id="10-good-practice">10. Good practice<a class="anchor" href="#10-good-practice" aria-label="Link to this section">#</a></h2>
-<ol><li>Run <code>audit</code> on a clean branch and commit the report as a baseline.</li><li>Fix critical and high findings first; record decisions as ADRs.</li><li>Add <code>--fail-on high</code> to CI after the baseline is clean.</li><li>Re-run after major refactors; compare findings by rule ID.</li><li>Never treat a clean report as a security sign-off.</li></ol></article><nav class="pn" aria-label="Previous and next page"><a class="prev" href="04-architecture.html"><small>Previous</small><span>Architecture</span></a><a class="next" href="06-cli-reference.html"><small>Next</small><span>CLI reference</span></a></nav><p class="edit"><a href="https://github.com/shahvatsalofficial/archsutra-ai/edit/main/docs/handbook/05-user-guide.md" rel="noopener">Edit this page on GitHub</a></p></main>
-  <aside class="rail"><nav class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li class="l2"><a href="#1-requirements">1. Requirements</a></li><li class="l2"><a href="#2-run-without-installing">2. Run without installing</a></li><li class="l2"><a href="#3-your-first-audit">3. Your first audit</a></li><li class="l2"><a href="#4-generate-a-documentation-set">4. Generate a documentation set</a></li><li class="l2"><a href="#5-install-the-skills-into-your-ai-ide">5. Install the skills into your AI IDE</a></li><li class="l2"><a href="#6-use-the-skills">6. Use the skills</a></li><li class="l2"><a href="#7-use-in-ci">7. Use in CI</a></li><li class="l2"><a href="#8-reading-a-finding">8. Reading a finding</a></li><li class="l2"><a href="#9-troubleshooting">9. Troubleshooting</a></li><li class="l2"><a href="#10-good-practice">10. Good practice</a></li></ul></nav></aside>
+<ol><li>Run <code>audit</code> on a clean branch and commit the report as a baseline.</li><li>Fix critical and high findings first; record decisions as ADRs.</li><li>Add <code>--fail-on high</code> to CI after the baseline is clean.</li><li>Re-run after major refactors; compare findings by rule ID.</li><li>Never treat a clean report as a security sign-off.</li></ol>
+<h3 id="baseline-workflow-baseline-createupdate-and---fail-on-new">Baseline workflow (<code>baseline create|update</code> and <code>--fail-on-new</code>)<a class="anchor" href="#baseline-workflow-baseline-createupdate-and---fail-on-new" aria-label="Link to this section">#</a></h3>
+<p>Use a baseline file to fail CI only when new finding locations appear (or when a baseline location changes severity) at or above <code>--fail-on</code>:</p>
+<ul><li><code>archsutra baseline create [path]</code> writes <code>.archsutra/baseline.json</code> (or <code>--baseline &lt;file&gt;</code>) and refuses to overwrite an existing file.</li><li><code>archsutra baseline update [path]</code> refreshes the baseline file with the current findings.</li><li><code>archsutra audit [path] --fail-on-new [--fail-on &lt;severity&gt;] [--baseline &lt;file&gt;]</code> exits <code>1</code> only for locations not in the baseline (or with a changed severity) at <code>--fail-on</code> or above.</li></ul>
+<p>Add <code>--dry-run</code> to <code>baseline create</code> or <code>baseline update</code> to preview what would be written without modifying disk.</p>
+<h4 id="smoke-example">Smoke example<a class="anchor" href="#smoke-example" aria-label="Link to this section">#</a></h4>
+<p>Starting from a clean directory containing a <code>Dockerfile</code> with <code>FROM node:22</code> and <code>CMD [&quot;node&quot;, &quot;server.js&quot;]</code>:</p>
+<div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sh"># 1. Record the initial baseline (2 existing locations: AS-OPS-003, AS-DK-005).
+archsutra baseline create .
+# -&gt; Wrote &lt;dir&gt;/.archsutra/baseline.json (2 location(s)). Commit it, then gate with: archsutra audit . --fail-on-new
+# exit 0
+
+# 2. Gate against the baseline with no changes.
+archsutra audit . --fail-on-new --fail-on info
+# -&gt; 0 location(s) not in the baseline.
+# exit 0
+
+# 3. Change CMD to shell form (`CMD node server.js`), introducing AS-DK-006.
+archsutra audit . --fail-on-new --fail-on info
+# -&gt; 1 location(s) not in the baseline.
+# exit 1
+
+# 4. Accept the updated state into the baseline and re-check.
+archsutra baseline update .
+# -&gt; Wrote &lt;dir&gt;/.archsutra/baseline.json (3 location(s)). Commit it, then gate with: archsutra audit . --fail-on-new
+# exit 0
+
+archsutra audit . --fail-on-new --fail-on info
+# -&gt; 0 location(s) not in the baseline.
+# exit 0</code></pre></div></article><nav class="pn" aria-label="Previous and next page"><a class="prev" href="04-architecture.html"><small>Previous</small><span>Architecture</span></a><a class="next" href="06-cli-reference.html"><small>Next</small><span>CLI reference</span></a></nav><p class="edit"><a href="https://github.com/shahvatsalofficial/archsutra-ai/edit/main/docs/handbook/05-user-guide.md" rel="noopener">Edit this page on GitHub</a></p></main>
+  <aside class="rail"><nav class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li class="l2"><a href="#1-requirements">1. Requirements</a></li><li class="l2"><a href="#2-run-without-installing">2. Run without installing</a></li><li class="l2"><a href="#3-your-first-audit">3. Your first audit</a></li><li class="l2"><a href="#4-generate-a-documentation-set">4. Generate a documentation set</a></li><li class="l2"><a href="#5-install-the-skills-into-your-ai-ide">5. Install the skills into your AI IDE</a></li><li class="l2"><a href="#6-use-the-skills">6. Use the skills</a></li><li class="l2"><a href="#7-use-in-ci">7. Use in CI</a></li><li class="l2"><a href="#8-reading-a-finding">8. Reading a finding</a></li><li class="l2"><a href="#9-troubleshooting">9. Troubleshooting</a></li><li class="l2"><a href="#10-good-practice">10. Good practice</a></li><li class="l3"><a href="#baseline-workflow-baseline-createupdate-and---fail-on-new">Baseline workflow (baseline create|update and --fail-on-new)</a></li></ul></nav></aside>
 </div>
 <footer class="footer">
   <div class="footer-inner">
