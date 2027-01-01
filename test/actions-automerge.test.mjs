@@ -26,6 +26,7 @@ test('actions: everything else waits', () => {
     unknownType: actions(good, { updateType: '' }),
     tagMismatch: actions(good, { sha: oldSha }),
     release: actions(good, { filename: '.github/workflows/release.yml' }),
+    autoRelease: actions(good, { filename: '.github/workflows/auto-release.yml' }),
     automerge: actions(good, { filename: '.github/workflows/dependabot-automerge.yml' }),
     ruleset: actions(good, { filename: '.github/rulesets/main.json' }),
     newAction: actions(`${good}\n+${uses('evil/action', newSha, 'v1')}`),

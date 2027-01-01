@@ -90,11 +90,11 @@ Every commit needs `Signed-off-by` (`git commit -s`). See [DCO.md](../../DCO.md)
 
 ## 9. Release process (maintainers)
 
-1. Update `CHANGELOG.md` and `package.json` version (semantic versioning).
+1. Run `npm run release:prepare X.Y.Z` so `CHANGELOG.md`, `package.json` and every other pin name the new version.
 2. `npm test`, `npm run verify`, `npm run coverage`, `node scripts/eval.mjs`, `node scripts/labeled-recall.mjs <workdir>`, `node scripts/bench.mjs`, `node scripts/build-docs.mjs`.
 3. Regenerate proof files under `docs/proof/` and sample outputs.
 4. Commit, push, wait for CI (Ubuntu and Windows, Node 20, 22, and 24, plus Ubuntu on the newest Node).
-5. Push the tag `vX.Y.Z`; the `Release` workflow creates the release with tarball, SBOMs, checksums and a GitHub attestation ([Supply chain and release](15-supply-chain-and-release.md)).
+5. When that version raise is on green `main` and `ci-gate` passed, `auto-release.yml` creates tag `vX.Y.Z` and starts `release.yml`. The same version twice creates no second tag. A manual tag or dispatch still runs the same guard: the tag must match `package.json`, the commit must be on `main`, and CI and `ci-gate` must be green. The `Release` workflow creates the release with tarball, SBOMs, checksums and a GitHub attestation ([Supply chain and release](15-supply-chain-and-release.md)).
 6. npm: versions up to 0.1.5 are published and cannot be replaced. The next version needs `npm publish --provenance` from Actions. The name `archsutra` (no `-ai`) was still unclaimed on 2026-11-06; do not publish the parent-folder stub.
 
 ## 10. Regenerating the documentation site

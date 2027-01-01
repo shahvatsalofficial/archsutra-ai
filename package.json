@@ -83,7 +83,8 @@
     "maintain": "node scripts/maintain.mjs",
     "check:links": "node scripts/check-links.mjs docs",
     "check:a11y": "node scripts/check-a11y.mjs docs",
-    "check:installers": "node scripts/check-installers.mjs"
+    "check:installers": "node scripts/check-installers.mjs",
+    "release:prepare": "node scripts/release-prepare.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

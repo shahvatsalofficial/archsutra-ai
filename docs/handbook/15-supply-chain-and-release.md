@@ -22,16 +22,12 @@
 
 ## Release procedure
 
-1. Update `CHANGELOG.md` and the version in `package.json`, `CITATION.cff`, `llms.txt` and the docs (`node scripts/build-docs.mjs` reads the version).
+1. Run `npm run release:prepare X.Y.Z`. It updates `CHANGELOG.md`, `package.json`, `CITATION.cff`, `llms.txt` and the other pins. `node scripts/build-docs.mjs` reads the version from `package.json`.
 2. Run `npm test`, `npm run verify`, `npm run mutation`, `npm run canary`, `node scripts/eval.mjs`, `node scripts/labeled-recall.mjs <workdir>`, `node scripts/bench.mjs`, `node scripts/build-docs.mjs`.
 3. For a release candidate, run `npm run canary:run` (shallow-clones the 100 repos in `docs/proof/canary/repos.txt` and audits each). Compare the new findings digests with the previous release baseline using `node scripts/canary.mjs --compare old.json new.json`. Any unexpected delta blocks the release.
 4. Commit with sign-off (`git commit -s`), push, wait for the CI matrix, Quality (including mutation and canary self-check), and CodeQL.
-5. Tag and push the tag:
-   ```bash
-   git tag -s vX.Y.Z -m "ArchSutra AI vX.Y.Z"   # or an unsigned annotated tag: git tag -a
-   git push origin vX.Y.Z
-   ```
-6. The `Release` workflow runs tests again, then publishes the release with the tarball, `sbom-production.cdx.json`, `sbom-full.cdx.json`, `SHA256SUMS` and the attestation.
+5. A merged version raise on green `main` is tagged by `auto-release.yml` after CI and `ci-gate` pass. A person may still push a tag. Either way the guard refuses a tag whose commit is not on `main`, whose CI or `ci-gate` is not green, or whose name differs from `package.json`.
+6. The `Release` workflow runs the same guard and the tests again, then publishes the release with the tarball, `sbom-production.cdx.json`, `sbom-full.cdx.json`, `SHA256SUMS` and the attestation.
 7. Verify (see below) and update `docs/handbook/13-trust-and-assurance.md`.
 
 ## Rollback

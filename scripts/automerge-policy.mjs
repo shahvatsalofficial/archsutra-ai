@@ -14,7 +14,7 @@ const names = (pkg) => new Set(KINDS.flatMap((k) => Object.keys(pkg[k] ?? {})));
 const deprecated = (lock) => new Set(Object.entries(lock.packages ?? {}).filter(([, v]) => v.deprecated).map(([k, v]) => `${k}@${v.version}`));
 
 // Workflows that release or that hold a write token never change by themselves.
-const PROTECTED = /(^|\/)(release|dependabot-automerge|dependabot-update|safety-net)\.yml$/;
+const PROTECTED = /(^|\/)(release|auto-release|dependabot-automerge|dependabot-update|safety-net)\.yml$/;
 const USES = /^\s*(?:-\s+)?uses:\s*([\w.-]+\/[\w./-]+)@([0-9a-f]{40})\s+#\s*(v\d+(?:\.\d+){0,2})\s*$/;
 const FROM = /^FROM\s+(\S+?):(\S+?)@sha256:[0-9a-f]{64}(\s+AS\s+\S+)?\s*$/i;
 

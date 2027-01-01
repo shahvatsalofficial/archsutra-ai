@@ -4,6 +4,9 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- Release is guarded: tag must match `package.json`, be on main and have passed CI and `ci-gate`. A version raise merged to a green main is tagged and published by `auto-release.yml`. `npm run release:prepare <version>` updates every pin. (OSC-2014)
+- Auto release waits on a push to main until CI and `ci-gate` pass. The safety net starts the same workflow when a bot merge skipped the push. The workflow does not use `workflow_run`. (OSC-2014)
+
 ### Added
 - Checks for the Docker image (build, run, scan for new fixable High findings), the installers on Windows and Linux, a second secret scanner, and the built docs (internal links, anchors, axe at 390 and 1440 px). Pages deploys only a commit that passed them.
 
@@ -155,6 +158,8 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 - `--plain` and `--lang en|hi|gu|es|de|ja`. Unknown language is `AS-E002`.
 
 ## Unreleased
+
+- Release is guarded: tag must match `package.json`, be on main and have passed CI and `ci-gate`. A version raise merged to a green main is tagged and published by `auto-release.yml`. `npm run release:prepare <version>` updates every pin. (OSC-2014)
 
 ### CI
 - OpenSSF Scorecard job writes JSON and fails when the overall score or any check drops below [`docs/proof/scorecard-floor.json`](docs/proof/scorecard-floor.json) (floor 7.2 on `7910068`). A higher result prints a notice to raise the floor. Not a product release.

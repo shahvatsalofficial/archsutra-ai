@@ -50,15 +50,17 @@ test('red human commit: issue only, never reverted', () => {
   assert.equal(f.ran('pr ').length + f.ran('git ').length, 0);
 });
 
-test('green or running commit: nothing; missing CI: dispatched', () => {
-  for (const runs of [[run('success')], [run(null, 'in_progress')]]) {
-    const f = fake({ runs });
-    assert.equal(sweep('o/r', f.deps), 'nothing');
-    assert.equal(f.calls.length, 2);
-  }
+test('green commit starts auto-release; running commit does nothing; missing CI is dispatched', () => {
+  const green = fake({ runs: [run('success')] });
+  assert.equal(sweep('o/r', green.deps), 'nothing');
+  assert.equal(green.ran('workflow run auto-release.yml').length, 1);
+  const running = fake({ runs: [run(null, 'in_progress')] });
+  assert.equal(sweep('o/r', running.deps), 'nothing');
+  assert.equal(running.calls.length, 2);
   const f = fake();
   assert.equal(sweep('o/r', f.deps), 'dispatch');
   assert.equal(f.ran('workflow run ci.yml').length, 1);
+  assert.equal(f.ran('workflow run auto-release.yml').length, 0);
 });
 
 test('API error: nothing merged, an issue that stops auto-merge is opened', () => {
@@ -95,6 +97,7 @@ test('manual path: every command calls gh and is listed in CONTRIBUTING', () => 
 test('CI can be dispatched, release and auto-merge honour the net', () => {
   const read = (f) => readFileSync(`.github/workflows/${f}`, 'utf8');
   assert.match(read('ci.yml'), /^ {2}workflow_dispatch:/m);
-  assert.match(read('release.yml'), /safety-net\.mjs --release-check "\$GITHUB_SHA"/);
+  assert.match(read('release.yml'), /release\.mjs guard "\$GITHUB_REF_NAME" "\$GITHUB_SHA"/);
   assert.match(read('dependabot-automerge.yml'), /Auto-merge stopped:/);
+  assert.match(read('auto-release.yml'), /^ {2}workflow_dispatch:/m);
 });
