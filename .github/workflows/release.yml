@@ -109,7 +109,7 @@ jobs:
         shell: bash
         run: |
           version="${GITHUB_REF_NAME#v}"
-          for i in 1 2 3 4 5 6; do [ -n "$(npm view "archsutra-ai@$version" version 2>/dev/null)" ] && break; sleep 20; done
+          for _ in 1 2 3 4 5 6; do [ -n "$(npm view "archsutra-ai@$version" version 2>/dev/null)" ] && break; sleep 20; done
           node scripts/release.mjs smoke "$version"
       - name: Open one issue on failure
         if: failure()
