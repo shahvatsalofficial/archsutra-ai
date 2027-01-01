@@ -61,3 +61,24 @@ test('lint covers every first-party JavaScript folder', () => {
     assert.ok(includes.some((i) => i.startsWith(folder)), folder);
   }
 });
+
+const samplePages = [
+  'examples/brownfield-monolith/sample-output/audit-report.html',
+  'examples/brownfield-monolith/sample-output/current-state.html',
+  'examples/brownfield-monolith/sample-output/index.html',
+  'docs/sample-report/audit-report.html',
+  'docs/sample-report/current-state.html',
+  'docs/sample-report/index.html',
+];
+
+/** Scrollable sample regions that axe flags when they cannot take keyboard focus. */
+function unreachableScroll(html) {
+  return [...html.matchAll(/class="table-wrap">|<pre class="mermaid">/g)].map((m) => m[0]);
+}
+
+test('sample report tables and diagrams can take keyboard focus', () => {
+  for (const file of samplePages) assert.deepEqual(unreachableScroll(readFileSync(file, 'utf8')), [], file);
+  assert.deepEqual(unreachableScroll('<div class="table-wrap"><table></table></div>'), ['class="table-wrap">']);
+  assert.deepEqual(unreachableScroll('<pre class="mermaid">flowchart TB</pre>'), ['<pre class="mermaid">']);
+  assert.deepEqual(unreachableScroll('<div class="table-wrap" tabindex="0"></div><pre class="mermaid" tabindex="0"></pre>'), []);
+});

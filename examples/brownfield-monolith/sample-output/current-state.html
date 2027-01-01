@@ -44,9 +44,9 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:v
 <main class="wrap">
 
 <h2 style="border-top:0;margin-top:0">Stack</h2>
-<div class="table-wrap"><table><tbody><tr><th scope="row">Ecosystems</th><td>TypeScript, Node.js</td></tr><tr><th scope="row">Frameworks (from manifests)</th><td>Express</td></tr><tr><th scope="row">Datastores / messaging (from manifests)</th><td>PostgreSQL</td></tr><tr><th scope="row">Infrastructure files</th><td>Docker</td></tr><tr><th scope="row">Entry points</th><td>none detected</td></tr></tbody></table></div>
+<div class="table-wrap" tabindex="0"><table><tbody><tr><th scope="row">Ecosystems</th><td>TypeScript, Node.js</td></tr><tr><th scope="row">Frameworks (from manifests)</th><td>Express</td></tr><tr><th scope="row">Datastores / messaging (from manifests)</th><td>PostgreSQL</td></tr><tr><th scope="row">Infrastructure files</th><td>Docker</td></tr><tr><th scope="row">Entry points</th><td>none detected</td></tr></tbody></table></div>
 <h2>System context (C4 level 1, inferred from manifests)</h2>
-<figure class="diagram"><pre class="mermaid">flowchart TB
+<figure class="diagram"><pre class="mermaid" tabindex="0">flowchart TB
   user([&quot;Users / Clients&quot;])
   system[&quot;System under review&lt;br/&gt;TypeScript, Node.js&quot;]
   user --&gt; system
@@ -55,13 +55,13 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:v
   inf0{{&quot;Docker&quot;}}
   inf0 -.-&gt; system</pre><figcaption class="muted">Diagram source is shown if it cannot be rendered offline.</figcaption></figure>
 <h2>Modules and dependencies (observed imports)</h2>
-<figure class="diagram"><pre class="mermaid">flowchart LR
+<figure class="diagram"><pre class="mermaid" tabindex="0">flowchart LR
   src_services[&quot;src/services&lt;br/&gt;2 files, 9 lines&quot;]
   src_api[&quot;src/api&lt;br/&gt;1 files, 3 lines&quot;]
   src_db[&quot;src/db&lt;br/&gt;1 files, 3 lines&quot;]
   src_api --&gt;|1| src_db
   src_db --&gt;|1| src_api</pre><figcaption class="muted">Numbers on arrows are import counts.</figcaption></figure>
-<div class="table-wrap"><table><thead><tr><th scope="col">Module</th><th scope="col">Files</th><th scope="col">Lines</th><th scope="col">Languages</th></tr></thead><tbody><tr><td><code>src/services</code></td><td>2</td><td>9</td><td>TypeScript</td></tr><tr><td><code>src/api</code></td><td>1</td><td>3</td><td>TypeScript</td></tr><tr><td><code>src/db</code></td><td>1</td><td>3</td><td>TypeScript</td></tr></tbody></table></div>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Module</th><th scope="col">Files</th><th scope="col">Lines</th><th scope="col">Languages</th></tr></thead><tbody><tr><td><code>src/services</code></td><td>2</td><td>9</td><td>TypeScript</td></tr><tr><td><code>src/api</code></td><td>1</td><td>3</td><td>TypeScript</td></tr><tr><td><code>src/db</code></td><td>1</td><td>3</td><td>TypeScript</td></tr></tbody></table></div>
 <h2>Dependency cycles</h2>
 <ul><li><code>src/api &lt;-&gt; src/db</code></li></ul>
 <h2>Blind spots</h2>
