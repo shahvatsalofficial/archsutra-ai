@@ -16,7 +16,8 @@ import { releaseAllowed } from './safety-net.mjs';
 
 const SHA = /^[0-9a-f]{40}$/;
 const VERSION = /^\d+\.\d+\.\d+$/;
-const ghCli = (args) => execFileSync('gh', args, { encoding: 'utf8' });
+// A large merge commit JSON (file patches) can exceed the default 1 MiB spawn buffer.
+const ghCli = (args) => execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
 
 /** True when the merged pull request that produced <sha> had a successful ci-gate check. */
 export function gateGreen(repo, sha, gh = ghCli) {
@@ -67,7 +68,7 @@ const stillWaiting = (message) => /CI is not green|no green ci-gate/.test(messag
 /** Tag <sha> and start the release, only when this commit raised the version. Safe to run twice. */
 export function autotag({ repo, sha }, gh = ghCli) {
   if (!SHA.test(sha)) throw new Error('not a commit id');
-  const commit = JSON.parse(gh(['api', `repos/${repo}/commits/${sha}`]));
+  const commit = JSON.parse(gh(['api', `repos/${repo}/commits/${sha}`, '--jq', '{parents: [.parents[] | {sha: .sha}]}']));
   const parent = commit.parents[0]?.sha;
   const version = versionAt(repo, sha, gh);
   const before = parent ? versionAt(repo, parent, gh) : '';

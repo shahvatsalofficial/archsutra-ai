@@ -56,6 +56,15 @@ test('the guard stops a bad tag, a commit off main, a red commit and a missing g
   only({ version: 'x' }, {}, /not digits/);
 });
 
+test('auto tag reads only parent ids, and gh output may exceed 1 MiB', () => {
+  const src = readFileSync(new URL('../scripts/release.mjs', import.meta.url), 'utf8');
+  assert.match(src, /maxBuffer:\s*32 \* 1024 \* 1024/);
+  assert.match(src, /--jq/);
+  const run = fakeGh();
+  assert.equal(autotag({ repo: REPO, sha: SHA }, run.gh), 'tagged v1.1.0');
+  assert.ok(run.calls.some((c) => c.includes(`/commits/${SHA}`) && c.includes('--jq')));
+});
+
 test('auto tag tags and dispatches once, only when the version rose', () => {
   const run = fakeGh();
   assert.equal(autotag({ repo: REPO, sha: SHA }, run.gh), 'tagged v1.1.0');
