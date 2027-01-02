@@ -6,14 +6,14 @@ Written by `scripts/build-benchmarks.mjs` from the data files in this folder. Cu
 
 ## Speed and memory on synthetic repositories
 
-Measured on `archsutra-ai@0.8.1` on 2026-12-16: win32 10.0.26300, 14 CPU, 31 GB RAM, Node v24.15.0. Report only: no pull request fails on speed.
+Measured on `archsutra-ai@0.8.9` on 2027-01-02: win32 10.0.26300, 14 CPU, 31 GB RAM, Node v24.15.0. Report only: no pull request fails on speed.
 
 | Case | Files generated | Files scanned | Truncated | Time (ms) | Peak memory (MB) |
 |---|---|---|---|---|---|
-| small | 200 | 201 | no | 1861 | 72 |
-| medium | 1000 | 1001 | no | 3692 | 106 |
-| at default limit | 5000 | 5000 | yes | 31005 | 173 |
-| over limit (20k files, truncated) | 20000 | 5000 | yes | 31987 | 243 |
+| small | 200 | 201 | no | 645 | 73 |
+| medium | 1000 | 1001 | no | 3130 | 110 |
+| at default limit | 5000 | 5000 | yes | 13774 | 244 |
+| over limit (20k files, truncated) | 20000 | 5000 | yes | 13038 | 246 |
 
 ## Precision on real repositories
 

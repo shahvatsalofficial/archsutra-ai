@@ -14,7 +14,7 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 
 ### Repository
 
-- The Benchmarks page is written from data files; fixture precision and recall floors block a pull request. (OSC-2015)
+- The Benchmarks page is written from data files; fixture precision and recall floors block a pull request. Speed numbers were measured again on 0.8.9. (OSC-2015)
 - Auto release can read a large merge commit without failing on the default `gh` output buffer. (OSC-2014)
 
 - `npm run check:architecture` compares the module table with `src/` and checks every diagram is drawn. (OSC-2017)
