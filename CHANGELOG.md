@@ -4,6 +4,8 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- Documentation SEO: short unique titles and descriptions, sitemap with canonical addresses, 404 page, application and breadcrumb structured data, sample pages kept out of search, and `npm run check:seo` on every pull request. (OSC-133)
+
 - AI-readable files from one facts file: `llms.txt` and `llms-full.txt` on Pages, a Markdown copy linked from every page, an install section in `AGENTS.md` and a report-only visibility check. (OSC-6)
 
 - `Delivery rules` check: no macOS job, no human gate, `vatsalshah-ai` requested, no live check and at most 10 minutes per required job. (OSC-2020)
@@ -162,6 +164,8 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 - `--plain` and `--lang en|hi|gu|es|de|ja`. Unknown language is `AS-E002`.
 
 ## Unreleased
+
+- Documentation SEO: short unique titles and descriptions, sitemap with canonical addresses, 404 page, application and breadcrumb structured data, sample pages kept out of search, and `npm run check:seo` on every pull request. (OSC-133)
 
 - AI-readable files from one facts file: `llms.txt` and `llms-full.txt` on Pages, a Markdown copy linked from every page, an install section in `AGENTS.md` and a report-only visibility check. (OSC-6)
 

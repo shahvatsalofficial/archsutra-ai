@@ -29,11 +29,14 @@ export function brokenLinks(dir) {
   const problems = [];
   for (const page of list) {
     // Code samples show markup as text; they are not links.
-    const html = withoutSamples(readFileSync(path.join(dir, page), 'utf8'));
+    const source = withoutSamples(readFileSync(path.join(dir, page), 'utf8'));
+    // A page with <base> (the 404 page) resolves its links from the site root.
+    const from = /<base\s/.test(source) ? '.' : path.dirname(page);
+    const html = source.replace(/<base\s[^>]*>/g, '');
     for (const [, url] of html.matchAll(/\s(?:href|src)="([^"]*)"/g)) {
       if (!url || /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(url)) continue;
       const [file, anchor] = url.split('#');
-      let target = file ? path.resolve(dir, path.dirname(page), decodeURI(file.split('?')[0])) : path.resolve(dir, page);
+      let target = file ? path.resolve(dir, from, decodeURI(file.split('?')[0])) : path.resolve(dir, page);
       if (existsSync(target) && statSync(target).isDirectory()) target = path.join(target, 'index.html');
       if (!existsSync(target)) problems.push(`${page}: missing ${url}`);
       else if (anchor && target.endsWith('.html') && !idsOf(readFileSync(target, 'utf8')).has(anchor)) problems.push(`${page}: no anchor ${url}`);

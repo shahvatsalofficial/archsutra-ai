@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ArchSutra playground</title>
+<title>Findings playground | ArchSutra AI</title>
+<meta name="description" content="Open a findings.json file in your browser. Nothing is uploaded: the ArchSutra playground reads it on your machine.">
+<link rel="canonical" href="https://shahvatsalofficial.github.io/archsutra-ai/playground/">
+<meta property="og:title" content="Findings playground | ArchSutra AI">
+<meta property="og:description" content="Open a findings.json file in your browser. Nothing is uploaded: the ArchSutra playground reads it on your machine.">
+<meta property="og:url" content="https://shahvatsalofficial.github.io/archsutra-ai/playground/">
+<meta property="og:image" content="https://shahvatsalofficial.github.io/archsutra-ai/brand/png/social-card-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ArchSutra AI","item":"https://shahvatsalofficial.github.io/archsutra-ai/"},{"@type":"ListItem","position":2,"name":"Local findings playground"}]}</script>
 <style>
 body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#fbfbfd;color:#15181e}
 button,input{font:inherit;min-height:44px}
@@ -11,11 +19,13 @@ pre{white-space:pre-wrap;background:#f2f3f8;padding:12px;border-radius:8px}
 </style>
 </head>
 <body>
+<main>
 <h1>Local findings playground</h1>
 <p>Pick a <code>findings.json</code> from your machine. Nothing is uploaded.</p>
 <label for="file">Report file (JSON)</label>
 <input id="file" type="file" accept="application/json,.json">
 <pre id="out">No file yet.</pre>
+</main>
 <script>
 document.getElementById('file').addEventListener('change', function (ev) {
   var f = ev.target.files && ev.target.files[0];

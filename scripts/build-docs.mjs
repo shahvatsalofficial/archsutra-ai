@@ -300,6 +300,14 @@ ${landing ? `<main id="main">${body}</main>` : `<div class="layout">
 `;
 }
 
+/** Cut at a word so search results show the whole string. */
+const clip = (s, max) => (s.length <= max ? s : `${s.slice(0, max - 1).replace(/\s+\S*$/, '').replace(/[,:;-]+$/, '')}…`);
+const pageTitle = (s) => (`${s} | ArchSutra AI`.length <= 60 ? `${s} | ArchSutra AI` : clip(s, 60));
+const jsonLd = (data) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...data }).replace(/</g, '\\u003c')}</script>`;
+const UNESCAPE = { amp: '&', lt: '<', gt: '>', quot: '"' };
+const visible = (html) => strip(html.replace(/<a class="anchor"[^>]*>#<\/a>/g, ''), /<[^>]+>/g).replace(/&(amp|lt|gt|quot);/g, (_m, e) => UNESCAPE[e]).trim();
+const faqSchema = (pairs) => ({ '@type': 'FAQPage', mainEntity: pairs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+
 const titleCache = {};
 function readTitle(src) {
   if (!titleCache[src]) {
@@ -315,12 +323,18 @@ for (const src of ALL) {
   const out = outRel(src);
   const raw = readFileSync(path.join(DOCS, src), 'utf8');
   const r = md(raw, src, out);
-  const title = `${r.title} | ArchSutra AI`;
-  const desc = r.summary || `${r.title} - ArchSutra AI documentation.`;
+  const title = pageTitle(r.title);
+  const desc = clip(r.summary || `${r.title} - ArchSutra AI documentation.`, 155);
   const crumb = `<p class="crumbs"><a href="${prefix(out)}index.html">ArchSutra AI</a> / ${src.startsWith('guides/') ? 'Start here' : src.startsWith('handbook/') ? 'Handbook' : 'Reference'}</p>`;
   const meta = `<p class="meta">Version ${pkg.version} &middot; Source: <a href="${REPO}/blob/main/docs/${src}" rel="noopener">docs/${src}</a> &middot; <a href="${path.posix.basename(src)}">Markdown</a></p>`;
   const body = r.html.replace(/^(<h1[^>]*>.*?<\/h1>)/, `${crumb}$1\n${r.summary ? `<p class="lede">${esc(r.summary)}</p>` : ''}${meta}`);
-  const ld = `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'TechArticle', headline: r.title, description: desc, author: { '@type': 'Person', name: 'Vatsal Shah', url: 'https://shahvatsal.com' }, inLanguage: 'en', isPartOf: { '@type': 'WebSite', name: 'ArchSutra AI', url: SITE } })}</script>`;
+  const section = src.startsWith('guides/') ? 'Start here' : src.startsWith('handbook/') ? 'Handbook' : 'Reference';
+  const questions = [...r.html.matchAll(/<h[23] id="[^"]*">(.*?)<\/h[23]>\n<p>(.*?)<\/p>/g)].map((m) => [visible(m[1]), visible(m[2])]).filter(([q]) => q.endsWith('?'));
+  const ld = [
+    jsonLd({ '@type': 'TechArticle', headline: r.title, author: { '@type': 'Person', name: 'Vatsal Shah', url: 'https://shahvatsal.com' }, inLanguage: 'en', isPartOf: { '@type': 'WebSite', name: 'ArchSutra AI', url: SITE } }),
+    jsonLd({ '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'ArchSutra AI', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: section }] }),
+    ...(questions.length > 1 ? [jsonLd(faqSchema(questions))] : []),
+  ].join('\n');
   const grp = GROUPS.find((g) => g.pages.includes(src));
   const gi = grp ? grp.pages.indexOf(src) : -1;
   const lab = (pg) => (pg === 'handbook/README.md' ? 'Overview' : pg === 'compatibility/smoke-tests/README.md' ? 'Live smoke tests' : readTitle(pg).replace(/^ArchSutra AI\s+/, ''));
@@ -345,6 +359,7 @@ const stats = [
   ['0', 'API keys required'],
 ];
 const faq = JSON.parse(readFileSync(path.join(ROOT, 'data', 'faq.json'), 'utf8'));
+const siblings = JSON.parse(readFileSync(path.join(ROOT, 'data', 'siblings.json'), 'utf8'));
 const scenarios = [
   ['Day one on a legacy monolith', 'A new tech lead gets the real risks in two hours.', '#1-day-one-on-a-legacy-monolith'],
   ['Stop regressions at the door', 'Fail the build only on new problems, with a baseline.', '#2-stop-regressions-at-the-door'],
@@ -514,6 +529,11 @@ Security <span class="bad">weak</span> &middot; Reliability <span class="m">not 
   <p class="muted"><a href="handbook/11-glossary-and-faq.html">More questions and a glossary</a></p>
 </div></section>
 
+<section class="wrap"><p class="eyebrow-s">Go deeper</p><h2>Numbers, comparison and design</h2>
+  <p class="section-lede"><a href="proof/benchmarks.html">Benchmarks</a>, <a href="guides/comparison.html">comparison with other tools</a>, <a href="handbook/04-architecture.html">architecture</a> and the <a href="handbook/11-glossary-and-faq.html">FAQ</a>.</p>
+  <p>Other Sutra tools: ${siblings.map(([n, u]) => `<a href="${u}" rel="noopener">${n}</a>`).join(' &middot; ')}</p>
+</section>
+
 <section class="wrap"><p class="eyebrow-s">For AI assistants</p><h2>Plain facts to read and quote</h2>
   <p class="section-lede">Current facts, limits and every guide as plain text: <a href="llms.txt">llms.txt</a>, <a href="llms-full.txt">llms-full.txt</a> and a <a href="index.md">Markdown copy of this page</a>.</p>
 </section>
@@ -524,24 +544,33 @@ Security <span class="bad">weak</span> &middot; Reliability <span class="m">not 
   <div class="code" style="max-width:520px;margin:18px auto 0;text-align:left"><button class="copy" type="button" aria-label="Copy command">Copy</button><pre tabindex="0"><code>npx archsutra-ai audit .</code></pre></div>
 </section>`;
 
-const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
-const swLd = { '@context': 'https://schema.org', '@type': 'SoftwareSourceCode', name: 'ArchSutra AI', description: 'Open-source software architecture audit, design and threat-modeling agent skills and offline CLI for Claude Code, Cursor, Codex, GitHub Copilot and Gemini CLI.', codeRepository: REPO, programmingLanguage: 'TypeScript', runtimePlatform: 'Node.js', license: 'https://www.apache.org/licenses/LICENSE-2.0', version: pkg.version, author: { '@type': 'Person', name: 'Vatsal Shah', url: 'https://shahvatsal.com' }, url: SITE };
+const appLd = { '@type': ['SoftwareApplication', 'SoftwareSourceCode'], name: 'ArchSutra AI', applicationCategory: 'DeveloperApplication', operatingSystem: 'Windows, Linux', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, codeRepository: REPO, programmingLanguage: 'TypeScript', runtimePlatform: 'Node.js', license: 'https://www.apache.org/licenses/LICENSE-2.0', softwareVersion: pkg.version, author: { '@type': 'Person', name: 'Vatsal Shah', url: 'https://shahvatsal.com' }, url: SITE };
 writeFileSync(path.join(DOCS, 'index.html'), shell({
-  title: 'ArchSutra AI - Software Architecture Audit Agent for Claude Code, Cursor, Codex, Copilot & Gemini CLI',
-  description: 'Open-source software architecture agent: audit, design, threat-model and modernize with file-and-line evidence. Agent Skills plus an offline CLI. No extra API key. Apache-2.0.',
+  title: 'ArchSutra AI - Software Architecture Audit Agent',
+  description: 'Open-source software architecture audit agent with file-and-line evidence: Agent Skills plus an offline CLI. No extra API key. Apache-2.0.',
   out: 'index.html', body: hero, landing: true, current: 'index.html', markdown: 'index.md',
-  jsonld: `<script type="application/ld+json">${JSON.stringify(swLd)}</script>\n<script type="application/ld+json">${JSON.stringify(faqLd)}</script>`,
+  jsonld: `${jsonLd(appLd)}\n${jsonLd(faqSchema(faq))}`,
 }));
 pages.unshift('index.html');
 
 // ---- real sample report served from the site ----
 import { cpSync } from 'node:fs';
 cpSync(path.join(ROOT, 'examples', 'brownfield-monolith', 'sample-output'), path.join(DOCS, 'sample-report'), { recursive: true });
-pages.push('sample-report/index.html', 'sample-report/audit-report.html', 'sample-report/current-state.html');
+// Copies of generated reports are kept out of search; they are samples, not documentation.
+for (const name of ['index', 'audit-report', 'current-state']) {
+  const file = path.join(DOCS, 'sample-report', `${name}.html`);
+  const html = readFileSync(file, 'utf8');
+  if (!html.includes('name="robots"')) writeFileSync(file, html.replace('<head>', '<head>\n<meta name="robots" content="noindex">'));
+}
+pages.push('playground/index.html');
+writeFileSync(path.join(DOCS, '404.html'), shell({
+  title: 'Page not found | ArchSutra AI', description: 'This page does not exist.', out: '404.html', current: '404.html', markdown: 'index.md',
+  body: `<h1>Page not found</h1><p>Start again from the <a href="${SITE}/">home page</a> or the <a href="${SITE}/handbook/">handbook</a>.</p>`,
+}).replace('<head>', '<head>\n<meta name="robots" content="noindex">\n<base href="/archsutra-ai/">'));
 
 // ---- sitemap, robots, assets ----
 const today = new Date().toISOString().slice(0, 10);
-writeFileSync(path.join(DOCS, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${SITE}/${p === 'index.html' ? '' : p}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+writeFileSync(path.join(DOCS, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${SITE}/${p.replace(/(^|\/)index\.html$/, '$1')}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 writeFileSync(path.join(DOCS, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 writeFileSync(path.join(DOCS, '.nojekyll'), '');
 mkdirSync(path.join(DOCS, 'assets'), { recursive: true });

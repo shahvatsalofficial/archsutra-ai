@@ -244,6 +244,14 @@ Yes. findings.json and the Markdown report include agent_tasks with a goal, cons
 
 More questions and a glossary
 
+Go deeper
+
+## Numbers, comparison and design
+
+Benchmarks , comparison with other tools , architecture and the FAQ .
+
+Other Sutra tools: DeploySutra · EvalSutra · RachnaSutra · NiyamSutra · WattSutra · MigraSutra · LocalSutra · GovernSutra · IncidentSutra · ContribSutra · IntentSutra · ContextSutra · ProtocolSutra · DocSutra · PramanaSutra · AccessSutra · ContractSutra
+
 For AI assistants
 
 ## Plain facts to read and quote
