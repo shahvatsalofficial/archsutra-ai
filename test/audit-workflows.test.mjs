@@ -10,6 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { runAudit } from '../dist/audit.js';
 import { walk } from '../dist/fsutil.js';
 import { scanCicd } from '../dist/pack-cicd.js';
+import { isDevTooling } from '../dist/heuristics.js';
 
 const BAD = `name: pr
 on: pull_request_target
@@ -65,4 +66,12 @@ test('every rule scanCicd reports on a workflow reaches audit', async (t) => {
 test('a clean workflow and a devcontainer Dockerfile give no CI/CD findings', async (t) => {
   const dir = await project(t, { '.github/workflows/ci.yml': CLEAN, '.devcontainer/Dockerfile': 'FROM node:latest\n' });
   assert.deepEqual(await ciRules(dir), []);
+});
+
+test('only workflows and composite actions leave the developer-tooling exclusion, in linear time', () => {
+  for (const rel of ['.github/workflows/a.yml', '.github/actions/x/action.yml', 'sub/.github/actions/action.yaml']) assert.equal(isDevTooling(rel), false, rel);
+  for (const rel of ['.github/Dockerfile', '.github/actions/x/Dockerfile', '.devcontainer/Dockerfile']) assert.equal(isDevTooling(rel), true, rel);
+  const started = Date.now();
+  isDevTooling(`.github/actions/${'/.github/actions/a'.repeat(20000)}`);
+  assert.ok(Date.now() - started < 1000);
 });

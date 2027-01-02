@@ -7,7 +7,10 @@ export const TEST_PATH = /(^|\/)(tests?|__tests__|spec|e2e|fixtures?)(\/|$)|(^|\
 export const DEV_TOOLING_PATH = /(^|\/)(\.devcontainer|\.github|\.gitpod)(\/|$)/;
 
 /** Workflows and composite actions under .github run in CI, so they are always scanned. */
-export const isDevTooling = (rel: string): boolean => DEV_TOOLING_PATH.test(rel) && !/(^|\/)\.github\/(workflows\/|actions\/(.*\/)?action\.ya?ml$)/.test(rel);
+const CI_RUN = /(^|\/)\.github\/workflows\//;
+const ACTION_FILE = /(^|\/)action\.ya?ml$/;
+const ACTIONS_DIR = /(^|\/)\.github\/actions\//;
+export const isDevTooling = (rel: string): boolean => DEV_TOOLING_PATH.test(rel) && !CI_RUN.test(rel) && !(ACTION_FILE.test(rel) && ACTIONS_DIR.test(rel));
 
 const VENDOR_SEGMENT = /(^|\/)(vendor|vendors|third[_-]?party|bower_components|extern|external|plugins|wwwroot\/lib)(\/|$)|(^|\/)(static|public|assets)\/(js|javascripts|scripts)(\/|$)|(^|\/)(js|javascripts)\/(lib|libs|vendor)(\/|$)/i;
 
