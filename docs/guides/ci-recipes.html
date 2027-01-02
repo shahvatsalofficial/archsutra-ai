@@ -56,12 +56,12 @@
 <p class="lede">Copy-paste setups for GitHub Actions, GitLab CI, pre-commit and generic pipelines: a simple gate, a baseline for legacy code, SARIF upload, and report artifacts.</p><p class="meta">Version 0.8.9 &middot; Source: <a href="https://github.com/shahvatsalofficial/archsutra-ai/blob/main/docs/guides/ci-recipes.md" rel="noopener">docs/guides/ci-recipes.md</a> &middot; <a href="ci-recipes.md">Markdown</a></p>
 <p>ArchSutra's CLI is offline and deterministic, so it fits any pipeline: it needs only Node.js 20 or newer, no secrets and no network access to your code.</p>
 <h2 id="choose-a-strategy">Choose a strategy<a class="anchor" href="#choose-a-strategy" aria-label="Link to this section">#</a></h2>
-<figure class="diagram"><pre class="mermaid" tabindex="0">flowchart TD
+<figure class="diagram"><img class="theme-light" src="../assets/diagrams/e3779319e6ed7017.svg" alt="Diagram: Choose a strategy. The same content is in the text below." loading="lazy"><img class="theme-dark" src="../assets/diagrams/e3779319e6ed7017-dark.svg" alt="Diagram: Choose a strategy. The same content is in the text below." loading="lazy"><figcaption><details><summary>Diagram as text</summary><pre tabindex="0"><code>flowchart TD
   s([&quot;Adding ArchSutra to CI&quot;]) --&gt; q{&quot;Does the repository&lt;br/&gt;already have high findings?&quot;}
   q -- No --&gt; g[&quot;Strategy A: simple gate&lt;br/&gt;audit --fail-on high&quot;]
   q -- Yes --&gt; b[&quot;Strategy B: baseline&lt;br/&gt;drift --baseline findings.json --fail-on high&quot;]
   g --&gt; r[&quot;Later: tighten to&lt;br/&gt;--fail-on medium&quot;]
-  b --&gt; f[&quot;Fix the backlog over time,&lt;br/&gt;refresh the baseline in the same PR&quot;]</pre><figcaption>Diagram (Mermaid). If it does not render, the source is shown above.</figcaption></figure>
+  b --&gt; f[&quot;Fix the backlog over time,&lt;br/&gt;refresh the baseline in the same PR&quot;]</code></pre></details></figcaption></figure>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 1: Choose a strategy"><table><thead><tr><th scope="col">Strategy</th><th scope="col">Fails when</th><th scope="col">Best for</th></tr></thead><tbody><tr><td>A. Simple gate</td><td>the repository has any finding at or above the level</td><td>new or clean projects</td></tr><tr><td>B. Baseline</td><td>a pull request <strong>adds</strong> a finding at or above the level</td><td>legacy codebases you are improving</td></tr></tbody></table></div>
 <h2 id="make-your-gate-fail-safely">Make your gate fail safely<a class="anchor" href="#make-your-gate-fail-safely" aria-label="Link to this section">#</a></h2>
 <blockquote>Needs <code>0.2.0</code> or newer.</blockquote>
@@ -113,7 +113,7 @@ jobs:
         uses: github/codeql-action/upload-sarif@v4
         with: { sarif_file: arch-report/findings.sarif }</code></pre></div>
 <p>The reviewer downloads <code>architecture-report</code>, opens <code>index.html</code>, and sees the same readable report you saw locally.</p>
-<figure class="diagram"><pre class="mermaid" tabindex="0">sequenceDiagram
+<figure class="diagram"><img class="theme-light" src="../assets/diagrams/a193d20ae26a5edd.svg" alt="Diagram: GitHub Actions: baseline, report artifact and code-scanning upload. The same content is in the text below." loading="lazy"><img class="theme-dark" src="../assets/diagrams/a193d20ae26a5edd-dark.svg" alt="Diagram: GitHub Actions: baseline, report artifact and code-scanning upload. The same content is in the text below." loading="lazy"><figcaption><details><summary>Diagram as text</summary><pre tabindex="0"><code>sequenceDiagram
   participant Dev
   participant GH as GitHub
   participant Job as architecture job
@@ -126,7 +126,7 @@ jobs:
     Job--&gt;&gt;GH: Check fails with the added findings
   else Clean
     Job--&gt;&gt;GH: Check passes
-  end</pre><figcaption>Diagram (Mermaid). If it does not render, the source is shown above.</figcaption></figure>
+  end</code></pre></details></figcaption></figure>
 <h2 id="refresh-the-baseline-the-ratchet">Refresh the baseline (the ratchet)<a class="anchor" href="#refresh-the-baseline-the-ratchet" aria-label="Link to this section">#</a></h2>
 <p>When a pull request fixes findings, record the better state in the same pull request so the bar only moves up:</p>
 <div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-bash">npx archsutra-ai audit . --json &gt; baseline/findings.json

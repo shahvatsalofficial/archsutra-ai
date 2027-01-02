@@ -62,7 +62,7 @@
 <ul><li>The <strong>CLI</strong> is a measuring tool. It always gives the same answer for the same input, runs offline and never calls a model. That makes it testable and safe in CI.</li><li>The <strong>skills and agents</strong> are a method for your IDE's model. They stop the model from guessing and make it check its own work.</li></ul>
 <p>Neither needs an ArchSutra account or key.</p>
 <h2 id="2-three-layers-three-kinds-of-trust">2. Three layers, three kinds of trust<a class="anchor" href="#2-three-layers-three-kinds-of-trust" aria-label="Link to this section">#</a></h2>
-<figure class="diagram"><pre class="mermaid" tabindex="0">flowchart TB
+<figure class="diagram"><img class="theme-light" src="../assets/diagrams/f34bfc82e249748e.svg" alt="Diagram: 2. Three layers, three kinds of trust. The same content is in the text below." loading="lazy"><img class="theme-dark" src="../assets/diagrams/f34bfc82e249748e-dark.svg" alt="Diagram: 2. Three layers, three kinds of trust. The same content is in the text below." loading="lazy"><figcaption><details><summary>Diagram as text</summary><pre tabindex="0"><code>flowchart TB
   subgraph L1[&quot;Layer 1: Evidence (deterministic)&quot;]
     direction LR
     w[&quot;Walk files&lt;br/&gt;bounded, no symlinks&quot;] --&gt; m[&quot;Map modules&lt;br/&gt;and imports&quot;] --&gt; r[&quot;Apply 101 rules&lt;br/&gt;with redaction&quot;]
@@ -75,21 +75,21 @@
     direction LR
     h[&quot;HTML for people&quot;] --- md[&quot;Markdown for PRs&quot;] --- js[&quot;JSON and SARIF&lt;br/&gt;for tools&quot;]
   end
-  L1 --&gt; L2 --&gt; L3</pre><figcaption>Diagram (Mermaid). If it does not render, the source is shown above.</figcaption></figure>
+  L1 --&gt; L2 --&gt; L3</code></pre></details></figcaption></figure>
 <p>How much to trust each layer:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 1: 2. Three layers, three kinds of trust"><table><thead><tr><th scope="col">Layer</th><th scope="col">Reproducible?</th><th scope="col">Can be wrong?</th><th scope="col">How we limit that</th></tr></thead><tbody><tr><td>1. Evidence</td><td>Yes, byte for byte</td><td>Yes, rules are heuristics</td><td>Measured on real repositories; every finding lists caveats</td></tr><tr><td>2. Reasoning</td><td>No, models vary</td><td>Yes</td><td>Skills require citing evidence and labeling claims</td></tr><tr><td>3. Delivery</td><td>Yes</td><td>Only if layers 1 or 2 were</td><td>Escaped output; sources linked</td></tr></tbody></table></div>
 <h2 id="3-every-claim-wears-a-label">3. Every claim wears a label<a class="anchor" href="#3-every-claim-wears-a-label" aria-label="Link to this section">#</a></h2>
-<figure class="diagram"><pre class="mermaid" tabindex="0">flowchart TD
+<figure class="diagram"><img class="theme-light" src="../assets/diagrams/b49d692df9556abc.svg" alt="Diagram: 3. Every claim wears a label. The same content is in the text below." loading="lazy"><img class="theme-dark" src="../assets/diagrams/b49d692df9556abc-dark.svg" alt="Diagram: 3. Every claim wears a label. The same content is in the text below." loading="lazy"><figcaption><details><summary>Diagram as text</summary><pre tabindex="0"><code>flowchart TD
   c([&quot;A claim in a report&quot;]) --&gt; q1{&quot;Did the tool or reviewer&lt;br/&gt;see it in a file?&quot;}
   q1 -- Yes --&gt; obs[&quot;observed&lt;br/&gt;cites path and line&quot;]
   q1 -- No --&gt; q2{&quot;Derived from observed facts&lt;br/&gt;by reasoning?&quot;}
   q2 -- Yes --&gt; inf[&quot;inferred&lt;br/&gt;says what it was derived from&quot;]
   q2 -- No --&gt; q3{&quot;A recommendation&lt;br/&gt;for the future?&quot;}
   q3 -- Yes --&gt; prop[&quot;proposed&quot;]
-  q3 -- No --&gt; unk[&quot;unknown&lt;br/&gt;and what would settle it&quot;]</pre><figcaption>Diagram (Mermaid). If it does not render, the source is shown above.</figcaption></figure>
+  q3 -- No --&gt; unk[&quot;unknown&lt;br/&gt;and what would settle it&quot;]</code></pre></details></figcaption></figure>
 <blockquote class="callout callout-why-it-matters"><strong>Why it matters.</strong> Most bad architecture advice is a guess presented as a fact. Labels let you see the difference at a glance, and they let a reviewer challenge exactly the part that is shaky.</blockquote>
 <h2 id="4-a-scan-from-the-inside">4. A scan from the inside<a class="anchor" href="#4-a-scan-from-the-inside" aria-label="Link to this section">#</a></h2>
-<figure class="diagram"><pre class="mermaid" tabindex="0">sequenceDiagram
+<figure class="diagram"><img class="theme-light" src="../assets/diagrams/608a682d1605af63.svg" alt="Diagram: 4. A scan from the inside. The same content is in the text below." loading="lazy"><img class="theme-dark" src="../assets/diagrams/608a682d1605af63-dark.svg" alt="Diagram: 4. A scan from the inside. The same content is in the text below." loading="lazy"><figcaption><details><summary>Diagram as text</summary><pre tabindex="0"><code>sequenceDiagram
   participant U as You or CI
   participant C as archsutra CLI
   participant F as File walker
@@ -105,11 +105,11 @@
   R--&gt;&gt;C: Findings with redacted excerpts
   C-&gt;&gt;C: Apply .archsutra/suppress.json (needs a reason)
   C-&gt;&gt;O: Write HTML, Markdown, JSON, SARIF
-  O--&gt;&gt;U: Exit code 0, or 1 if --fail-on is met</pre><figcaption>Diagram (Mermaid). If it does not render, the source is shown above.</figcaption></figure>
+  O--&gt;&gt;U: Exit code 0, or 1 if --fail-on is met</code></pre></details></figcaption></figure>
 <p>Three details worth knowing:</p>
 <ul><li><strong>Limits are always reported.</strong> If a repository is too big, the report says TRUNCATED. It never silently scans half.</li><li><strong>Noise is filtered before you see it.</strong> Comments, docstrings, test files, vendored libraries, minified bundles and dummy values are ignored. That is what raised measured precision from 50% to 69% and 95% (<a href="evidence-at-a-glance.html">evidence</a>).</li><li><strong>Suppression needs a reason.</strong> A row without a reason in <code>.archsutra/suppress.json</code> is ignored, and expired rows stop applying.</li></ul>
 <h2 id="5-how-a-rating-is-decided">5. How a rating is decided<a class="anchor" href="#5-how-a-rating-is-decided" aria-label="Link to this section">#</a></h2>
-<figure class="diagram"><pre class="mermaid" tabindex="0">flowchart TD
+<figure class="diagram"><img class="theme-light" src="../assets/diagrams/e3aa8bb1cb4b1073.svg" alt="Diagram: 5. How a rating is decided. The same content is in the text below." loading="lazy"><img class="theme-dark" src="../assets/diagrams/e3aa8bb1cb4b1073-dark.svg" alt="Diagram: 5. How a rating is decided. The same content is in the text below." loading="lazy"><figcaption><details><summary>Diagram as text</summary><pre tabindex="0"><code>flowchart TD
   cat([&quot;A scorecard category,&lt;br/&gt;for example Security&quot;]) --&gt; e{&quot;Is there evidence&lt;br/&gt;this tool can see?&quot;}
   e -- No --&gt; na[&quot;not assessed&quot;]
   e -- Yes --&gt; c1{&quot;Any critical finding?&quot;}
@@ -118,10 +118,10 @@
   c2 -- Yes --&gt; weak[&quot;weak&quot;]
   c2 -- No --&gt; c3{&quot;Any medium finding?&quot;}
   c3 -- Yes --&gt; adq[&quot;adequate&quot;]
-  c3 -- No --&gt; strong[&quot;no findings&lt;br/&gt;(from the rules we have)&quot;]</pre><figcaption>Diagram (Mermaid). If it does not render, the source is shown above.</figcaption></figure>
+  c3 -- No --&gt; strong[&quot;no findings&lt;br/&gt;(from the rules we have)&quot;]</code></pre></details></figcaption></figure>
 <p>Reliability is <code>adequate</code> when CI config and tests are both present, and <code>weak</code> when one of them is missing. Performance, scalability, data integrity, and cost stay <code>not assessed</code> unless a datastore, migration, replica, or budget file is actually in the tree. A rating is a static hint, not a load test or a bill. A <code>no findings</code> rating means &quot;no findings from these 101 rules&quot;, which is not the same as &quot;no problems&quot;.</p>
 <h2 id="6-install-lifecycle-safe-reversible-never-destructive">6. Install lifecycle: safe, reversible, never destructive<a class="anchor" href="#6-install-lifecycle-safe-reversible-never-destructive" aria-label="Link to this section">#</a></h2>
-<figure class="diagram"><pre class="mermaid" tabindex="0">stateDiagram-v2
+<figure class="diagram"><img class="theme-light" src="../assets/diagrams/e78419d22bb7c1f0.svg" alt="Diagram: 6. Install lifecycle: safe, reversible, never destructive. The same content is in the text below." loading="lazy"><img class="theme-dark" src="../assets/diagrams/e78419d22bb7c1f0-dark.svg" alt="Diagram: 6. Install lifecycle: safe, reversible, never destructive. The same content is in the text below." loading="lazy"><figcaption><details><summary>Diagram as text</summary><pre tabindex="0"><code>stateDiagram-v2
   [*] --&gt; Planned: install --dry-run
   Planned --&gt; Installed: install (writes files and a SHA-256 manifest)
   Planned --&gt; Blocked: a file exists that we did not install
@@ -130,10 +130,10 @@
   Modified --&gt; Installed: install --force (backup kept)
   Installed --&gt; Removed: uninstall
   Modified --&gt; Removed: uninstall (your edited file is kept)
-  Removed --&gt; [*]</pre><figcaption>Diagram (Mermaid). If it does not render, the source is shown above.</figcaption></figure>
+  Removed --&gt; [*]</code></pre></details></figcaption></figure>
 <p>The manifest at <code>.archsutra/install-manifest.json</code> records a hash of every file it wrote. <code>uninstall</code> deletes a file only if its hash still matches, so your edits are never lost.</p>
 <h2 id="7-trust-boundaries-what-can-touch-what">7. Trust boundaries: what can touch what<a class="anchor" href="#7-trust-boundaries-what-can-touch-what" aria-label="Link to this section">#</a></h2>
-<figure class="diagram"><pre class="mermaid" tabindex="0">flowchart LR
+<figure class="diagram"><img class="theme-light" src="../assets/diagrams/a72bdaae4a6eadc4.svg" alt="Diagram: 7. Trust boundaries: what can touch what. The same content is in the text below." loading="lazy"><img class="theme-dark" src="../assets/diagrams/a72bdaae4a6eadc4-dark.svg" alt="Diagram: 7. Trust boundaries: what can touch what. The same content is in the text below." loading="lazy"><figcaption><details><summary>Diagram as text</summary><pre tabindex="0"><code>flowchart LR
   subgraph U[&quot;Untrusted&quot;]
     repo[&quot;Your repository content&lt;br/&gt;(code, comments, READMEs)&quot;]
   end
@@ -147,7 +147,7 @@
   cli --&gt;|&quot;writes only inside the project&quot;| out[&quot;Reports and installed files&quot;]
   skills --&gt; ide[&quot;Your IDE model&quot;]
   repo -. &quot;may contain text aimed at an AI&quot; .-&gt; ide
-  ide --&gt;|&quot;read-only tools by default&quot;| repo</pre><figcaption>Diagram (Mermaid). If it does not render, the source is shown above.</figcaption></figure>
+  ide --&gt;|&quot;read-only tools by default&quot;| repo</code></pre></details></figcaption></figure>
 <p>The dotted line is the real risk: text inside a repository can try to instruct an AI. ArchSutra's answer is layered: skills declare repository content to be data, agents get read-only tools, and the CLI never executes anything it reads. Residual risk is documented in the <a href="../architecture/threat-model.html">threat model</a>.</p>
 <h2 id="keep-going">Keep going<a class="anchor" href="#keep-going" aria-label="Link to this section">#</a></h2>
 <ul><li>Use it on something real: <a href="real-world-scenarios.html">Real-world scenarios</a></li><li>The full reasoning behind the design: <a href="../handbook/04-architecture.html">Architecture</a></li><li>Every rule: <a href="../handbook/12-rule-catalog.html">Rule catalog</a></li></ul></article><nav class="pn" aria-label="Previous and next page"><a class="prev" href="real-world-scenarios.html"><small>Previous</small><span>Real-world scenarios</span></a><a class="next" href="reading-a-report.html"><small>Next</small><span>Reading and triaging a report</span></a></nav><p class="edit"><a href="https://github.com/shahvatsalofficial/archsutra-ai/edit/main/docs/guides/how-it-works.md" rel="noopener">Edit this page on GitHub</a></p></main>

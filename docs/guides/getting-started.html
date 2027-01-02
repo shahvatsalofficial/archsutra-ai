@@ -59,7 +59,7 @@
 <p>This is a software architecture audit you run on your own machine: every finding names a file and a line.</p>
 <h2 id="pick-your-path">Pick your path<a class="anchor" href="#pick-your-path" aria-label="Link to this section">#</a></h2>
 <p>Start from what you want, not from the tool.</p>
-<figure class="diagram"><pre class="mermaid" tabindex="0">flowchart TD
+<figure class="diagram"><img class="theme-light" src="../assets/diagrams/41ebbd59ff1da7d7.svg" alt="Diagram: Pick your path. The same content is in the text below." loading="lazy"><img class="theme-dark" src="../assets/diagrams/41ebbd59ff1da7d7-dark.svg" alt="Diagram: Pick your path. The same content is in the text below." loading="lazy"><figcaption><details><summary>Diagram as text</summary><pre tabindex="0"><code>flowchart TD
   start([&quot;What do you want?&quot;]) --&gt; q1{&quot;Do you already&lt;br/&gt;have code?&quot;}
   q1 -- &quot;Yes, I need to understand it&quot; --&gt; audit[&quot;Run: archsutra audit .&lt;br/&gt;then open the HTML report&quot;]
   q1 -- &quot;No, I am designing something new&quot; --&gt; design[&quot;Install the skills,&lt;br/&gt;ask Prime to design it&quot;]
@@ -67,7 +67,7 @@
   q2 -- &quot;Stop it getting worse&quot; --&gt; ci[&quot;Add the CI gate&lt;br/&gt;(step 5)&quot;]
   q2 -- &quot;Fix the big problems&quot; --&gt; mod[&quot;Ask Prime for a&lt;br/&gt;phased roadmap&quot;]
   q2 -- &quot;Is this part safe?&quot; --&gt; tm[&quot;Use the threat-modeling skill&quot;]
-  design --&gt; adr[&quot;You get options, an ADR,&lt;br/&gt;diagrams and a thin-slice plan&quot;]</pre><figcaption>Diagram (Mermaid). If it does not render, the source is shown above.</figcaption></figure>
+  design --&gt; adr[&quot;You get options, an ADR,&lt;br/&gt;diagrams and a thin-slice plan&quot;]</code></pre></details></figcaption></figure>
 <h2 id="step-1-run-your-first-audit">Step 1. Run your first audit<a class="anchor" href="#step-1-run-your-first-audit" aria-label="Link to this section">#</a></h2>
 <p>You need Node.js 20 or newer. From the root of any project:</p>
 <div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-bash">npx archsutra-ai audit .</code></pre></div>
@@ -104,12 +104,12 @@
   architecture-register.json
 Open index.html in a browser. Each report also has a Markdown file beside it.</code></pre></div>
 <p>Open <code>arch-report/index.html</code>. You get severity cards, a filter by severity, and collapsible findings. Use the Markdown files in pull requests, the JSON in scripts, and the SARIF in GitHub code scanning.</p>
-<figure class="diagram"><pre class="mermaid" tabindex="0">flowchart LR
+<figure class="diagram"><img class="theme-light" src="../assets/diagrams/e28772b4d9ef9a88.svg" alt="Diagram: Step 2. Open the report as a web page. The same content is in the text below." loading="lazy"><img class="theme-dark" src="../assets/diagrams/e28772b4d9ef9a88-dark.svg" alt="Diagram: Step 2. Open the report as a web page. The same content is in the text below." loading="lazy"><figcaption><details><summary>Diagram as text</summary><pre tabindex="0"><code>flowchart LR
   A[&quot;archsutra audit . --output arch-report&quot;] --&gt; H[&quot;audit-report.html&lt;br/&gt;for people&quot;]
   A --&gt; M[&quot;audit-report.md&lt;br/&gt;for pull requests&quot;]
   A --&gt; J[&quot;findings.json&lt;br/&gt;for scripts&quot;]
   A --&gt; S[&quot;findings.sarif&lt;br/&gt;for code scanning&quot;]
-  A --&gt; C[&quot;current-state.html and .md&lt;br/&gt;maps and diagrams&quot;]</pre><figcaption>Diagram (Mermaid). If it does not render, the source is shown above.</figcaption></figure>
+  A --&gt; C[&quot;current-state.html and .md&lt;br/&gt;maps and diagrams&quot;]</code></pre></details></figcaption></figure>
 <blockquote class="callout callout-note"><strong>Note.</strong> <code>--output</code> must stay inside the project folder. That is a safety rule: the tool will not write outside the project you pointed it at.</blockquote>
 <h2 id="step-3-understand-what-you-are-looking-at">Step 3. Understand what you are looking at<a class="anchor" href="#step-3-understand-what-you-are-looking-at" aria-label="Link to this section">#</a></h2>
 <p>Every finding has the same shape, so you can learn it once.</p>
@@ -121,7 +121,7 @@ Open index.html in a browser. Each report also has a Markdown file beside it.</c
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table 1: Step 4. Add your AI IDE (optional, where the depth is)"><table><thead><tr><th scope="col">Your IDE</th><th scope="col">Command</th></tr></thead><tbody><tr><td>Claude Code</td><td><code>npx archsutra-ai install --host claude --target .</code></td></tr><tr><td>Cursor</td><td><code>npx archsutra-ai install --host cursor --target .</code></td></tr><tr><td>OpenAI Codex</td><td><code>npx archsutra-ai install --host codex --target .</code></td></tr><tr><td>GitHub Copilot</td><td><code>npx archsutra-ai install --host copilot --target .</code></td></tr><tr><td>Gemini CLI</td><td><code>npx archsutra-ai install --host gemini --target .</code></td></tr></tbody></table></div>
 <p>Preview first with <code>--dry-run</code>; undo any time with <code>uninstall</code>. Then ask:</p>
 <blockquote>ArchSutra Prime: audit this repository's architecture. Establish what the code actually does first, then give findings with file and line evidence, severity and confidence, prioritized fixes and a phased roadmap. Stay read-only and label unknowns.</blockquote>
-<figure class="diagram"><pre class="mermaid" tabindex="0">sequenceDiagram
+<figure class="diagram"><img class="theme-light" src="../assets/diagrams/22611baf01d0036f.svg" alt="Diagram: Step 4. Add your AI IDE (optional, where the depth is). The same content is in the text below." loading="lazy"><img class="theme-dark" src="../assets/diagrams/22611baf01d0036f-dark.svg" alt="Diagram: Step 4. Add your AI IDE (optional, where the depth is). The same content is in the text below." loading="lazy"><figcaption><details><summary>Diagram as text</summary><pre tabindex="0"><code>sequenceDiagram
   participant You
   participant IDE as Your AI IDE
   participant Prime as ArchSutra Prime
@@ -131,7 +131,7 @@ Open index.html in a browser. Each report also has a Markdown file beside it.</c
   Prime-&gt;&gt;CLI: archsutra audit . --json
   CLI--&gt;&gt;Prime: Evidence (offline, read-only)
   Prime-&gt;&gt;Prime: Opens each cited file and line, drops what it cannot reproduce
-  Prime--&gt;&gt;You: Report with evidence labels, roadmap and open questions</pre><figcaption>Diagram (Mermaid). If it does not render, the source is shown above.</figcaption></figure>
+  Prime--&gt;&gt;You: Report with evidence labels, roadmap and open questions</code></pre></details></figcaption></figure>
 <blockquote class="callout callout-warning"><strong>Warning.</strong> Layouts for all five IDEs follow each vendor's documentation, but a live session in each has not been recorded yet. If a skill does not appear, run <code>archsutra doctor .</code> and tell us which IDE and version; we track it in the <a href="../compatibility/smoke-tests/index.html">smoke test log</a>.</blockquote>
 <h2 id="step-5-stop-regressions-in-ci">Step 5. Stop regressions in CI<a class="anchor" href="#step-5-stop-regressions-in-ci" aria-label="Link to this section">#</a></h2>
 <p>Add one line to your pipeline so the same problems cannot come back:</p>

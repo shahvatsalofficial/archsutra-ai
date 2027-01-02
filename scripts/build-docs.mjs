@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { diagramId, DIR as DIAGRAMS } from './diagrams.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS = path.join(ROOT, 'docs');
@@ -106,6 +107,14 @@ function renderList(items, srcRel, curOut) {
   return out(root.children);
 }
 
+/** A committed drawing, with the source as its text alternative. */
+function diagram(code, label, curOut) {
+  const id = diagramId(code);
+  if (!existsSync(path.join(DIAGRAMS, `${id}.svg`))) throw new Error(`diagram ${id} under "${label}" is not drawn: run npm run diagrams`);
+  const img = (suffix, cls) => `<img class="${cls}" src="${prefix(curOut)}assets/diagrams/${id}${suffix}.svg" alt="${esc(`Diagram: ${label}. The same content is in the text below.`)}" loading="lazy">`;
+  return `<figure class="diagram">${img('', 'theme-light')}${img('-dark', 'theme-dark')}<figcaption><details><summary>Diagram as text</summary><pre tabindex="0"><code>${esc(code)}</code></pre></details></figcaption></figure>`;
+}
+
 function md(source, srcRel, curOut) {
   let summary = '';
   const text = strip(source.replace(/<!--\s*summary:\s*([\s\S]*?)-->/, (_m, s) => {
@@ -129,7 +138,7 @@ function md(source, srcRel, curOut) {
       while (i < lines.length && !/^```\s*$/.test(lines[i])) buf.push(lines[i++]);
       i++;
       const code = buf.join('\n');
-      if (fence[1] === 'mermaid') html.push(`<figure class="diagram"><pre class="mermaid" tabindex="0">${esc(code)}</pre><figcaption>Diagram (Mermaid). If it does not render, the source is shown above.</figcaption></figure>`);
+      if (fence[1] === 'mermaid') html.push(diagram(code, lastHeading || title, curOut));
       else html.push(`<div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre tabindex="0"><code${fence[1] ? ` class="language-${fence[1]}"` : ''}>${esc(code)}</code></pre></div>`);
       continue;
     }
