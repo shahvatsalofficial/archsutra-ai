@@ -1,0 +1,9 @@
+[
+  ["What is ArchSutra AI?", "An open-source software architecture agent: portable Agent Skills plus a deterministic offline CLI that help AI coding assistants audit, design, threat-model and modernize software with file-and-line evidence."],
+  ["Do I need an API key?", "No. The CLI is offline. Inside a supported AI IDE the skills use that IDE's own model, so you need access to the IDE, not an ArchSutra key."],
+  ["Does it send my code anywhere?", "The CLI does not upload your source. intel-sync is the only command that contacts a public host, and only when you run it. explain --ollama and serve stay on 127.0.0.1. There is no telemetry. When you use the skills, your AI IDE's model provider processes your prompts and code under its own terms."],
+  ["How accurate is it?", "On repositories not used for tuning, 69% then 95% of sampled findings were genuine instances of the rule, and about half were worth acting on. Samples are small and one labeler did the labeling; every label is published."],
+  ["Which AI tools does it support?", "Adapters exist for Claude Code, Cursor, OpenAI Codex, GitHub Copilot and Gemini CLI. All are adapter level: files follow each vendor's documented layout, and live smoke tests are still pending."],
+  ["Does it certify compliance or security?", "No. Reports are review aids. Absence of findings is not proof of absence of vulnerabilities, and nothing here is legal advice or a compliance attestation."],
+  ["Can an AI agent fix a finding?", "Yes. findings.json and the Markdown report include agent_tasks with a goal, constraints, files, and the validation command archsutra audit . --fail-on high. Paste one task into Claude Code, Cursor, or GitHub Copilot. Nothing is uploaded by the CLI."]
+]

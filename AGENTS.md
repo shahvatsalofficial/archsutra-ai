@@ -83,3 +83,12 @@ Every terminal command must finish within 1-2 minutes. Split longer work. Stop a
 - No human gate: 0 required approvals, no required code owner review or conversation resolution, no deployment environment on a required job.
 - Request review from `vatsalshah-ai` (the `*` line of CODEOWNERS). Requested, not required.
 - A required job runs no Lighthouse and no live URL or link check, and has `timeout-minutes` of 10 or less.
+
+<!-- facts:start -->
+## Install and use
+
+ArchSutra AI 0.8.9, Apache-2.0. Runs offline.
+
+- Audit: `npx archsutra-ai audit .`
+- Install the skills: `npx archsutra-ai install --host <claude|cursor|codex|copilot|gemini> --target .`
+<!-- facts:end -->

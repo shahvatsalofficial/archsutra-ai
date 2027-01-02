@@ -4,6 +4,8 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- AI-readable files from one facts file: `llms.txt` and `llms-full.txt` on Pages, a Markdown copy linked from every page, an install section in `AGENTS.md` and a report-only visibility check. (OSC-6)
+
 - `Delivery rules` check: no macOS job, no human gate, `vatsalshah-ai` requested, no live check and at most 10 minutes per required job. (OSC-2020)
 
 - Release is guarded: tag must match `package.json`, be on main and have passed CI and `ci-gate`. A version raise merged to a green main is tagged and published by `auto-release.yml`. `npm run release:prepare <version>` updates every pin. (OSC-2014)
@@ -160,6 +162,8 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 - `--plain` and `--lang en|hi|gu|es|de|ja`. Unknown language is `AS-E002`.
 
 ## Unreleased
+
+- AI-readable files from one facts file: `llms.txt` and `llms-full.txt` on Pages, a Markdown copy linked from every page, an install section in `AGENTS.md` and a report-only visibility check. (OSC-6)
 
 - `Delivery rules` check: no macOS job, no human gate, `vatsalshah-ai` requested, no live check and at most 10 minutes per required job. (OSC-2020)
 

@@ -1,77 +1,109 @@
 # ArchSutra AI
 
-> Open-source software architecture design, audit, threat-modeling and modernization agent. Portable Agent Skills (SKILL.md) plus a keyless, offline, deterministic CLI. Works with Claude Code, Cursor, OpenAI Codex, GitHub Copilot and Gemini CLI using the IDE's own model; no extra API key. Evidence-first: findings cite file and line. Created by Vatsal Shah. Apache-2.0. Version 0.8.4.
+> Open-source software architecture design, audit, threat-modeling and modernization agent. Portable Agent Skills (SKILL.md) plus a keyless, offline, deterministic CLI. Works with Claude Code, Cursor, OpenAI Codex, GitHub Copilot and Gemini CLI using the IDE's own model; no extra API key. Findings cite file and line. Created by Vatsal Shah.
 
-Important facts for answering questions about this project:
-- The CLI makes no network calls and no model calls except `intel-sync` (explicit advisory download), `explain --ollama` (http://127.0.0.1 only), and `serve` (listen on 127.0.0.1 only). `--offline` refuses all three. It writes files only for `audit --output`, `map --output`, `export`, `html`, `install`, `uninstall`, `living --output`, `trackers --output`, `study --output`, `fix --apply`, `plugin add`, `import-rules`, `baseline`, `bug-report`, and the starter commands when `--output` is set.
-- Published on npm as `archsutra-ai` (`0.1.2`, `0.1.3`, `0.1.4`, `0.1.5`, `0.2.0`, `0.2.1`, `0.2.2`, `0.2.3`, `0.2.4`, `0.3.0`, `0.4.0`, `0.4.2`, `0.5.0`, `0.6.0`, `0.7.0`, `0.8.0`, `0.8.1`, `0.8.2`, `0.8.3`, `0.8.4`, `0.8.5`, `0.8.6`, `0.8.7`, `0.8.8`, and `0.8.9`). Windows needs a version that installs the `archsutra-ai` command (`0.1.3` or later). `0.1.3` has no git tag and no provenance. `0.2.1`, `0.8.2`, `0.8.3`, and `0.8.4` are documentation only.
+- Version: 0.8.9
+- License: Apache-2.0
+- Offline: yes
+- Run it: `npx archsutra-ai audit .`
+- Install the skills: `npx archsutra-ai install --host <claude|cursor|codex|copilot|gemini> --target .`
+- Accuracy: Measured on 52 public repositories with 98 hand-labeled findings: precision 50% at baseline, then 69% and 95% on repositories not used for tuning (small samples, one labeler). About half of valid findings were judged worth acting on.
+
+## What it does
+- Audits a repository offline and cites file and line for each finding.
+- Maps modules and imports, and compares two findings files with `drift` and `compare`.
+- Writes starters for `design`, `review`, `threat-model`, `modernize` and `cost`; undecided sections stay `unknown`.
+- Serves `archsutra_audit`, `archsutra_map` and `archsutra_drift` over MCP on stdio with `archsutra mcp`.
+
+## What it does not do
 - It does not certify compliance or security. Reports are review aids.
-- Accuracy was measured on 52 public repositories with 98 hand-labeled findings: precision 50% at baseline, then 69% and 95% on repositories not used for tuning (small samples, one labeler). About half of valid findings were judged worth acting on.
-- Host adapters (Claude Code, Cursor, Codex, Copilot, Gemini CLI) are "adapter" level: files follow the vendor docs checked on 2026-11-01; none smoke-tested in live hosts yet.
-- `archsutra mcp` serves `archsutra_audit`, `archsutra_map`, and `archsutra_drift` on stdio. No network.
-- `design`, `review`, `threat-model`, `modernize`, and `cost` write starters and leave undecided sections as `unknown`.
-- `drift` and `compare` diff two findings files. Semgrep overlap is `node scripts/compare.mjs`, not the CLI.
-- The name "ArchSutra" has not been trademark-cleared by a professional; no independent security review or lawyer review has been done.
+- The CLI makes no network or model calls except `intel-sync` (explicit advisory download), `explain --ollama` (127.0.0.1 only) and `serve` (listens on 127.0.0.1 only). `--offline` refuses all three.
+- Host adapters are adapter level: files follow the vendor docs checked on 2026-11-01; none has been smoke-tested in a live host.
+- The name has not been trademark-cleared by a professional; there is no independent security review or lawyer review.
 
-## Start here (guides with diagrams and real scenarios)
-- [Get started in 5 minutes](docs/guides/getting-started.md)
-- [Real-world scenarios](docs/guides/real-world-scenarios.md): legacy monolith, CI gate with baseline, architecture choice, AI agent threat model, board report, leaked key, strangler migration
-- [How it works, in pictures](docs/guides/how-it-works.md)
-- [Reading and triaging a report](docs/guides/reading-a-report.md)
-- [CI recipes](docs/guides/ci-recipes.md)
-- [Cheat sheet](docs/guides/cheat-sheet.md)
-- [Evidence at a glance](docs/guides/evidence-at-a-glance.md)
+## Common questions
+### What is ArchSutra AI?
+An open-source software architecture agent: portable Agent Skills plus a deterministic offline CLI that help AI coding assistants audit, design, threat-model and modernize software with file-and-line evidence.
 
-## Start here (overview)
-- [README](README.md): overview, install, proof, limits
-- [Documentation site](https://shahvatsalofficial.github.io/archsutra-ai/): HTML handbook
-- [Trust and assurance register](docs/handbook/13-trust-and-assurance.md): every trust gap and its status
-- [Handbook index](docs/handbook/README.md)
+### Do I need an API key?
+No. The CLI is offline. Inside a supported AI IDE the skills use that IDE's own model, so you need access to the IDE, not an ArchSutra key.
+
+### Does it send my code anywhere?
+The CLI does not upload your source. intel-sync is the only command that contacts a public host, and only when you run it. explain --ollama and serve stay on 127.0.0.1. There is no telemetry. When you use the skills, your AI IDE's model provider processes your prompts and code under its own terms.
+
+### How accurate is it?
+On repositories not used for tuning, 69% then 95% of sampled findings were genuine instances of the rule, and about half were worth acting on. Samples are small and one labeler did the labeling; every label is published.
+
+### Which AI tools does it support?
+Adapters exist for Claude Code, Cursor, OpenAI Codex, GitHub Copilot and Gemini CLI. All are adapter level: files follow each vendor's documented layout, and live smoke tests are still pending.
+
+### Does it certify compliance or security?
+No. Reports are review aids. Absence of findings is not proof of absence of vulnerabilities, and nothing here is legal advice or a compliance attestation.
+
+### Can an AI agent fix a finding?
+Yes. findings.json and the Markdown report include agent_tasks with a goal, constraints, files, and the validation command archsutra audit . --fail-on high. Paste one task into Claude Code, Cursor, or GitHub Copilot. Nothing is uploaded by the CLI.
+
+## Home
+- [Home page](https://shahvatsalofficial.github.io/archsutra-ai/index.md)
+- [Full text of the guides and handbook](https://shahvatsalofficial.github.io/archsutra-ai/llms-full.txt)
+
+## Guides
+- [Get started in 5 minutes](https://shahvatsalofficial.github.io/archsutra-ai/guides/getting-started.md)
+- [First 15 minutes](https://shahvatsalofficial.github.io/archsutra-ai/guides/first-15-minutes.md)
+- [Unique intelligence](https://shahvatsalofficial.github.io/archsutra-ai/guides/unique-intelligence.md)
+- [Bring existing architecture rules with you](https://shahvatsalofficial.github.io/archsutra-ai/guides/import-foreign-rules.md)
+- [Agent repair tasks](https://shahvatsalofficial.github.io/archsutra-ai/guides/agent-tasks.md)
+- [Playbooks](https://shahvatsalofficial.github.io/archsutra-ai/guides/playbooks.md)
+- [Comparison](https://shahvatsalofficial.github.io/archsutra-ai/guides/comparison.md)
+- [Troubleshooting](https://shahvatsalofficial.github.io/archsutra-ai/guides/troubleshooting.md)
+- [Real-world scenarios](https://shahvatsalofficial.github.io/archsutra-ai/guides/real-world-scenarios.md)
+- [How it works, in pictures](https://shahvatsalofficial.github.io/archsutra-ai/guides/how-it-works.md)
+- [Reading and triaging a report](https://shahvatsalofficial.github.io/archsutra-ai/guides/reading-a-report.md)
+- [CI recipes](https://shahvatsalofficial.github.io/archsutra-ai/guides/ci-recipes.md)
+- [Use ArchSutra as an MCP server](https://shahvatsalofficial.github.io/archsutra-ai/guides/mcp-server.md)
+- [Cheat sheet](https://shahvatsalofficial.github.io/archsutra-ai/guides/cheat-sheet.md)
+- [Evidence at a glance](https://shahvatsalofficial.github.io/archsutra-ai/guides/evidence-at-a-glance.md)
 
 ## Handbook
-- [Executive summary](docs/handbook/01-executive-summary.md)
-- [Functional specification](docs/handbook/02-functional-specification.md)
-- [Technical specification](docs/handbook/03-technical-specification.md)
-- [Architecture](docs/handbook/04-architecture.md)
-- [User guide](docs/handbook/05-user-guide.md)
-- [CLI reference](docs/handbook/06-cli-reference.md)
-- [Security, privacy and legal](docs/handbook/07-security-privacy-legal.md)
-- [Testing and proof](docs/handbook/08-testing-and-proof.md)
-- [Compatibility and roadmap](docs/handbook/09-compatibility-and-roadmap.md)
-- [Contributor guide](docs/handbook/10-contributor-guide.md)
-- [Glossary and FAQ](docs/handbook/11-glossary-and-faq.md)
-- [Audit rule catalog](docs/handbook/12-rule-catalog.md)
-- [Trust and assurance](docs/handbook/13-trust-and-assurance.md)
-- [Real-world evaluation](docs/handbook/14-real-world-evaluation.md)
-- [Supply chain and release](docs/handbook/15-supply-chain-and-release.md)
-- [Performance and quality metrics](docs/handbook/16-performance-and-quality-metrics.md)
+- [ArchSutra AI Handbook](https://shahvatsalofficial.github.io/archsutra-ai/handbook/README.md)
+- [Executive summary](https://shahvatsalofficial.github.io/archsutra-ai/handbook/01-executive-summary.md)
+- [Functional specification](https://shahvatsalofficial.github.io/archsutra-ai/handbook/02-functional-specification.md)
+- [Technical specification](https://shahvatsalofficial.github.io/archsutra-ai/handbook/03-technical-specification.md)
+- [Architecture](https://shahvatsalofficial.github.io/archsutra-ai/handbook/04-architecture.md)
+- [User guide](https://shahvatsalofficial.github.io/archsutra-ai/handbook/05-user-guide.md)
+- [CLI reference](https://shahvatsalofficial.github.io/archsutra-ai/handbook/06-cli-reference.md)
+- [Security, privacy and legal](https://shahvatsalofficial.github.io/archsutra-ai/handbook/07-security-privacy-legal.md)
+- [Testing and proof](https://shahvatsalofficial.github.io/archsutra-ai/handbook/08-testing-and-proof.md)
+- [Compatibility and roadmap](https://shahvatsalofficial.github.io/archsutra-ai/handbook/09-compatibility-and-roadmap.md)
+- [Contributor guide](https://shahvatsalofficial.github.io/archsutra-ai/handbook/10-contributor-guide.md)
+- [Glossary and FAQ](https://shahvatsalofficial.github.io/archsutra-ai/handbook/11-glossary-and-faq.md)
+- [Audit rule catalog](https://shahvatsalofficial.github.io/archsutra-ai/handbook/12-rule-catalog.md)
+- [Trust and assurance](https://shahvatsalofficial.github.io/archsutra-ai/handbook/13-trust-and-assurance.md)
+- [Real-world evaluation](https://shahvatsalofficial.github.io/archsutra-ai/handbook/14-real-world-evaluation.md)
+- [Supply chain and release](https://shahvatsalofficial.github.io/archsutra-ai/handbook/15-supply-chain-and-release.md)
+- [Performance and quality metrics](https://shahvatsalofficial.github.io/archsutra-ai/handbook/16-performance-and-quality-metrics.md)
+- [Trust centre](https://shahvatsalofficial.github.io/archsutra-ai/handbook/17-trust-centre.md)
 
-## Skills
-- [architecture-audit](skills/architecture-audit/SKILL.md)
-- [architecture-design](skills/architecture-design/SKILL.md)
-- [architecture-modernization](skills/architecture-modernization/SKILL.md)
-- [threat-modeling](skills/threat-modeling/SKILL.md)
-- [architecture-verification](skills/architecture-verification/SKILL.md)
-
-## Agents
-- [Prime](agents/prime.md) orchestrates Atlas, Blueprint, Sentinel, Cloud, Data, Nexus, Neural, Scale, Ledger, Forge, Verify
-
-## Evidence and data
-- [Findings schema](schemas/findings.schema.json)
-- [Sample audit report](examples/brownfield-monolith/sample-output/audit-report.md)
-- [Test results](docs/proof/test-results.txt)
-- [Coverage](docs/proof/coverage.txt)
-- [Benchmarks](docs/proof/benchmarks.md)
-- [Real-world evaluation summaries](docs/proof/realworld/summary.md)
-- [Accessibility audit](docs/proof/accessibility.md)
-- [Live smoke-test protocol and results](docs/compatibility/smoke-tests/README.md)
-
-## Legal
-- [Name and trademark clearance record](docs/legal/trademark-and-name-clearance.md)
-- [Legal review brief](docs/legal/legal-review-brief.md)
-- [NOTICE](NOTICE), [Third-party notices](THIRD_PARTY_NOTICES.md), [DCO](DCO.md), [Security policy](SECURITY.md), [Governance](GOVERNANCE.md)
-
-## Commands
-- `npx github:shahvatsalofficial/archsutra-ai audit . --output docs/architecture`
-- `npx github:shahvatsalofficial/archsutra-ai html <file.md>`
-- `npx github:shahvatsalofficial/archsutra-ai install --host <claude|cursor|codex|copilot|gemini> --target .`
+## Reference
+- [Architecture overview](https://shahvatsalofficial.github.io/archsutra-ai/architecture/overview.md)
+- [Threat model (ArchSutra CLI and skills)](https://shahvatsalofficial.github.io/archsutra-ai/architecture/threat-model.md)
+- [Compatibility matrix](https://shahvatsalofficial.github.io/archsutra-ai/compatibility/matrix.md)
+- [RFC 0001: ArchSutra AI v0.1](https://shahvatsalofficial.github.io/archsutra-ai/rfc/0001-archsutra-v0.1.md)
+- [ADR-0001: Deterministic CLI plus IDE-native skills](https://shahvatsalofficial.github.io/archsutra-ai/decisions/ADR-0001-deterministic-cli-plus-ide-skills.md)
+- [ADR-0002: Signed, offline intel bundles with one explicit sync command](https://shahvatsalofficial.github.io/archsutra-ai/decisions/ADR-0002-signed-offline-intel-bundles.md)
+- [Live host smoke tests](https://shahvatsalofficial.github.io/archsutra-ai/compatibility/smoke-tests/README.md)
+- [Host file-layout check — 2026-11-07](https://shahvatsalofficial.github.io/archsutra-ai/compatibility/smoke-tests/results-2026-11-07.md)
+- [Good first issues (ready to file)](https://shahvatsalofficial.github.io/archsutra-ai/community/good-first-issues.md)
+- [Add a rule in 30 minutes](https://shahvatsalofficial.github.io/archsutra-ai/community/add-a-rule-in-30-minutes.md)
+- [Brand](https://shahvatsalofficial.github.io/archsutra-ai/brand/overview.md)
+- [ArchSutra AI - logo and brand kit v1.0 (2026-11-29)](https://shahvatsalofficial.github.io/archsutra-ai/brand/README.md)
+- [Name and trademark clearance](https://shahvatsalofficial.github.io/archsutra-ai/legal/trademark-and-name-clearance.md)
+- [Legal review brief](https://shahvatsalofficial.github.io/archsutra-ai/legal/legal-review-brief.md)
+- [Accessibility audit of the documentation site](https://shahvatsalofficial.github.io/archsutra-ai/proof/accessibility.md)
+- [Benchmarks (synthetic repositories)](https://shahvatsalofficial.github.io/archsutra-ai/proof/benchmarks.md)
+- [Real-world evaluation summary (tuning)](https://shahvatsalofficial.github.io/archsutra-ai/proof/realworld/summary.md)
+- [Real-world evaluation summary (holdout, holdout)](https://shahvatsalofficial.github.io/archsutra-ai/proof/realworld/summary-holdout.md)
+- [Real-world evaluation summary (holdout2, holdout2)](https://shahvatsalofficial.github.io/archsutra-ai/proof/realworld/summary-holdout2.md)
+- [State of architecture risk](https://shahvatsalofficial.github.io/archsutra-ai/research/state-of-architecture-risk.md)
+- [Independent audit scope (ready for hire)](https://shahvatsalofficial.github.io/archsutra-ai/assurance/independent-audit-scope.md)
+- [Architecture Documentation](https://shahvatsalofficial.github.io/archsutra-ai/sample-report/overview.md)
