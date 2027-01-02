@@ -14,6 +14,8 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 
 ### Repository
 
+- Auto release can read a large merge commit without failing on the default `gh` output buffer. (OSC-2014)
+
 - `npm run check:architecture` compares the module table with `src/` and checks every diagram is drawn. (OSC-2017)
 
 - Repository About text, topics and release notes are kept as files and checked. (OSC-134)
