@@ -4,10 +4,10 @@ Phrases the project wants to be found by, what a searcher wants, and where each 
 
 | Phrase | What the searcher wants | Answered on |
 |---|---|---|
-| software architecture audit | A tool that reviews a repository's architecture with evidence | home page, `guides/getting-started.md` |
+| software architecture audit | A tool that reviews a repository's architecture with evidence | `index.md`, `guides/getting-started.md` |
 | architecture rules as code | Checks for layering and forbidden imports that run in CI | `guides/import-foreign-rules.md`, `handbook/12-rule-catalog.md` |
 | architecture intelligence | Maps of modules and imports, and what changed between two runs | `handbook/04-architecture.md`, `guides/how-it-works.md` |
-| attack paths | How a weakness can be reached; ArchSutra writes threat-model starters and does not compute attack paths | `guides/real-world-scenarios.md` |
+| attack paths | How a weakness can be reached. `archsutra paths` lists inferred module paths from entry points to data stores; they are not proven attacks | `guides/real-world-scenarios.md` |
 
 ## Rival names
 

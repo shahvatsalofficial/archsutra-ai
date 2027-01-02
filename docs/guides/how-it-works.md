@@ -4,6 +4,8 @@
 
 You can use ArchSutra without reading this page. Read it when you want to know *why* the output looks the way it does and *how far to trust it*. Each picture answers one question.
 
+The architecture intelligence here comes from measured files and imports, not from a guess.
+
 ## 1. The big picture: who does what?
 
 ![ArchSutra pipeline: your repository is scanned read-only by the CLI, which produces evidence; your IDE model, guided by ArchSutra skills, verifies the evidence and writes the report](../assets/charts/pipeline.svg)

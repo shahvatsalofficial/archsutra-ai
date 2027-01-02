@@ -4,6 +4,8 @@ You already wrote rules in dependency-cruiser, import-linter, or ArchUnit. `impo
 
 The command reads the files as text. It does not run the JavaScript, Python, or Java. It does not phone home.
 
+Imported folder rules become architecture rules as code: they live in your repository and run in CI.
+
 ## Copy the rules
 
 From the project root:

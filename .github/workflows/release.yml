@@ -69,7 +69,8 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           # Draft first: a published release is immutable, so assets go up before it is published.
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --draft --title "ArchSutra AI $TAG" --generate-notes
+          node scripts/release-notes.mjs "$TAG" > "$RUNNER_TEMP/notes.md"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --draft --title "ArchSutra AI $TAG" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes
           gh release upload "$TAG" release/* --clobber
           gh release edit "$TAG" --draft=false
       # Runs only when the repository variable NPM_PUBLISH is "true". Set it after adding the npm trusted

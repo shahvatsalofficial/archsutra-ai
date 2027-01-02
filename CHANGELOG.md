@@ -4,6 +4,17 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### What changed for you
+
+- Guides and the README are easier to find and to read from search results and AI assistants.
+- `llms.txt` and `llms-full.txt` give current facts and limits in plain text.
+- HTML reports work with the keyboard: scrollable tables and code can be focused.
+- A release is published only from a commit on `main` that passed the checks.
+
+### Repository
+
+- Repository About text, topics and release notes are kept as files and checked. (OSC-134)
+
 - Documentation SEO: short unique titles and descriptions, sitemap with canonical addresses, 404 page, application and breadcrumb structured data, sample pages kept out of search, and `npm run check:seo` on every pull request. (OSC-133)
 
 - AI-readable files from one facts file: `llms.txt` and `llms-full.txt` on Pages, a Markdown copy linked from every page, an install section in `AGENTS.md` and a report-only visibility check. (OSC-6)

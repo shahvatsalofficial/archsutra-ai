@@ -1,0 +1,6 @@
+{
+  "phrase": "software architecture audit",
+  "about": "Software architecture audit with file and line proof: offline CLI plus agent skills for Claude Code, Cursor, Codex, Copilot and Gemini CLI. No extra API key.",
+  "homepage": "https://shahvatsalofficial.github.io/archsutra-ai/",
+  "topics": ["software-architecture", "architecture-audit", "architecture-review", "threat-modeling", "c4-model", "adr", "sarif", "cli", "mcp", "agent-skills", "claude-code", "cursor", "codex", "github-copilot", "gemini-cli", "mermaid", "llm", "ai-agent"]
+}

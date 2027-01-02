@@ -14,11 +14,11 @@
 <meta property="og:description" content="Bring existing architecture rules with you - ArchSutra AI documentation.">
 <meta property="og:url" content="https://shahvatsalofficial.github.io/archsutra-ai/guides/import-foreign-rules.html">
 <meta property="og:site_name" content="ArchSutra AI">
-<meta property="og:image" content="https://shahvatsalofficial.github.io/archsutra-ai/brand/png/social-card-1200x630.png">
+<meta property="og:image" content="https://shahvatsalofficial.github.io/archsutra-ai/brand/png/github-social-preview-1280x640.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Bring existing architecture rules with you | ArchSutra AI">
 <meta name="twitter:description" content="Bring existing architecture rules with you - ArchSutra AI documentation.">
-<meta name="twitter:image" content="https://shahvatsalofficial.github.io/archsutra-ai/brand/png/social-card-1200x630.png">
+<meta name="twitter:image" content="https://shahvatsalofficial.github.io/archsutra-ai/brand/png/github-social-preview-1280x640.png">
 <meta name="author" content="Vatsal Shah">
 <link rel="icon" href="../brand/svg/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../brand/ico/favicon.ico" sizes="any">
@@ -56,6 +56,7 @@
 <p class="meta">Version 0.8.9 &middot; Source: <a href="https://github.com/shahvatsalofficial/archsutra-ai/blob/main/docs/guides/import-foreign-rules.md" rel="noopener">docs/guides/import-foreign-rules.md</a> &middot; <a href="import-foreign-rules.md">Markdown</a></p>
 <p>You already wrote rules in dependency-cruiser, import-linter, or ArchUnit. <code>import-rules</code> copies the ones that are a plain &quot;this folder must not import that folder&quot; rule. It tells you, in the same output, which rules it left behind and why.</p>
 <p>The command reads the files as text. It does not run the JavaScript, Python, or Java. It does not phone home.</p>
+<p>Imported folder rules become architecture rules as code: they live in your repository and run in CI.</p>
 <h2 id="copy-the-rules">Copy the rules<a class="anchor" href="#copy-the-rules" aria-label="Link to this section">#</a></h2>
 <p>From the project root:</p>
 <div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-bash">npx --yes archsutra-ai@0.8.9 import-rules . --dry-run</code></pre></div>

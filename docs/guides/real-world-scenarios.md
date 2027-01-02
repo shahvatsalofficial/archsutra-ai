@@ -16,6 +16,8 @@ Seven situations teams actually face. Each one says **who you are**, **what you 
 
 ---
 
+To see possible attack paths, run `archsutra paths .`. It lists inferred module paths from entry points to data stores; they are not proven attacks.
+
 ## 1. Day one on a legacy monolith
 
 **Priya** joins as tech lead. The system is 9 years old, the original authors have left, and the first question from the CTO is "where is the real risk?". She has two hours before her first meeting.

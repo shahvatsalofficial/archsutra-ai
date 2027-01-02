@@ -5,16 +5,19 @@
   <img src="docs/brand/svg/logo-horizontal-light.svg" alt="ArchSutra" height="64">
 </picture>
 
-# ArchSutra AI
+# ArchSutra AI: software architecture audit
 
-**Find architecture risks in a repo, with `file:line` proof.** Offline CLI. No extra API key inside Claude Code, Cursor, Codex, Copilot, or Gemini CLI.
+**A software architecture audit with `file:line` proof.** Offline CLI. No extra API key inside Claude Code, Cursor, Codex, Copilot, or Gemini CLI.
 
 [![CI](https://github.com/shahvatsalofficial/archsutra-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/shahvatsalofficial/archsutra-ai/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-![Tests](https://img.shields.io/badge/tests-151%20passing-brightgreen)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17645/badge)](https://www.bestpractices.dev/en/projects/17645)
 
 </div>
+
+## Contents
+
+[60-second start](#60-second-start) · [Pick a path](#pick-a-path) · [What you get](#what-you-get) · [Compared with other tools](#compared-with-other-tools) · [Honest limits](#honest-limits) · [FAQ](#faq) · [Comparison](docs/guides/comparison.md) · [Benchmarks](docs/proof/benchmarks.md)
 
 ## 60-second start
 
