@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { apply, invalid, report } from '../scripts/apply-repo-metadata.mjs';
+import { apply, invalid, report, safeRepo } from '../scripts/apply-repo-metadata.mjs';
 import { HEADING, releaseNotes } from '../scripts/release-notes.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -36,6 +36,14 @@ test('apply writes through gh, and the report never fails on a difference', () =
   assert.deepEqual(report('o/r', meta, gh({ description: meta.about, homepage: meta.homepage, topics: meta.topics })), ['about, homepage and topics match', 'community profile score: 87']);
   assert.ok(report('o/r', meta, gh({ topics: [] })).includes('differs: topics'));
   assert.match(report('o/r', meta, () => { throw new Error('offline'); })[0], /^NOT_RUN/);
+  assert.equal(safeRepo('o/r'), 'o/r');
+  assert.equal(safeRepo('shahvatsalofficial/archsutra-ai'), 'shahvatsalofficial/archsutra-ai');
+  assert.equal(safeRepo('../etc/passwd'), null);
+  assert.equal(safeRepo('../x'), null);
+  assert.equal(safeRepo('o/r;rm'), null);
+  assert.throws(() => apply('../x', meta, () => assert.fail('wrote with a bad repo')), /owner\/name/);
+  assert.match(report('not a repo', meta, () => assert.fail('read with a bad repo'))[0], /^NOT_RUN/);
+  assert.match(read('scripts/apply-repo-metadata.mjs'), /See the job log\. This report never fails the workflow/);
 });
 
 /** Reasons the README does not answer a searcher first. */

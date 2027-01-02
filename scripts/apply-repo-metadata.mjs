@@ -11,6 +11,13 @@ import { appendFileSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const ghCli = (args) => execFileSync('gh', args, { encoding: 'utf8' });
+/** Keep only owner/name. Anything else is dropped. */
+export function safeRepo(value) {
+  if (typeof value !== 'string') return null;
+  const match = /^([A-Za-z0-9][A-Za-z0-9-]{0,38})\/([A-Za-z0-9._-]{1,100})$/.exec(value);
+  if (!match || match[2] === '.' || match[2] === '..') return null;
+  return value;
+}
 
 export function invalid(meta) {
   const out = [];
@@ -27,23 +34,29 @@ export function invalid(meta) {
 }
 
 export function apply(repo, meta, gh = ghCli) {
+  const name = safeRepo(repo);
+  if (!name) throw new Error('repository must be owner/name');
   const problems = invalid(meta);
   if (problems.length) throw new Error(problems.join('; '));
-  gh(['api', '-X', 'PATCH', `repos/${repo}`, '-f', `description=${meta.about}`, '-f', `homepage=${meta.homepage}`]);
-  gh(['api', '-X', 'PUT', `repos/${repo}/topics`, ...meta.topics.flatMap((t) => ['-f', `names[]=${t}`])]);
+  gh(['api', '-X', 'PATCH', `repos/${name}`, '-f', `description=${meta.about}`, '-f', `homepage=${meta.homepage}`]);
+  gh(['api', '-X', 'PUT', `repos/${name}/topics`, ...meta.topics.flatMap((t) => ['-f', `names[]=${t}`])]);
 }
 
 export function report(repo, meta, gh = ghCli) {
+  const name = safeRepo(repo);
+  if (!name) return ['NOT_RUN: repository must be owner/name'];
   try {
-    const live = JSON.parse(gh(['api', `repos/${repo}`]));
+    const live = JSON.parse(gh(['api', `repos/${name}`]));
     const out = [];
     if (live.description !== meta.about) out.push('differs: about');
     if (live.homepage !== meta.homepage) out.push('differs: homepage');
     if ([...(live.topics ?? [])].sort().join() !== [...meta.topics].sort().join()) out.push('differs: topics');
-    const profile = JSON.parse(gh(['api', `repos/${repo}/community/profile`]));
-    return [...(out.length ? out : ['about, homepage and topics match']), `community profile score: ${profile.health_percentage}`];
-  } catch (error) {
-    return [`NOT_RUN: ${String(error.message).split('\n')[0]}`];
+    const profile = JSON.parse(gh(['api', `repos/${name}/community/profile`]));
+    const score = Number(profile.health_percentage);
+    const health = Number.isInteger(score) && score >= 0 && score <= 100 ? String(score) : 'NOT_RUN';
+    return [...(out.length ? out : ['about, homepage and topics match']), `community profile score: ${health}`];
+  } catch {
+    return ['NOT_RUN: live repository metadata could not be read'];
   }
 }
 
@@ -53,7 +66,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (process.argv.includes('--check')) {
     const lines = report(repo, meta);
     console.log(lines.join('\n'));
-    if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Repository metadata\n\n${lines.map((l) => `- ${l}`).join('\n')}\n`);
+    if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, '## Repository metadata\n\nSee the job log. This report never fails the workflow.\n');
   } else {
     apply(repo, meta);
     console.log('about, homepage and topics written');
