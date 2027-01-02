@@ -2426,6 +2426,46 @@ AS-SEC-005#002  high  SQL built by string concatenation or interpolation
 4. Re-run after major refactors; compare findings by rule ID.
 5. Never treat a clean report as a security sign-off.
 
+### Baseline workflow (`baseline create|update` and `--fail-on-new`)
+
+Use a baseline file to fail CI only when new finding locations appear (or when a baseline location changes severity) at or above `--fail-on`:
+
+- `archsutra baseline create [path]` writes `.archsutra/baseline.json` (or `--baseline <file>`) and refuses to overwrite an existing file.
+- `archsutra baseline update [path]` refreshes the baseline file with the current findings.
+- `archsutra audit [path] --fail-on-new [--fail-on <severity>] [--baseline <file>]` exits `1` only for locations not in the baseline (or with a changed severity) at `--fail-on` or above.
+
+Add `--dry-run` to `baseline create` or `baseline update` to preview what would be written without modifying disk.
+
+#### Smoke example
+
+Starting from a clean directory containing a `Dockerfile` with `FROM node:22` and `CMD ["node", "server.js"]`:
+
+```sh
+# 1. Record the initial baseline (2 existing locations: AS-OPS-003, AS-DK-005).
+archsutra baseline create .
+# -> Wrote <dir>/.archsutra/baseline.json (2 location(s)). Commit it, then gate with: archsutra audit . --fail-on-new
+# exit 0
+
+# 2. Gate against the baseline with no changes.
+archsutra audit . --fail-on-new --fail-on info
+# -> 0 location(s) not in the baseline.
+# exit 0
+
+# 3. Change CMD to shell form (`CMD node server.js`), introducing AS-DK-006.
+archsutra audit . --fail-on-new --fail-on info
+# -> 1 location(s) not in the baseline.
+# exit 1
+
+# 4. Accept the updated state into the baseline and re-check.
+archsutra baseline update .
+# -> Wrote <dir>/.archsutra/baseline.json (3 location(s)). Commit it, then gate with: archsutra audit . --fail-on-new
+# exit 0
+
+archsutra audit . --fail-on-new --fail-on info
+# -> 0 location(s) not in the baseline.
+# exit 0
+```
+
 
 ---
 
@@ -2844,7 +2884,7 @@ The symlink test returns early (passes without asserting) on systems where creat
 
 ## 4. Continuous integration
 
-Workflow: [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml). Matrix: Ubuntu and Windows x Node 20, 22, 24, plus Ubuntu on the newest Node = 7 test jobs; each runs `npm ci`, typecheck, tests, `verify`, a self-audit with `--fail-on high`, and a check that production dependencies are empty. Quality workflow: coverage floor, Biome `noExplicitAny` on `src/`, a second `tsc` that must match the first byte for byte, packed install, and the parser fuzzer. DCO sign-off runs on pull requests. Other workflows: CodeQL, OpenSSF Scorecard, docs-site deploy, tagged release, manual tool comparison.
+Workflow: [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml). Matrix: Ubuntu and Windows x Node 20, 22, 24, plus Ubuntu on the newest Node = 7 test jobs; each runs `npm ci`, typecheck, tests, `verify`, a self-audit with `--fail-on high`, and a check that production dependencies are empty. Quality workflow: coverage floor, Biome `noExplicitAny` on `src/`, a second `tsc` that must match the first byte for byte, packed install, and the parser fuzzer. DCO sign-off runs on pull requests. The Checks workflow builds and scans the Docker image, runs the installers from a packed tarball on Windows and Ubuntu, runs gitleaks, and checks built docs links and axe at 390 px and 1440 px. Pages deploys only after tests, the link check and the accessibility check pass. Other workflows: CodeQL, OpenSSF Scorecard, docs-site deploy, tagged release, manual tool comparison.
 
 History worth knowing: the first CI run **failed on Node 20** (a test glob unsupported there); the fix was committed and the matrix passed 6 of 6 on the v0.1.0 commit. Later macOS jobs never received a runner (no steps ran) and GitHub cancelled them. Those jobs are no longer in CI. CI is Ubuntu and Windows only. Check: https://github.com/shahvatsalofficial/archsutra-ai/actions
 
@@ -3012,7 +3052,7 @@ Still open:
 - Independent audit is not done. The scope page is [independent-audit-scope.md](../assurance/independent-audit-scope.md).
 - The marketing page on shahvatsal.com was not updated for 0.6.0 through 0.8.9.
 - `HEALTHCHECK NONE` still satisfies `AS-DK-005`. The rule checks the final stage, and `NONE` counts as a check.
-- Scorecard floor is 7.2. The last quoted public score is **7.2 / 10** on `7910068` (2026-12-13). This docs release did not remeasure it. Gold is not claimed. Required approving reviews stay off so one maintainer is not locked out. Code-Review stays 0 for that reason.
+- Scorecard floor is 7.6 (see [`docs/proof/scorecard-floor.json`](../proof/scorecard-floor.json), commit `47b333c`, 2026-12-29; `Code-Review` floor is 2). Higher scores are not claimed. Gold is not claimed. Required approving reviews stay off so one maintainer is not locked out.
 - v1.0 is not released. npm provenance on tagged releases has shipped since 0.2.0.
 - Formal trademark search and lawyer review are not done. `NOTICE` states the Apache-2.0 license and that the name ArchSutra is not a registered trademark.
 - `design`, `review`, `threat-model`, `modernize`, and `cost` write starters. Undecided sections stay `unknown`.
@@ -3118,11 +3158,11 @@ Every commit needs `Signed-off-by` (`git commit -s`). See [DCO.md](../../DCO.md)
 
 ## 9. Release process (maintainers)
 
-1. Update `CHANGELOG.md` and `package.json` version (semantic versioning).
+1. Run `npm run release:prepare X.Y.Z` so `CHANGELOG.md`, `package.json` and every other pin name the new version.
 2. `npm test`, `npm run verify`, `npm run coverage`, `node scripts/eval.mjs`, `node scripts/labeled-recall.mjs <workdir>`, `node scripts/bench.mjs`, `node scripts/build-docs.mjs`.
 3. Regenerate proof files under `docs/proof/` and sample outputs.
 4. Commit, push, wait for CI (Ubuntu and Windows, Node 20, 22, and 24, plus Ubuntu on the newest Node).
-5. Push the tag `vX.Y.Z`; the `Release` workflow creates the release with tarball, SBOMs, checksums and a GitHub attestation ([Supply chain and release](15-supply-chain-and-release.md)).
+5. When that version raise is on green `main` and `ci-gate` passed, `auto-release.yml` creates tag `vX.Y.Z` and starts `release.yml`. The same version twice creates no second tag. A manual tag or dispatch still runs the same guard: the tag must match `package.json`, the commit must be on `main`, and CI and `ci-gate` must be green. The `Release` workflow creates the release with tarball, SBOMs, checksums and a GitHub attestation ([Supply chain and release](15-supply-chain-and-release.md)).
 6. npm: versions up to 0.1.5 are published and cannot be replaced. The next version needs `npm publish --provenance` from Actions. The name `archsutra` (no `-ai`) was still unclaimed on 2026-11-06; do not publish the parent-folder stub.
 
 ## 10. Regenerating the documentation site
@@ -3792,16 +3832,12 @@ Source: https://shahvatsalofficial.github.io/archsutra-ai/handbook/15-supply-cha
 
 ## Release procedure
 
-1. Update `CHANGELOG.md` and the version in `package.json`, `CITATION.cff`, `llms.txt` and the docs (`node scripts/build-docs.mjs` reads the version).
+1. Run `npm run release:prepare X.Y.Z`. It updates `CHANGELOG.md`, `package.json`, `CITATION.cff`, `llms.txt` and the other pins. `node scripts/build-docs.mjs` reads the version from `package.json`.
 2. Run `npm test`, `npm run verify`, `npm run mutation`, `npm run canary`, `node scripts/eval.mjs`, `node scripts/labeled-recall.mjs <workdir>`, `node scripts/bench.mjs`, `node scripts/build-docs.mjs`.
 3. For a release candidate, run `npm run canary:run` (shallow-clones the 100 repos in `docs/proof/canary/repos.txt` and audits each). Compare the new findings digests with the previous release baseline using `node scripts/canary.mjs --compare old.json new.json`. Any unexpected delta blocks the release.
 4. Commit with sign-off (`git commit -s`), push, wait for the CI matrix, Quality (including mutation and canary self-check), and CodeQL.
-5. Tag and push the tag:
-   ```bash
-   git tag -s vX.Y.Z -m "ArchSutra AI vX.Y.Z"   # or an unsigned annotated tag: git tag -a
-   git push origin vX.Y.Z
-   ```
-6. The `Release` workflow runs tests again, then publishes the release with the tarball, `sbom-production.cdx.json`, `sbom-full.cdx.json`, `SHA256SUMS` and the attestation.
+5. A merged version raise on green `main` is tagged by `auto-release.yml` after CI and `ci-gate` pass. A person may still push a tag. Either way the guard refuses a tag whose commit is not on `main`, whose CI or `ci-gate` is not green, or whose name differs from `package.json`.
+6. The `Release` workflow runs the same guard and the tests again, then publishes the release with the tarball, `sbom-production.cdx.json`, `sbom-full.cdx.json`, `SHA256SUMS` and the attestation.
 7. Verify (see below) and update `docs/handbook/13-trust-and-assurance.md`.
 
 ## Rollback
