@@ -55,7 +55,11 @@ export function problems(dir) {
 
   for (const page of pages) {
     const html = readFileSync(path.join(dir, page), 'utf8');
-    const body = html.replace(/<script\b[\s\S]*?<\/script>/g, '');
+    let body = html;
+    for (let prev = ''; prev !== body;) {
+      prev = body;
+      body = body.replace(/<script\b[\s\S]*?<\/script>/gi, '');
+    }
     const noindex = /\bnoindex\b/.test(meta(html, 'robots'));
     if (noindex !== allow.has(page)) out.push(`${page}: ${noindex ? 'noindex but not listed in seo/noindex.json' : 'listed in seo/noindex.json without noindex'}`);
     for (const img of body.matchAll(/<img\b[^>]*>/g)) if (!/\salt=/.test(img[0])) out.push(`${page}: image without alt`);

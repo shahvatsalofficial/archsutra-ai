@@ -50,7 +50,14 @@ test('each planted break is reported', (t) => {
 });
 
 test('JSON-LD questions and breadcrumbs are visible on the page', () => {
-  const text = (html) => html.replace(/<a class="anchor"[^>]*>#<\/a>/g, '').replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const text = (html) => {
+    let out = html.replace(/<a class="anchor"[^>]*>#<\/a>/g, '');
+    for (let prev = ''; prev !== out;) {
+      prev = out;
+      out = out.replace(/<[^>]+>/g, '');
+    }
+    return out.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  };
   let questions = 0;
   for (const file of ['index.html', 'handbook/11-glossary-and-faq.html']) {
     const html = readFileSync(path.join(DOCS, file), 'utf8');
@@ -68,8 +75,11 @@ test('JSON-LD questions and breadcrumbs are visible on the page', () => {
 });
 
 test('the live check reports and never guesses', async () => {
-  const ok = await seoLive(async (url) => (String(url).includes('indexnow') ? { status: 200 } : { ok: true, json: async () => ({ lighthouseResult: { categories: { seo: { score: 0.98 } } } }) }), ['https://x/']);
-  assert.deepEqual(ok, ['IndexNow: HTTP 200', 'Lighthouse https://x/: seo 98']);
-  const down = await seoLive(async () => { throw new Error('down'); }, ['https://x/']);
+  const home = 'https://shahvatsalofficial.github.io/archsutra-ai/';
+  const ok = await seoLive(async (url) => (String(url).includes('indexnow') ? { status: 200 } : { ok: true, json: async () => ({ lighthouseResult: { categories: { seo: { score: 0.98 } } } }) }), [home]);
+  assert.deepEqual(ok, ['IndexNow: HTTP 200', `Lighthouse ${home}: seo 98`]);
+  const down = await seoLive(async () => { throw new Error('down'); }, [home]);
   assert.ok(down.every((line) => line.includes('NOT_RUN')));
+  const blocked = await seoLive(async () => ({ status: 200 }), ['https://evil.example/']);
+  assert.ok(blocked.every((line) => line.includes('NOT_RUN')));
 });
