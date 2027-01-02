@@ -54,9 +54,9 @@ async function draw(missing) {
         const svg = await page.evaluate(async ({ name, source, vars }) => {
           globalThis.mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'base', htmlLabels: false, flowchart: { htmlLabels: false }, deterministicIds: true, deterministicIDSeed: name, fontFamily: 'Arial, Helvetica, sans-serif', themeVariables: vars });
           const { svg: drawn } = await globalThis.mermaid.render(name, source);
-          const host = document.createElement('div');
-          host.innerHTML = drawn;
-          const el = host.firstElementChild;
+          const parsed = new DOMParser().parseFromString(drawn, 'image/svg+xml');
+          if (parsed.querySelector('parsererror')) throw new Error('diagram SVG did not parse');
+          const el = parsed.documentElement;
           const [, , width, height] = el.getAttribute('viewBox').split(/\s+/).map(Number);
           // An <img> needs its own size.
           el.setAttribute('width', String(Math.ceil(width)));

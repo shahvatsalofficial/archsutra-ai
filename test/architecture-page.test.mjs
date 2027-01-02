@@ -34,6 +34,7 @@ test('every diagram is drawn, and nothing stale is left', () => {
     assert.match(svg, /^<svg [^>]*width="\d+"/, file);
     assert.doesNotMatch(svg, /<script|<foreignObject|@import|(href|src)="https?:/, file);
   }
+  assert.doesNotMatch(read('scripts/diagrams.mjs'), /\.innerHTML\s*=/);
 });
 
 test('pages show the drawing with a text alternative and load no diagram script', () => {
