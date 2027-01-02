@@ -58,7 +58,7 @@ export function problems(dir) {
     let body = html;
     for (let prev = ''; prev !== body;) {
       prev = body;
-      body = body.replace(/<script\b[\s\S]*?<\/script>/gi, '');
+      body = body.replace(/<script\b[\s\S]*?<\/script\b[^>]*>/gi, '');
     }
     const noindex = /\bnoindex\b/.test(meta(html, 'robots'));
     if (noindex !== allow.has(page)) out.push(`${page}: ${noindex ? 'noindex but not listed in seo/noindex.json' : 'listed in seo/noindex.json without noindex'}`);
