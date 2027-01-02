@@ -74,3 +74,12 @@ Do not transition a JIRA issue to Done unless the acceptance criteria are true i
 ## Terminal timeout
 
 Every terminal command must finish within 1-2 minutes. Split longer work. Stop a hung command at 2 minutes.
+
+## Delivery rules
+
+`npm run check:delivery-rules` enforces these on every pull request. Write tasks and changes to the same list.
+
+- No macOS runner in any workflow. CI is Windows and Linux.
+- No human gate: 0 required approvals, no required code owner review or conversation resolution, no deployment environment on a required job.
+- Request review from `vatsalshah-ai` (the `*` line of CODEOWNERS). Requested, not required.
+- A required job runs no Lighthouse and no live URL or link check, and has `timeout-minutes` of 10 or less.

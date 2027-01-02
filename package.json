@@ -83,6 +83,7 @@
     "maintain": "node scripts/maintain.mjs",
     "check:links": "node scripts/check-links.mjs docs",
     "check:a11y": "node scripts/check-a11y.mjs docs",
+    "check:delivery-rules": "node scripts/check-delivery-rules.mjs",
     "check:installers": "node scripts/check-installers.mjs",
     "release:prepare": "node scripts/release-prepare.mjs"
   },
