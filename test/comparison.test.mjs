@@ -53,5 +53,7 @@ test('the comparison never runs repository code', () => {
   assert.doesNotMatch(source, /npm (install|test|run)|pip install|make\b/);
   assert.match(read('.github/workflows/comparison.yml'), /schedule:/);
   assert.match(read('.github/workflows/comparison.yml'), /gh pr create/);
+  assert.doesNotMatch(read('.github/workflows/comparison.yml'), /npm install/);
+  assert.match(read('package.json'), /"dependency-cruiser": "18.9.1"/);
   assert.match(source, /--target/);
 });
