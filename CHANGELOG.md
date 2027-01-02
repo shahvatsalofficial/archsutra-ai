@@ -6,6 +6,7 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 
 ### What changed for you
 
+- Fixed: `audit` now reports GitHub Actions workflow findings. Versions 0.8.7 to 0.8.9 did not, so a dangerous workflow could pass the gate. You may see new findings after upgrading.
 - Guides and the README are easier to find and to read from search results and AI assistants.
 - `llms.txt` and `llms-full.txt` give current facts and limits in plain text.
 - HTML reports work with the keyboard: scrollable tables and code can be focused.

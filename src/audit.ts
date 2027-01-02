@@ -3,7 +3,7 @@ import { readLines, walk } from './fsutil.js';
 import { buildMap, readJson } from './map.js';
 import { applySuppressions, loadSuppressions } from './suppress.js';
 import { fingerprints } from './drift.js';
-import { DEV_TOOLING_PATH, TEST_PATH, commentMask, isDataLike, isMinified, isVendoredPath, looksThirdParty } from './heuristics.js';
+import { DEV_TOOLING_PATH, TEST_PATH, commentMask, isDataLike, isDevTooling, isMinified, isVendoredPath, looksThirdParty } from './heuristics.js';
 import { detectSecrets, excerpt, looksLikeRealKey } from './redact.js';
 import { scanHistory } from './history.js';
 import { CLASSIFICATION, EXTRA_RULES, SQL_BLOCK, SQL_OPENER, type Draft, type LineRule } from './rules-extra.js';
@@ -349,17 +349,17 @@ export async function runAudit(root: string, corpusIn?: Corpus, opts: AuditOptio
     if (isCode && lines.length > 1000 && !isTest && !vendored && !isDataLike(lines)) push('AS-ARC-003', { path: f.rel, startLine: 1, endLine: lines.length, kind: 'observed', excerpt: `${lines.length} lines` });
 
     const credential = CREDENTIAL_FILES[path.posix.basename(f.rel)];
-    if (isCicdFile(f.rel) && !isTest && !vendored && !DEV_TOOLING_PATH.test(f.rel)) {
+    if (isCicdFile(f.rel) && !isTest && !vendored && !isDevTooling(f.rel)) {
       const dir = path.posix.dirname(f.rel);
       const ignore = /(?:^|\/)Dockerfile(?:\.[\w.-]+)?$|\.dockerfile$/i.test(f.rel) ? corpus.files.find((x) => x.rel === (dir === '.' ? '.dockerignore' : `${dir}/.dockerignore`)) : undefined;
       for (const h of scanCicd(f.rel, lines, { dockerignore: ignore ? ((await readLines(ignore)) ?? undefined) : undefined })) {
         push(h.rule, { path: f.rel, startLine: h.line, endLine: h.line, kind: 'observed', excerpt: excerpt(h.excerpt, 120) });
       }
     }
-    if (isDbFile(f.rel) && !isTest && !vendored && !DEV_TOOLING_PATH.test(f.rel)) {
+    if (isDbFile(f.rel) && !isTest && !vendored && !isDevTooling(f.rel)) {
       for (const h of scanDb(f.rel, lines)) push(h.rule, { path: f.rel, startLine: h.line, endLine: h.line, kind: 'observed', excerpt: excerpt(h.excerpt, 120) });
     }
-    if (isCloudFile(f.rel) && !isTest && !vendored && !DEV_TOOLING_PATH.test(f.rel)) {
+    if (isCloudFile(f.rel) && !isTest && !vendored && !isDevTooling(f.rel)) {
       for (const h of scanCloud(f.rel, lines)) push(h.rule, { path: f.rel, startLine: h.line, endLine: h.line, kind: 'observed', excerpt: excerpt(h.excerpt, 120) });
     }
     if (!isTest && !isDoc && !vendored) {
@@ -369,10 +369,10 @@ export async function runAudit(root: string, corpusIn?: Corpus, opts: AuditOptio
         push('AS-SEC-018', { path: f.rel, startLine: h.line, endLine: h.line, kind: 'observed', excerpt: excerpt(h.excerpt, 120) });
       }
     }
-    if (isDbFile(f.rel) && !isTest && !vendored && !DEV_TOOLING_PATH.test(f.rel)) {
+    if (isDbFile(f.rel) && !isTest && !vendored && !isDevTooling(f.rel)) {
       for (const h of scanDb(f.rel, lines)) push(h.rule, { path: f.rel, startLine: h.line, endLine: h.line, kind: 'observed', excerpt: excerpt(h.excerpt, 120) });
     }
-    if (isCloudFile(f.rel) && !isTest && !vendored && !DEV_TOOLING_PATH.test(f.rel)) {
+    if (isCloudFile(f.rel) && !isTest && !vendored && !isDevTooling(f.rel)) {
       for (const h of scanCloud(f.rel, lines)) push(h.rule, { path: f.rel, startLine: h.line, endLine: h.line, kind: 'observed', excerpt: excerpt(h.excerpt, 120) });
     }
     if (!isTest && !isDoc && !vendored) {
