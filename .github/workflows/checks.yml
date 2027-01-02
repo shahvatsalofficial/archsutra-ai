@@ -30,6 +30,7 @@ jobs:
       - run: npm run check:architecture
       - run: npm ci && npm run check:accuracy
       - run: npm run check:comparison
+      - run: npm run check:aeo
   image:
     name: Docker image build, run and scan
     runs-on: ubuntu-latest

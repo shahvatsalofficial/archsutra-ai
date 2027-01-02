@@ -18,5 +18,6 @@
     "Host adapters are adapter level: files follow the vendor docs checked on 2026-11-01; none has been smoke-tested in a live host.",
     "The name has not been trademark-cleared by a professional; there is no independent security review or lawyer review."
   ],
+  "ruleCount": 101,
   "accuracy": "Measured on 52 public repositories with 98 hand-labeled findings: precision 50% at baseline, then 69% and 95% on repositories not used for tuning (small samples, one labeler). About half of valid findings were judged worth acting on."
 }

@@ -1,10 +1,11 @@
 // Static documentation site generator. No dependencies.
 // Source: docs/handbook/*.md and selected docs/**/*.md. Output: HTML next to the sources, plus docs/index.html,
 // docs/assets/*, docs/sitemap.xml, docs/robots.txt.
-import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { diagramId, DIR as DIAGRAMS } from './diagrams.mjs';
+import { loadFaq, pairs } from './faq.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS = path.join(ROOT, 'docs');
@@ -17,6 +18,9 @@ const GROUPS = [
   { title: 'Handbook', pages: ['handbook/README.md', 'handbook/01-executive-summary.md', 'handbook/02-functional-specification.md', 'handbook/03-technical-specification.md', 'handbook/04-architecture.md', 'handbook/05-user-guide.md', 'handbook/06-cli-reference.md', 'handbook/07-security-privacy-legal.md', 'handbook/08-testing-and-proof.md', 'handbook/09-compatibility-and-roadmap.md', 'handbook/10-contributor-guide.md', 'handbook/11-glossary-and-faq.md', 'handbook/12-rule-catalog.md', 'handbook/13-trust-and-assurance.md', 'handbook/14-real-world-evaluation.md', 'handbook/15-supply-chain-and-release.md', 'handbook/16-performance-and-quality-metrics.md', 'handbook/17-trust-centre.md'] },
   { title: 'Reference', pages: ['architecture/overview.md', 'architecture/threat-model.md', 'compatibility/matrix.md', 'rfc/0001-archsutra-v0.1.md', 'decisions/ADR-0001-deterministic-cli-plus-ide-skills.md', 'decisions/ADR-0002-signed-offline-intel-bundles.md', 'compatibility/smoke-tests/README.md', 'compatibility/smoke-tests/results-2026-11-07.md', 'community/good-first-issues.md', 'community/add-a-rule-in-30-minutes.md', 'brand/overview.md', 'brand/README.md', 'legal/trademark-and-name-clearance.md', 'legal/legal-review-brief.md', 'proof/accessibility.md', 'proof/benchmarks.md', 'proof/realworld/summary.md', 'proof/realworld/summary-holdout.md', 'proof/realworld/summary-holdout2.md', 'research/state-of-architecture-risk.md', 'assurance/independent-audit-scope.md', 'sample-report/overview.md'] },
 ];
+const questionPages = existsSync(path.join(DOCS, 'questions')) ? readdirSync(path.join(DOCS, 'questions')).filter((f) => f.endsWith('.md')).sort().map((f) => `questions/${f}`) : [];
+if (existsSync(path.join(DOCS, 'faq.md'))) GROUPS.find((g) => g.title === 'Reference').pages.unshift('faq.md');
+GROUPS.find((g) => g.title === 'Reference').pages.push(...questionPages);
 const ALL = GROUPS.flatMap((g) => g.pages);
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -342,7 +346,7 @@ for (const src of ALL) {
   const ld = [
     jsonLd({ '@type': 'TechArticle', headline: r.title, author: { '@type': 'Person', name: 'Vatsal Shah', url: 'https://shahvatsal.com' }, inLanguage: 'en', isPartOf: { '@type': 'WebSite', name: 'ArchSutra AI', url: SITE } }),
     jsonLd({ '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'ArchSutra AI', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: section }] }),
-    ...(questions.length > 1 ? [jsonLd(faqSchema(questions))] : []),
+    ...(src.startsWith('questions/') ? [jsonLd(faqSchema([[r.title, visible((/<p>([\s\S]*?)<\/p>/.exec(r.html) ?? [])[1] ?? '')]]))] : questions.length > 1 ? [jsonLd(faqSchema(questions))] : []),
   ].join('\n');
   const grp = GROUPS.find((g) => g.pages.includes(src));
   const gi = grp ? grp.pages.indexOf(src) : -1;
@@ -367,7 +371,7 @@ const stats = [
   ['0', 'runtime dependencies'],
   ['0', 'API keys required'],
 ];
-const faq = JSON.parse(readFileSync(path.join(ROOT, 'data', 'faq.json'), 'utf8'));
+const faq = pairs(loadFaq());
 const siblings = JSON.parse(readFileSync(path.join(ROOT, 'data', 'siblings.json'), 'utf8'));
 const scenarios = [
   ['Day one on a legacy monolith', 'A new tech lead gets the real risks in two hours.', '#1-day-one-on-a-legacy-monolith'],

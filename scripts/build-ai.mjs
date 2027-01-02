@@ -95,7 +95,7 @@ function agentsSection(facts) {
 /** Every generated file as [path, content]. */
 export function generate() {
   const facts = json('data/facts.json');
-  const faq = json('data/faq.json');
+  const faq = json('data/faq.json').entries.map((e) => [e.question, e.answer]);
   const pages = json('docs/search-index.json');
   const index = llms(facts, faq, pages);
   const full = [index, ...pages.filter((p) => /^(guides|handbook)\//.test(p.u)).map((p) => `\n---\n\nSource: ${SITE}/${markdownFor(p.u)}\n\n${stripComments(read(`docs/${markdownFor(p.u)}`))}`)].join('\n');
