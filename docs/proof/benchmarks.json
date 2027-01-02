@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-16T14:18:05.145Z",
-  "version": "0.8.1",
+  "generatedAt": "2027-01-02T09:02:27.773Z",
+  "version": "0.8.9",
   "env": {
     "node": "v24.15.0",
     "os": "win32 10.0.26300",
@@ -13,41 +13,41 @@
       "label": "small",
       "files": 200,
       "lines": 100,
-      "ms": 1861,
+      "ms": 645,
       "filesScanned": 201,
       "truncated": false,
       "findings": 3,
-      "maxRssMB": 72
+      "maxRssMB": 73
     },
     {
       "label": "medium",
       "files": 1000,
       "lines": 100,
-      "ms": 3692,
+      "ms": 3130,
       "filesScanned": 1001,
       "truncated": false,
       "findings": 4,
-      "maxRssMB": 106
+      "maxRssMB": 110
     },
     {
       "label": "at default limit",
       "files": 5000,
       "lines": 100,
-      "ms": 31005,
+      "ms": 13774,
       "filesScanned": 5000,
       "truncated": true,
       "findings": 4,
-      "maxRssMB": 173
+      "maxRssMB": 244
     },
     {
       "label": "over limit (20k files, truncated)",
       "files": 20000,
       "lines": 100,
-      "ms": 31987,
+      "ms": 13038,
       "filesScanned": 5000,
       "truncated": true,
       "findings": 4,
-      "maxRssMB": 243
+      "maxRssMB": 246
     }
   ]
 }

@@ -91,6 +91,8 @@
     "check:delivery-rules": "node scripts/check-delivery-rules.mjs",
     "check:installers": "node scripts/check-installers.mjs",
     "apply-repo-metadata": "node scripts/apply-repo-metadata.mjs",
+    "check:accuracy": "npm run build && node scripts/check-accuracy.mjs",
+    "build:benchmarks": "npm run build && node scripts/build-benchmarks.mjs",
     "release:prepare": "node scripts/release-prepare.mjs"
   },
   "devDependencies": {
