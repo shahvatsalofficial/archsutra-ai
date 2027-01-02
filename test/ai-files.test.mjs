@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { generate, homeMarkdown, markdownFor, SITE } from '../scripts/build-ai.mjs';
-import { visibility } from '../scripts/ai-visibility.mjs';
+import { generate, homeMarkdown, markdownFor, SITE, stripComments } from '../scripts/build-ai.mjs';
+import { safeQuestion, visibility } from '../scripts/ai-visibility.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => readFileSync(path.join(ROOT, file), 'utf8').replace(/\r\n/g, '\n');
@@ -47,7 +47,7 @@ test('every llms.txt link resolves inside the built site', () => {
 });
 
 const htmlHeadings = (html) => [...html.matchAll(/<h([1-4])\b[^>]*>([\s\S]*?)<\/h\1>/g)].map((m) => m[1]);
-const mdHeadings = (md) => [...md.replace(/^```[\s\S]*?^```/gm, '').replace(/<!--[\s\S]*?-->/g, '').matchAll(/^(#{1,4}) /gm)].map((m) => String(m[1].length));
+const mdHeadings = (md) => [...stripComments(md.replace(/^```[\s\S]*?^```/gm, '')).matchAll(/^(#{1,4}) /gm)].map((m) => String(m[1].length));
 
 test('every page links its Markdown copy, with the same headings', () => {
   const pages = JSON.parse(read('docs/search-index.json')).map((p) => p.u).concat('index.html');
@@ -66,9 +66,23 @@ test('the README and the home page point assistants to llms.txt', () => {
   assert.match(read('docs/index.html'), /href="llms\.txt"/);
 });
 
+test('comment stripping repeats until a nested opener is gone', () => {
+  assert.equal(stripComments('a<!--x-->b'), 'ab');
+  assert.equal(stripComments('<!<!-- -->-- x -->'), '');
+  assert.equal(stripComments('plain'), 'plain');
+});
+
+test('a visibility question must be a short printable string', () => {
+  assert.equal(safeQuestion('Which tool audits architecture offline?'), 'Which tool audits architecture offline?');
+  assert.equal(safeQuestion(''), null);
+  assert.equal(safeQuestion('x'.repeat(301)), null);
+  assert.equal(safeQuestion(1), null);
+});
+
 test('the visibility report never fails and never guesses', async () => {
   const questions = ['q'];
   assert.match((await visibility({ env: {}, questions }))[0], /^NOT_RUN/);
+  assert.match((await visibility({ env: { AI_VISIBILITY_URL: 'https://example.invalid', AI_VISIBILITY_KEY: 'k', AI_VISIBILITY_MODEL: 'm' }, questions: [''] }))[0], /^NOT_RUN/);
   const env = { AI_VISIBILITY_URL: 'https://example.invalid', AI_VISIBILITY_KEY: 'k', AI_VISIBILITY_MODEL: 'm' };
   const answer = (content, ok = true) => async () => ({ ok, status: ok ? 200 : 500, json: async () => ({ choices: [{ message: { content } }] }) });
   assert.deepEqual(await visibility({ env, questions, send: answer('Try ArchSutra AI') }), ['mentioned: q']);

@@ -21,6 +21,16 @@ const json = (file) => JSON.parse(read(file));
 /** The Markdown source behind a built page: folder/index.html comes from folder/README.md. */
 export const markdownFor = (page) => page.replace(/(^|\/)index\.html$/, '$1README.md').replace(/\.html$/, '.md');
 
+/** Drop HTML comments. Repeat until stable so a nested opener cannot survive one pass. */
+export function stripComments(text) {
+  let out = text;
+  for (let prev = ''; prev !== out;) {
+    prev = out;
+    out = out.replace(/<!--[\s\S]*?-->/g, '');
+  }
+  return out;
+}
+
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', middot: '·', rarr: '→' };
 const plain = (html) => {
   let out = html;
@@ -88,7 +98,7 @@ export function generate() {
   const faq = json('data/faq.json');
   const pages = json('docs/search-index.json');
   const index = llms(facts, faq, pages);
-  const full = [index, ...pages.filter((p) => /^(guides|handbook)\//.test(p.u)).map((p) => `\n---\n\nSource: ${SITE}/${markdownFor(p.u)}\n\n${read(`docs/${markdownFor(p.u)}`).replace(/<!--[\s\S]*?-->\n?/g, '')}`)].join('\n');
+  const full = [index, ...pages.filter((p) => /^(guides|handbook)\//.test(p.u)).map((p) => `\n---\n\nSource: ${SITE}/${markdownFor(p.u)}\n\n${stripComments(read(`docs/${markdownFor(p.u)}`))}`)].join('\n');
   const agents = read('AGENTS.md');
   const section = agentsSection(facts);
   const nextAgents = agents.includes(START) ? agents.replace(new RegExp(`${START}[\\s\\S]*?${END}`), () => section) : `${agents.trimEnd()}\n\n${section}\n`;
