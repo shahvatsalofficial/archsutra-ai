@@ -92,6 +92,8 @@
     "check:installers": "node scripts/check-installers.mjs",
     "apply-repo-metadata": "node scripts/apply-repo-metadata.mjs",
     "check:accuracy": "npm run build && node scripts/check-accuracy.mjs",
+    "check:comparison": "node scripts/comparison.mjs --check",
+    "build:comparison": "node scripts/comparison.mjs",
     "build:benchmarks": "npm run build && node scripts/build-benchmarks.mjs",
     "release:prepare": "node scripts/release-prepare.mjs"
   },
@@ -102,6 +104,7 @@
     "@types/node": "^26.6.6",
     "ajv": "^8.18.0",
     "ajv-formats": "^3.0.1",
+    "dependency-cruiser": "18.9.1",
     "fast-check": "^4.11.0",
     "mermaid": "12.3.0",
     "playwright-core": "^1.66.1",

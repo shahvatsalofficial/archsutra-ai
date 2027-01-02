@@ -11,9 +11,11 @@ All notable changes follow [Semantic Versioning](https://semver.org/).
 - HTML reports work with the keyboard: scrollable tables and code can be focused.
 - A release is published only from a commit on `main` that passed the checks.
 - Diagrams on the documentation site show without any third-party script, and one Architecture page covers every module.
+- The comparison page shows where other tools are better, with a source and a date for each fact.
 
 ### Repository
 
+- The comparison page is written from data files. A weekly job measures pinned tools and opens a pull request with the counts. (OSC-2016)
 - The Benchmarks page is written from data files; fixture precision and recall floors block a pull request. Speed numbers were measured again on 0.8.9. (OSC-2015)
 - Auto release can read a large merge commit without failing on the default `gh` output buffer. (OSC-2014)
 

@@ -25,7 +25,7 @@ const PINS = [
   new RegExp(String.raw`^(## (?:2\. Host matrix|6\. Known gaps) \()${NUM}`, 'gm'),
 ];
 const FIELDS = new RegExp(String.raw`^(\s*(?:version|default|"version"|PackageVersion):\s*"?)${NUM}`, 'gm');
-const hasFields = (file) => OWN_WORKFLOWS.test(file) || /^(examples|packaging|data)\/|^CITATION\.cff$/.test(file);
+const hasFields = (file) => OWN_WORKFLOWS.test(file) || /^(examples|packaging)\//.test(file) || file === 'data/facts.json' || file === 'CITATION.cff';
 
 export const pinned = (file) => TEXT.test(file) && !HISTORY.test(file) && (!file.startsWith('.github/workflows/') || OWN_WORKFLOWS.test(file));
 

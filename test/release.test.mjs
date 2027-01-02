@@ -137,6 +137,8 @@ test('no file in the repository pins another version', () => {
   assert.deepEqual(stale(repoFiles(), version), []);
   assert.deepEqual(stale([['README.md', 'npx archsutra-ai@0.0.1 audit .']], version), ['README.md']);
   assert.deepEqual(stale([['CHANGELOG.md', 'archsutra-ai@0.0.1']], version), []);
+  assert.deepEqual(stale([['data/comparison.json', '{\n  "version": "0.77.0"\n}']], version), []);
+  assert.deepEqual(stale([['data/facts.json', '{\n  "version": "0.0.1"\n}']], version), ['data/facts.json']);
 });
 
 test('release:prepare updates every pin and leaves history alone', () => {
