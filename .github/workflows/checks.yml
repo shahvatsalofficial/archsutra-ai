@@ -142,7 +142,7 @@ jobs:
             code=0; node "scripts/$check.mjs" fixtures/bad-site || code=$?
             [ "$code" = 1 ]
           done
-      - run: node scripts/check-links.mjs docs && node scripts/check-seo.mjs docs
+      - run: node scripts/check-links.mjs docs && node scripts/check-seo.mjs docs && npm run check:architecture-view
       - run: node scripts/check-a11y.mjs docs
         env:
           SCREENSHOTS: screenshots

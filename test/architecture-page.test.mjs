@@ -3,7 +3,9 @@
 // The Architecture page matches src/, and diagrams are committed drawings with a text alternative.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { moduleDrift } from '../scripts/check-architecture.mjs';
@@ -42,4 +44,15 @@ test('pages show the drawing with a text alternative and load no diagram script'
   assert.equal((html.match(/<summary>Diagram as text<\/summary>/g) ?? []).length, 7);
   assert.doesNotMatch(read('docs/assets/site.js'), /mermaid|cdn\.jsdelivr/i);
   assert.match(read('docs/handbook/04-architecture.md'), /\.\.\/architecture\/overview\.md/);
+});
+
+test('architecture view passes offline and a page with no drawing fails', () => {
+  const clean = spawnSync(process.execPath, ['scripts/check-architecture-view.mjs'], { cwd: ROOT, encoding: 'utf8' });
+  assert.equal(clean.status, 0, clean.stderr);
+  const dir = mkdtempSync(path.join(tmpdir(), 'archsutra-arch-'));
+  const bad = path.join(dir, 'overview.html');
+  writeFileSync(bad, '<!doctype html><html><body><h1>Architecture</h1><p>No drawing.</p></body></html>');
+  const failed = spawnSync(process.execPath, [path.join(ROOT, 'scripts/check-architecture-view.mjs'), bad], { encoding: 'utf8' });
+  assert.equal(failed.status, 1);
+  assert.match(failed.stderr, /drawings/);
 });

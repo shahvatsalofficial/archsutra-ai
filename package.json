@@ -70,6 +70,7 @@
     "bench": "npm run build && node scripts/bench.mjs",
     "diagrams": "node scripts/diagrams.mjs",
     "check:architecture": "node scripts/check-architecture.mjs && node scripts/diagrams.mjs --check",
+    "check:architecture-view": "node scripts/check-architecture-view.mjs",
     "docs": "node scripts/build-charts.mjs && node scripts/diagrams.mjs && node scripts/build-docs.mjs && node scripts/build-ai.mjs",
     "build:ai": "node scripts/build-docs.mjs && node scripts/build-ai.mjs",
     "charts": "node scripts/build-charts.mjs",
